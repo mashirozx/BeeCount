@@ -58,3 +58,4 @@
 ### Android 记账入口与个性化
 
 - 社区典藏皮肤按免费皮肤处理，选择和编辑不读取 GitHub 身份；解绑不再撤换皮肤。保留荣誉等级、徽章及付费合集原有规则。
+- 月度记账 2×2 由 `BeeCountMonthlyEntryWidgetProvider` 单独注册，复用 `glanceSmall` 的账期和共享缓存；`MonthlyEntryView` 渲染收支及菜单开合四个状态，桌面切换仅更新本实例，保留 HyperOS 位图路径。

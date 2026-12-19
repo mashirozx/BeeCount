@@ -1234,6 +1234,18 @@ abstract class AppLocalizations {
   /// **'Share of spending'**
   String get widgetSpendingShare;
 
+  /// No description provided for @monthlyEntryExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get monthlyEntryExpense;
+
+  /// No description provided for @monthlyEntryIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get monthlyEntryIncome;
+
   /// No description provided for @widgetAddExpense.
   ///
   /// In en, this message translates to:

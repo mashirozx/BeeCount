@@ -656,6 +656,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get widgetSpendingShare => 'Share of spending';
 
   @override
+  String get monthlyEntryExpense => 'Add expense';
+
+  @override
+  String get monthlyEntryIncome => 'Add income';
+
+  @override
   String get widgetAddExpense => 'Add expense';
 
   @override

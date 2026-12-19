@@ -9,6 +9,7 @@ import 'package:beecount/l10n/app_localizations.dart';
 import 'package:beecount/services/data/seed_service.dart';
 import 'package:beecount/theme.dart';
 import 'package:beecount/widget/widget_preview.dart';
+import 'package:beecount/widget/views/monthly_entry_view.dart';
 import 'package:beecount/widget/widget_spec.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -66,7 +67,8 @@ Future<void> _loadFonts() async {
 }
 
 Future<Uint8List> _capture(WidgetTester tester, WidgetSpec spec, Size size,
-    AppLocalizations l, String font, bool dark) async {
+    AppLocalizations l, String font, bool dark,
+    {Widget? custom}) async {
   final key = GlobalKey();
   await tester.pumpWidget(Directionality(
     textDirection: TextDirection.ltr,
@@ -77,13 +79,14 @@ Future<Uint8List> _capture(WidgetTester tester, WidgetSpec spec, Size size,
               key: key,
               child: SizedBox.fromSize(
                 size: size,
-                child: buildWidgetPreview(
-                    spec: spec,
-                    canvas: size,
-                    l: l,
-                    dark: dark,
-                    themeColor: BeeTheme.honeyGold,
-                    redForIncome: false),
+                child: custom ??
+                    buildWidgetPreview(
+                        spec: spec,
+                        canvas: size,
+                        l: l,
+                        dark: dark,
+                        themeColor: BeeTheme.honeyGold,
+                        redForIncome: false),
               ))),
     ),
   ));
@@ -163,6 +166,44 @@ void main() {
       }
     }
   }, skip: enabled);
+
+  testWidgets('monthly entry Android picker', (tester) async {
+    final sparkles = (await tester.runAsync(MonthlyEntryView.loadSparkles))!;
+    addTearDown(sparkles.picture.dispose);
+    await initializeDateFormatting();
+    for (final (locale, qualifier, font) in _pickerLocales) {
+      final l = lookupAppLocalizations(locale);
+      for (final dark in [false, true]) {
+        final folder = 'drawable$qualifier${dark ? '-night' : ''}-nodpi';
+        final path = '$_androidDir/$folder/widget_preview_monthly.png';
+        for (final income in [false, true]) {
+          for (final open in [false, true]) {
+            const spec = WidgetSpec.glanceSmall;
+            final png = await _capture(
+                tester, spec, spec.logicalSize, l, font, dark,
+                custom: MonthlyEntryView(
+                    sparkles: sparkles,
+                    l: l,
+                    month: DateTime(2026, 12),
+                    amount: income ? 123456789.12 : 6842.3,
+                    currency: locale.languageCode == 'zh' ? 'CNY' : 'USD',
+                    income: income,
+                    open: open,
+                    dark: dark,
+                    color: BeeTheme.honeyGold));
+            expect(
+                find.byIcon(Icons.check), open ? findsOneWidget : findsNothing);
+            expect(
+                find.text(
+                    income ? l.monthlyEntryIncome : l.monthlyEntryExpense),
+                findsOneWidget);
+            if (enabled && !income && !open) _write(path, png);
+          }
+        }
+        expect(File(path).existsSync(), isTrue);
+      }
+    }
+  });
 
   testWidgets('regenerate the official Android and WidgetKit picker images',
       (tester) async {
