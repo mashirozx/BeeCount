@@ -20,8 +20,9 @@ import '../../../../utils/category_utils.dart';
 import '../../../../utils/shared_ledger_picker_filter.dart';
 import '../../../shared/resources/bindings/recording_category_icon.dart';
 
-final recordingCategoriesProvider = FutureProvider.family<List<Category>,
-    ({int ledgerId, String kind})>((ref, query) async {
+final recordingCategoriesProvider =
+    FutureProvider.family<List<Category>, ({int ledgerId, String kind})>(
+        (ref, query) async {
   ref.watch(categoryListRefreshProvider);
   ref.watch(sharedResourceRefreshProvider);
   ref.watch(syncGenerationProvider);
@@ -290,9 +291,10 @@ class _RecordingCategorySectionState
   ) {
     const denseColumns = 5;
     const horizontalPadding = 13.0;
-    const childPadding = 8.0;
-    const childGap = 6.0;
-    const childChrome = 2 * (childGap + childPadding);
+    final tight = narrow && box.maxHeight < 136;
+    final childPadding = tight ? 2.0 : 8.0;
+    final childGap = tight ? 1.0 : 6.0;
+    final childChrome = 2 * (childGap + childPadding);
     final l10n = AppLocalizations.of(context);
     final selected = all.where((c) => c.id == widget.selectedId).firstOrNull;
     final activeParent = selected?.parentId ?? selected?.id;
@@ -453,8 +455,8 @@ class _RecordingCategorySectionState
       }
       return Container(
         key: const ValueKey('recording-subcategory-group'),
-        margin: const EdgeInsets.symmetric(vertical: childGap),
-        padding: const EdgeInsets.all(childPadding),
+        margin: EdgeInsets.symmetric(vertical: childGap),
+        padding: EdgeInsets.all(childPadding),
         decoration: BoxDecoration(
           color: BeeCardTheme.of(context).soft,
           borderRadius: BorderRadius.circular(16),

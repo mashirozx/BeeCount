@@ -525,8 +525,9 @@ class RecordingKeypad extends StatelessWidget {
       required this.onBackspace,
       required this.onClear,
       required this.deleteLabel,
+      this.dense = false,
       this.compact = false});
-  final bool compact;
+  final bool compact, dense;
   final ValueChanged<String> onDigit;
   final ValueChanged<String> onOperator;
   final VoidCallback onBackspace;
@@ -598,7 +599,11 @@ class RecordingKeypad extends StatelessWidget {
                                     ? onOperator(value)
                                     : onDigit(value),
                             child: SizedBox(
-                                height: compact ? 44 : 46,
+                                height: dense
+                                    ? 36
+                                    : compact
+                                        ? 44
+                                        : 46,
                                 child: Center(
                                     child: value == '⌫'
                                         ? const BeeLineIcon('Delete', size: 20)

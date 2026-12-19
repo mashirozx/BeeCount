@@ -284,6 +284,7 @@ class AmountEditorSheet extends ConsumerStatefulWidget {
   final bool allowContinueAdding; // 双击完成后回到分类选择继续新建
   final FutureOr<void> Function(AmountEditorResult) onSubmit;
   final bool cardLayout;
+  final Widget? assistantInput;
   // The page reads this above Scaffold, which removes handled keyboard insets.
   final bool systemKeyboardVisible;
   final Widget? categorySection;
@@ -319,6 +320,7 @@ class AmountEditorSheet extends ConsumerStatefulWidget {
     this.allowContinueAdding = false,
     required this.onSubmit,
     this.cardLayout = false,
+    this.assistantInput,
     this.systemKeyboardVisible = false,
     this.categorySection,
     this.moreCategoriesFallback,
@@ -382,6 +384,7 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
   final FocusNode _noteFocusNode = FocusNode();
   bool _noteFieldHasFocus = false;
   bool _cardNoteExpanded = false;
+  bool _assistantFocused = false;
 
   // 防重复提交标志
   bool _isSubmitting = false;
@@ -1349,9 +1352,25 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
               narrow: narrow,
               transfer: widget.transactionKind == 'transfer',
               keyboardVisible: editingText,
+              footer: widget.assistantInput == null
+                  ? null
+                  : Focus(
+                      canRequestFocus: false,
+                      onFocusChange: (value) {
+                        if (mounted) {
+                          setState(() => _assistantFocused = value);
+                        }
+                      },
+                      child: widget.assistantInput!,
+                    ),
+              hideFooter: editingText && !_assistantFocused,
               compactSpacing: recordedAmountHint != null,
               transparentDock: PageSkinBackdropScope.contains(context),
               keypad: RecordingKeypad(
+                  dense: compact &&
+                      constraints.maxHeight >= 490 &&
+                      constraints.maxHeight < 550 &&
+                      widget.assistantInput != null,
                   compact: compact,
                   onDigit: _append,
                   onOperator: applyOp,
