@@ -327,6 +327,8 @@
   "widgetNoFrequentCategories": "暂无常用分类",
   "widgetAccountBalances": "账户余额",
   "widgetSpendingShare": "支出占比",
+  "monthlyEntryExpense": "记支出",
+  "monthlyEntryIncome": "记收入",
   "widgetAddExpense": "记一笔",
   "widgetQuickAddLabel": "记一笔",
   "widgetBudgetTotal": "总额",

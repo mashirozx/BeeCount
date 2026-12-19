@@ -409,6 +409,8 @@
   "widgetNoFrequentCategories": "No frequent categories",
   "widgetAccountBalances": "Account balances",
   "widgetSpendingShare": "Share of spending",
+  "monthlyEntryExpense": "Add expense",
+  "monthlyEntryIncome": "Add income",
   "widgetAddExpense": "Add expense",
   "widgetQuickAddLabel": "Add",
   "widgetBudgetTotal": "Total",

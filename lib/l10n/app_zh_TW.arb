@@ -2495,6 +2495,8 @@
   "widgetNoFrequentCategories": "暫無常用分類",
   "widgetAccountBalances": "帳戶餘額",
   "widgetSpendingShare": "支出占比",
+  "monthlyEntryExpense": "記支出",
+  "monthlyEntryIncome": "記收入",
   "widgetAddExpense": "記一筆",
   "widgetQuickAddLabel": "記一筆",
     "widgetBudgetTotal": "總額",
