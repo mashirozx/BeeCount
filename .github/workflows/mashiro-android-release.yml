@@ -1,0 +1,101 @@
+name: Mashiro Android Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Keep each push, but never let two builds race to publish Latest.
+concurrency:
+  group: mashiro-android-release
+  queue: max
+
+jobs:
+  release:
+    if: github.repository == 'mashirozx/BeeCount'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Freeze version and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Asia/Shanghai
+        run: |
+          set -euo pipefail
+          code=$(date +%s)
+          version=$(date -d "@$code" +%Y.%m.%d-%H.%M.%S)
+          (( code <= 2100000000 ))
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | [.published_at, .tag_name] | @tsv' \
+            | sort -r | sed -n '1p' | cut -f2)
+          if [[ -n "$previous" && ! "$version" > "$previous" ]]; then
+            echo 'Release version must increase' >&2; exit 1
+          fi
+          python3 scripts/fork/changelog.py --previous "$previous" --sha "$GITHUB_SHA" \
+            --version "$version" --output "$RUNNER_TEMP/notes.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          echo "APK=beecount-$version.apk" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle
+            android/gradle/wrapper/gradle-wrapper.properties
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install 'platforms;android-35' 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0' 'ndk;27.0.12077973'
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.3'
+          channel: stable
+          cache: true
+      - name: Check update and changelog logic
+        run: |
+          flutter pub get
+          flutter test --no-pub test/services/fork_update_test.dart test/services/update_version_precedence_test.dart
+          flutter test --no-pub test/github_community_test.dart --plain-name 'UpdateChecker'
+          python3 -m unittest discover -s scripts/fork
+      - name: Build signed ARM64 APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BEECOUNT_REQUIRE_PRODUCTION_SIGNING: 'true'
+          BEECOUNT_APK_ABI: arm64-v8a
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${ANDROID_KEYSTORE_BASE64:?}" "${ANDROID_KEYSTORE_PASSWORD:?}" "${ANDROID_KEY_ALIAS:?}" "${ANDROID_KEY_PASSWORD:?}"
+          trap 'rm -f "$RUNNER_TEMP/release.jks" android/key.properties' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          printf '%s\n' "storeFile=$RUNNER_TEMP/release.jks" "storePassword=$ANDROID_KEYSTORE_PASSWORD" \
+            "keyAlias=$ANDROID_KEY_ALIAS" "keyPassword=$ANDROID_KEY_PASSWORD" > android/key.properties
+          unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
+          flutter build apk --no-pub --release --flavor prod --target-platform android-arm64 \
+            --build-name="$VERSION" --build-number="$CODE" --dart-define=CI_VERSION="$VERSION" \
+            --dart-define=GIT_COMMIT="$GITHUB_SHA" --dart-define=BUILD_TIME="$CODE" --dart-define=APP_CHANNEL=apk
+          cp build/app/outputs/flutter-apk/app-prod-release.apk "$APK"
+      - name: Verify package, version, ABI, authorities and signing certificate
+        env:
+          CERTIFICATE: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: python3 scripts/fork/verify_apk.py "$APK" "$VERSION" "$CODE" "$CERTIFICATE"
+      - name: Publish APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --latest \
+            --title "BeeCount $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
