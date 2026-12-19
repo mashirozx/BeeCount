@@ -466,6 +466,58 @@ void main() {
       expect(adapter.requests.length, 2);
     });
 
+    test('rate-limited checks never follow unrelated or malformed tag URLs',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      for (final location in [
+        'https://github.com/TNT-Likely/BeeCount/releases/tag/$version',
+        'https://github.com/mashirozx/BeeCount/releases/tag/$version/extra',
+        'https://github.com/mashirozx/BeeCount/releases/tag/v4.1.1',
+      ]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          return _jsonBody({}, statusCode: 302, headers: {
+            'location': [location]
+          });
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: '',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, isFalse);
+        expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
+        expect(adapter.requests.length, 2);
+      }
+    });
+
+    test('an unrelated APK or missing digest cannot start a fork upgrade',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      const name = 'beecount-$version.apk';
+      const base = 'https://github.com/mashirozx/BeeCount/releases/download';
+      final adapter = _FakeHttpAdapter((_) => _jsonBody({
+            'tag_name': version,
+            'assets': [
+              {'name': name, 'browser_download_url': '$base/$version/$name'},
+              {
+                'name': name,
+                'browser_download_url': 'https://example.invalid/$name',
+                'digest': 'sha256:${'a' * 64}',
+              },
+            ],
+          }));
+      final result = await UpdateChecker.checkUpdate(
+        dio: Dio()..httpClientAdapter = adapter,
+        tokenOverride: '',
+        currentVersionOverride: () async => '2026.12.20-04.26.33',
+      );
+      expect(result.hasUpdate, isFalse);
+      expect(result.message, '__UPDATE_NO_APK_FOUND__');
+    });
+
     test('rate-limited checks verify the public tag and matching checksum', () async {
       const releases = 'https://github.com/mashirozx/BeeCount/releases';
       const version = '2026.12.20-04.39.45';

@@ -66,6 +66,7 @@ jobs:
         run: |
           flutter pub get
           flutter test --no-pub test/services/fork_update_test.dart test/services/update_version_precedence_test.dart
+          flutter test --no-pub test/github_community_test.dart --plain-name 'UpdateChecker'
           python3 -m unittest discover -s scripts/fork
       - name: Build signed ARM64 APK
         env:
