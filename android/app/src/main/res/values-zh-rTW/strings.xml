@@ -36,4 +36,11 @@
          app_zh_TW.arb 的 reminderTitle/reminderDailyTitle 一致 -->
     <string name="notification_channel_reminder">記帳提醒</string>
     <string name="notification_channel_reminder_description">每日記帳提醒</string>
+    <string name="widget_monthly_name">月度記帳</string>
+    <string name="widget_monthly_description">查看本月支出或收入，點按快速記帳</string>
+    <string name="widget_monthly_switch">切換收支</string>
+    <string name="widget_monthly_expense">支出</string>
+    <string name="widget_monthly_income">收入</string>
+    <string name="widget_monthly_add_expense">記支出</string>
+    <string name="widget_monthly_add_income">記收入</string>
 </resources>

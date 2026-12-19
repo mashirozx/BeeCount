@@ -106,6 +106,10 @@ class WidgetSpec {
     iosFamily: 'systemSmall',
     androidClassName:
         'com.tntlikely.beecount.BeeCountGlanceSmallWidgetProvider',
+    // 月度记账与小号速览复用同一账本快照和刷新通知。
+    androidExtraClassNames: [
+      'com.tntlikely.beecount.BeeCountMonthlyEntryWidgetProvider',
+    ],
   );
 
   /// 现有唯一已上线的组件:中号收支速览。原生标识与升级前完全一致

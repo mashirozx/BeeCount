@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView style="@style/WidgetArtworkImage"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/monthly_actions" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@+id/monthly_switch"
+            android:contentDescription="@string/widget_monthly_switch"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="35" />
+        <LinearLayout android:orientation="horizontal"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="72">
+            <FrameLayout android:id="@+id/monthly_dismiss"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="75" />
+            <LinearLayout android:id="@+id/monthly_options" android:orientation="vertical"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="80">
+                <FrameLayout android:id="@+id/monthly_expense"
+                    android:contentDescription="@string/widget_monthly_expense"
+                    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+                <FrameLayout android:id="@+id/monthly_income"
+                    android:contentDescription="@string/widget_monthly_income"
+                    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/monthly_add"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="48" />
+    </LinearLayout>
+</FrameLayout>

@@ -632,6 +632,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetSpendingShare => '支出占比';
 
   @override
+  String get monthlyEntryExpense => '记支出';
+
+  @override
+  String get monthlyEntryIncome => '记收入';
+
+  @override
   String get widgetAddExpense => '记一笔';
 
   @override
@@ -11687,6 +11693,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get widgetSpendingShare => '支出占比';
+
+  @override
+  String get monthlyEntryExpense => '記支出';
+
+  @override
+  String get monthlyEntryIncome => '記收入';
 
   @override
   String get widgetAddExpense => '記一筆';
