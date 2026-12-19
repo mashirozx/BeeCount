@@ -12,6 +12,8 @@ class RecordingFrame extends StatelessWidget {
       required this.keypad,
       required this.actions,
       this.authors,
+      this.footer,
+      this.hideFooter = false,
       this.compact = false,
       this.narrow = false,
       this.keyboardVisible = false,
@@ -20,7 +22,8 @@ class RecordingFrame extends StatelessWidget {
       this.fitCategory = false,
       this.transfer = false});
   final Widget amount, category, details, keypad, actions;
-  final Widget? authors;
+  final Widget? authors, footer;
+  final bool hideFooter;
   final bool compact,
       narrow,
       keyboardVisible,
@@ -49,7 +52,9 @@ class RecordingFrame extends StatelessWidget {
       final gap = ultraTightKeyboard ? 1.0 : (tightLayout ? 2.0 : baseGap);
       final dockTopPadding =
           ultraTightKeyboard ? 2.0 : (tightLayout ? 4.0 : 8.0);
-      final dockBottomPadding = ultraTightKeyboard ? 4.0 : 12.0;
+      final showFooter = footer != null && !hideFooter;
+      final dockBottomPadding =
+          showFooter ? gap : (ultraTightKeyboard ? 4.0 : 12.0);
       final keypadGap = tightLayout ? 2.0 : (compact && narrow ? 5.0 : 7.0);
       final categoryContent = fitCategory
           ? LayoutBuilder(builder: (context, categoryConstraints) {
@@ -95,24 +100,43 @@ class RecordingFrame extends StatelessWidget {
         Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: details),
-        Material(
-            color: transparentDock
-                ? Colors.transparent
-                : BeeCardTheme.of(context).canvas,
-            child: Padding(
-                key: const ValueKey('recording-dock'),
-                padding: EdgeInsets.fromLTRB(
-                    16, dockTopPadding, 16, dockBottomPadding),
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!keyboardVisible) ...[
-                        keypad,
-                        SizedBox(height: keypadGap),
-                      ],
-                      actions
-                    ])))
+        // On exceptionally short screens let the dock scroll to reveal the
+        // assistant, without pushing the amount or the save action off screen.
+        ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: !showFooter
+                    ? double.infinity
+                    : keyboardVisible
+                        ? (constraints.maxHeight - (compact ? 145 : 225))
+                            .clamp(72.0, double.infinity)
+                        : compact && constraints.maxHeight < 490
+                            ? 44 * 5 + 15 + keypadGap + dockTopPadding + gap
+                            : double.infinity),
+            child: SingleChildScrollView(
+                primary: false,
+                reverse: keyboardVisible,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Material(
+                      color: transparentDock
+                          ? Colors.transparent
+                          : BeeCardTheme.of(context).canvas,
+                      child: Padding(
+                          key: const ValueKey('recording-dock'),
+                          padding: EdgeInsets.fromLTRB(
+                              16, dockTopPadding, 16, dockBottomPadding),
+                          child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!keyboardVisible) ...[
+                                  keypad,
+                                  SizedBox(height: keypadGap),
+                                ],
+                                actions
+                              ]))),
+                  if (footer != null)
+                    Offstage(offstage: hideFooter, child: footer!),
+                ]))),
       ]);
     });
   }
