@@ -1,3 +1,4 @@
+import '../../config/fork_config.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:dio/dio.dart';
@@ -11,8 +12,7 @@ class UpdateChecker {
   UpdateChecker._();
 
   static final Dio _dio = Dio();
-  static const String latestReleaseApiUrl =
-      'https://api.github.com/repos/TNT-Likely/BeeCount/releases/latest';
+  static const String latestReleaseApiUrl = ForkConfig.latest;
 
   /// 清理 release notes，移除 commit hash 和链接
   static String _cleanReleaseNotes(String body) {
@@ -218,36 +218,31 @@ class UpdateChecker {
       logger.info('UpdateChecker', 'GitHub API响应状态码: ${resp?.statusCode}');
       if (resp != null && resp.statusCode == 200) {
         final data = resp.data;
-        final latestVersion = _normalizeVersion(data['tag_name']);
-
-        logger.info('UpdateChecker', '最新版本: $latestVersion');
-
-        if (_isNewerVersion(latestVersion, currentVersion)) {
-          // 找到 APK 下载链接 — v3.2.1 起 Release 含多个 APK(arm64 主包 /
-          // armeabi-v7a / x86_64 / universal),需要按设备选择,否则 arm64 真机
-          // 装到 armv7 包会走系统 32-bit 兼容层导致严重卡顿
-          final assets = data['assets'] as List;
-          final apkUrl = _pickApkUrl(assets, latestVersion);
-
-          if (apkUrl != null) {
+        final latestVersion = data['tag_name'] as String;
+        if (ForkConfig.newer(latestVersion, currentVersion)) {
+          final apkUrl = ForkConfig.apkUrl(latestVersion);
+          for (final asset in (data['assets'] as List).whereType<Map>()) {
+            if (asset['name'] != 'beecount-$latestVersion.apk' ||
+                asset['browser_download_url'] != apkUrl) {
+              continue;
+            }
+            // GitHub supplies the digest independently of the download mirror.
+            final digest = asset['digest'];
+            if (digest is! String ||
+                !RegExp(r'^sha256:[0-9a-f]{64}$').hasMatch(digest)) {
+              continue;
+            }
             return UpdateResult(
               hasUpdate: true,
               version: latestVersion,
               downloadUrl: apkUrl,
+              apkSha256: digest.substring(7),
               releaseNotes: _cleanReleaseNotes(data['body'] ?? ''),
             );
-          } else {
-            return UpdateResult(
-              hasUpdate: false,
-              message: '__UPDATE_NO_APK_FOUND__',
-            );
           }
-        } else {
-          return UpdateResult(
-            hasUpdate: false,
-            message: '__UPDATE_ALREADY_LATEST_SIMPLE__',
-          );
+          return UpdateResult(message: '__UPDATE_NO_APK_FOUND__');
         }
+        return UpdateResult(message: '__UPDATE_ALREADY_LATEST_SIMPLE__');
       } else {
         final statusCode = resp?.statusCode ?? 'unknown';
         final responseData = resp?.data ?? 'no response';
@@ -277,40 +272,6 @@ class UpdateChecker {
     return body.contains('rate limit');
   }
 
-  /// 从 GitHub Release assets 列表里挑出适配当前设备的 APK。
-  ///
-  /// v3.2.1 起 Release 含多个按 ABI 拆分的 APK:
-  ///   - `beecount-<ver>.apk`             主分发(arm64-v8a,99% 现役真机)
-  ///   - `beecount-<ver>-armeabi-v7a.apk` armv7 老 32-bit 设备
-  ///   - `beecount-<ver>-x86_64.apk`      Intel/Win/Linux 模拟器
-  ///   - `beecount-<ver>-universal.apk`   三 ABI 全打,兜底
-  ///
-  /// 历史 bug:之前 `endsWith('.apk') break` 取第一个,因 GitHub assets 按
-  /// 字母序排列,第一个就是 `-armeabi-v7a.apk` — arm64 真机装上跑 32-bit 兼容
-  /// 模式 CPU 指令集降级 + 寄存器宽度从 64bit 切 32bit,体感严重卡顿。
-  ///
-  /// 选择策略(按优先级):
-  ///   1. `beecount-<ver>.apk` 主包(arm64)— 现役真机 99% 是 arm64
-  ///   2. universal — 主包不存在时兜底
-  ///   3. 任何 .apk — 都没有时取第一个
-  static String? _pickApkUrl(List assets, String version) {
-    final apkByName = <String, String>{};
-    for (final asset in assets) {
-      final name = asset['name'].toString();
-      if (name.endsWith('.apk')) {
-        apkByName[name] = asset['browser_download_url'];
-      }
-    }
-    if (apkByName.isEmpty) return null;
-
-    final mainPkgName = 'beecount-$version.apk';
-    final universalName = 'beecount-$version-universal.apk';
-
-    if (apkByName.containsKey(mainPkgName)) return apkByName[mainPkgName];
-    if (apkByName.containsKey(universalName)) return apkByName[universalName];
-    return apkByName.values.first;
-  }
-
   // 辅助方法
   static Future<AppInfo> _getAppInfo() async {
     final p = await PackageInfo.fromPlatform();
@@ -335,9 +296,6 @@ class UpdateChecker {
     }
     return normalized;
   }
-
-  static bool _isNewerVersion(String newVersion, String currentVersion) =>
-      (compareVersionNames(newVersion, currentVersion) ?? 0) > 0;
 
   /// SemVer precedence, with the existing v/dev- prefixes and short numeric
   /// legacy versions retained. Invalid names never become update candidates.

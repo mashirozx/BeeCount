@@ -358,7 +358,7 @@ void main() {
     }
     expect(platform.opened.map((u) => u.toString()), [
       'https://count.beejz.com/en',
-      'https://github.com/TNT-Likely/BeeCount',
+      'https://github.com/mashirozx/BeeCount',
       'https://t.me/beecount',
       'https://xhslink.com/m/8K1ekg7EFOq',
       'https://v.douyin.com/YG7tUweYYyQ/'
@@ -750,7 +750,8 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, const ValueKey('support-changelog'));
     expect(find.byType(HelpCenterPage), findsOneWidget);
-    expect(browser.controller!.loaded!.path, '/en/docs/changelog');
+    expect(browser.controller!.loaded.toString(),
+        'https://github.com/mashirozx/BeeCount/releases');
     expect(find.text(l.aboutChangelog), findsWidgets);
     await t.pageBack();
     await t.pumpAndSettle();

@@ -1,3 +1,4 @@
+import '../../../../config/fork_config.dart';
 import '../../../report/share/bindings/share_card_controls.dart';
 import 'package:beecount_business_ui/support.dart';
 import 'package:beecount_business_ui/beecount_business_ui.dart'
@@ -215,7 +216,7 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
               socials: [
                 social(l.aboutWebsite, 'website', WebsiteUrls.home(locale)),
                 social('GitHub', 'github',
-                    'https://github.com/TNT-Likely/BeeCount',
+                    ForkConfig.isAndroid ? ForkConfig.github : 'https://github.com/TNT-Likely/BeeCount',
                     asset: 'assets/icons/social/github.svg'),
                 if (!simplified)
                   social(l.aboutTelegram, 'telegram', 'https://t.me/beecount',
@@ -398,7 +399,7 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                 key: const ValueKey('support-changelog'),
                 onPressed: () => _page(HelpCenterPage(
                     title: l.aboutChangelog,
-                    initialUrl: WebsiteUrls.changelogEmbed(locale,
+                    initialUrl: ForkConfig.isAndroid ? ForkConfig.releases : WebsiteUrls.changelogEmbed(locale,
                         dark: Theme.of(context).brightness == Brightness.dark,
                         primaryHex: _hex(primary)))),
                 child: Text(l.aboutChangelog)),

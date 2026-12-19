@@ -383,12 +383,13 @@ void main() {
       final adapter = _FakeHttpAdapter((options) {
         return _jsonBody(
           {
-            'tag_name': 'v9.9.9',
+            'tag_name': '2026.09.01-12.30.00',
             'body': 'New release',
             'assets': [
               {
-                'name': 'beecount-9.9.9.apk',
-                'browser_download_url': 'https://example.com/beecount-9.9.9.apk',
+                'name': 'beecount-2026.09.01-12.30.00.apk',
+                'digest': 'sha256:${'a' * 64}',
+                'browser_download_url': 'https://github.com/mashirozx/BeeCount/releases/download/2026.09.01-12.30.00/beecount-2026.09.01-12.30.00.apk',
               },
             ],
           },
@@ -402,10 +403,13 @@ void main() {
 
       final result = await UpdateChecker.checkUpdate(
         dio: dio,
-        currentVersionOverride: () async => '4.0.0',
+        currentVersionOverride: () async => '2026.09.01-12.29.59',
       );
+      expect(adapter.requests.single.uri.toString(),
+          'https://api.github.com/repos/mashirozx/BeeCount/releases/latest');
+      expect(result.apkSha256, 'a' * 64);
       expect(result.hasUpdate, isTrue);
-      expect(result.version, '9.9.9');
+      expect(result.version, '2026.09.01-12.30.00');
       expect(
         adapter.requests.first.headers['Authorization'],
         'Bearer ghp_update_token_9999',
