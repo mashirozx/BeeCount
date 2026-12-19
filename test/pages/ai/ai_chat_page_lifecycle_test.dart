@@ -64,7 +64,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  Widget host({core.AgentModel? model, double scale = 1}) {
+  Widget host({core.AgentModel? model, double scale = 1, AIChatEntry? entry}) {
     final memory = LocalAgentMemoryRepository(database);
     final bookkeeper = AiBookkeeper(
       repository: repository,
@@ -109,10 +109,44 @@ void main() {
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),
             child: child!),
-        home: const AIChatPage(),
+        home: AIChatPage(entry: entry),
       ),
     );
   }
+
+  testWidgets('记账入口在会话就绪后只发送一次，重建不重发', (tester) async {
+    await repository.createLedger(name: '日常');
+    final model = _CapturingModel();
+    final entry = AIChatEntry(ledgerId: 1, text: '本月午餐花了多少？', readOnly: true);
+    await tester.pumpWidget(host(model: model, entry: entry));
+    await _pumpUntil(tester, () => model.request != null);
+    await _pumpUntil(tester, () => find.text('未执行查询').evaluate().isNotEmpty);
+    expect(model.request?.text, entry.text);
+    expect(entry.sent, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(host(model: model, entry: entry));
+    await tester.pumpAndSettle();
+    expect(model.calls, 1);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('午餐快捷操作只预填草稿，不调用模型', (tester) async {
+    await repository.createLedger(name: '日常');
+    final model = _CapturingModel();
+    final entry = AIChatEntry(
+        ledgerId: 1,
+        text: AppLocalizationsZh().aiChatStartRecordDraft,
+        draft: true);
+    await tester.pumpWidget(host(model: model, entry: entry));
+    await tester.pumpAndSettle();
+    expect(find.text(entry.text), findsOneWidget);
+    expect(model.calls, 0);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('回答字体只应用全局缩放一次，列表页边距对齐独立HTML', (tester) async {
     await repository.createLedger(name: 'QA 字号');
@@ -1209,8 +1243,8 @@ void main() {
       final controller = tester.widget<ListView>(list).controller!;
       double? readingOffset;
       if (drag) {
-        await tester.timedDrag(list, const Offset(0, -260),
-            const Duration(milliseconds: 650));
+        await tester.timedDrag(
+            list, const Offset(0, -260), const Duration(milliseconds: 650));
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.getTopLeft(card).dy, lessThan(tester.getRect(list).top));
         readingOffset = controller.offset;
@@ -1399,9 +1433,11 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() ready) async {
 }
 
 final class _CapturingModel implements core.AgentModel {
+  int calls = 0;
   core.AgentRequest? request;
   @override
   Future<core.AgentTurn> nextTurn(core.AgentRequest value) async {
+    calls++;
     request = value;
     return const core.AgentTurn.finalText('未执行查询');
   }
