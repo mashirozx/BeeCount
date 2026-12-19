@@ -443,7 +443,7 @@ void main() {
       expect(await GitHubTokenStore.isTokenMarkedInvalid(), isTrue);
     });
 
-    test('returns dedicated rate-limit marker on HTTP 403 remaining=0',
+    test('keeps rate-limit marker when public release is also unavailable',
         () async {
       final adapter = _FakeHttpAdapter(
         (_) => _jsonBody(
@@ -463,7 +463,40 @@ void main() {
       );
       expect(result.hasUpdate, isFalse);
       expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
-      expect(adapter.requests.length, 1);
+      expect(adapter.requests.length, 2);
+    });
+
+    test('rate-limited checks verify the public tag and matching checksum', () async {
+      const releases = 'https://github.com/mashirozx/BeeCount/releases';
+      const version = '2026.12.20-04.39.45';
+      const apk = 'beecount-$version.apk';
+      const url = '$releases/download/$version/$apk';
+      for (final valid in [true, false]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          expect(request.headers.containsKey('Authorization'), isFalse);
+          if (request.uri.toString() == '$releases/latest') {
+            expect(request.followRedirects, isFalse);
+            return _jsonBody({}, statusCode: 302, headers: {
+              'location': ['$releases/tag/$version']
+            });
+          }
+          expect(request.uri.toString(), '$url.sha256');
+          return ResponseBody.fromString(
+              '${'a' * 64}  ${valid ? apk : 'unrelated.apk'}\n', 200);
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: 'fixture',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, valid);
+        expect(result.downloadUrl, valid ? url : null);
+        expect(result.apkSha256, valid ? 'a' * 64 : null);
+        expect(adapter.requests.length, 3);
+      }
     });
   });
 

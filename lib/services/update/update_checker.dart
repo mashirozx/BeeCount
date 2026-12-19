@@ -170,10 +170,7 @@ class UpdateChecker {
           if (_isRateLimitedResponse(resp)) {
             logger.warning('UpdateChecker',
                 'GitHub API 触发速率限制 (HTTP ${resp.statusCode})');
-            return UpdateResult(
-              hasUpdate: false,
-              message: '__UPDATE_CHECK_RATE_LIMITED__',
-            );
+            return _checkPublicRelease(client, currentVersion);
           }
 
           logger.warning(
@@ -196,10 +193,7 @@ class UpdateChecker {
             continue;
           }
           if (e.response != null && _isRateLimitedResponse(e.response!)) {
-            return UpdateResult(
-              hasUpdate: false,
-              message: '__UPDATE_CHECK_RATE_LIMITED__',
-            );
+            return _checkPublicRelease(client, currentVersion);
           }
           logger.error('UpdateChecker', '第$attempts次请求失败', e);
           if (attempts == maxAttempts) {
@@ -259,6 +253,48 @@ class UpdateChecker {
         hasUpdate: false,
         message: '__UPDATE_CHECK_EXCEPTION__:$e',
       );
+    }
+  }
+
+  /// Public GitHub Releases remain available when the API quota is exhausted.
+  /// Never forward API credentials or follow an arbitrary tag redirect.
+  static Future<UpdateResult> _checkPublicRelease(
+      Dio client, String installed) async {
+    final limited = UpdateResult(message: '__UPDATE_CHECK_RATE_LIMITED__');
+    try {
+      const prefix = '${ForkConfig.releases}/tag/';
+      final response = await client.get<String>(
+        '${ForkConfig.releases}/latest',
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          validateStatus: (code) => code == 302,
+        ),
+      );
+      final location = response.headers.value('location');
+      if (location == null || !location.startsWith(prefix)) return limited;
+      final version = location.substring(prefix.length);
+      if (!ForkConfig.validVersion(version)) return limited;
+      if (!ForkConfig.newer(version, installed)) {
+        return UpdateResult(message: '__UPDATE_ALREADY_LATEST_SIMPLE__');
+      }
+      final url = ForkConfig.apkUrl(version);
+      final checksum = await client.get<String>('$url.sha256',
+          options: Options(responseType: ResponseType.plain));
+      final fields = checksum.data?.trim().split(RegExp(r'\s+'));
+      if (fields == null || fields.length != 2 ||
+          fields.last != 'beecount-$version.apk' ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(fields.first)) {
+        return limited;
+      }
+      return UpdateResult(
+        hasUpdate: true,
+        version: version,
+        downloadUrl: url,
+        apkSha256: fields.first,
+      );
+    } on Exception {
+      return limited;
     }
   }
 
