@@ -141,7 +141,9 @@ class _SupportDocumentControlsState
     // 去掉 query 还原正常文档 URL;拿不到当前 URL 才兜底文档首页。
     final String url;
     if (current == null) {
-      url = WebsiteUrls.docs(locale);
+      url = widget.initialUrl == ForkConfig.releases
+          ? ForkConfig.releases
+          : WebsiteUrls.docs(locale);
     } else if (current.contains('embed=1')) {
       url = current.split('?').first;
     } else {

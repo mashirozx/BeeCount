@@ -58,6 +58,11 @@ class SupportPlatform {
     }
   }
 
+  Future<String?> availableUpdate() async {
+    final result = await UpdateService.checkUpdate();
+    return result.hasUpdate ? result.version : null;
+  }
+
   Future<void> checkUpdate(BuildContext context,
           {required void Function(bool) setLoading,
           required void Function(double, String) setProgress,

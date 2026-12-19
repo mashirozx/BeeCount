@@ -33,12 +33,24 @@ class SupportAboutControls extends ConsumerStatefulWidget {
 
 class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
   String? version;
+  String? _availableVersion;
   bool versionFailed = false;
   bool _openingFeedback = false;
   @override
   void initState() {
     super.initState();
     _loadVersion();
+    final platform = ref.read(supportPlatformProvider);
+    if (ForkConfig.isAndroid && !platform.isIOS && !platform.isGooglePlay) {
+      _refreshUpdateHint(platform);
+    }
+  }
+
+  // Only refresh the existing row. Offline or rate-limited checks must not
+  // block the page, request permissions, or open a download dialog.
+  Future<void> _refreshUpdateHint(SupportPlatform platform) async {
+    final latest = await platform.availableUpdate();
+    if (mounted && latest != null) setState(() => _availableVersion = latest);
   }
 
   Future<void> _loadVersion() async {
@@ -303,9 +315,11 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                       ? l.mineCheckUpdateSubtitleDetecting
                       : progress.isActive
                           ? progress.status
-                          : (profile != null
-                              ? l.githubUpdateBoostedSubtitle
-                              : null),
+                          : _availableVersion != null
+                              ? l.updateNewVersionTitle(_availableVersion!)
+                              : profile != null
+                                  ? l.githubUpdateBoostedSubtitle
+                                  : null,
                   leading: const BeeLineIcon('RefreshCw'),
                   trailing: loading || progress.isActive
                       ? SizedBox(

@@ -42,3 +42,8 @@
 - `lib/config/fork_config.dart` 统一 Android 仓库地址、时间戳与附件路径；下载和缓存复核 GitHub API 的 APK SHA-256，`MainActivity` 在提交系统安装器前核对应用 ID、递增版本码和签名。新版本必须提供带 `digest` 的精确同名 APK。独立调试包不用于覆盖正式版。
 - `.github/workflows/mashiro-android-release.yml` 串行排队处理 main push；`scripts/fork/changelog.py` 计算上个已发布版本以来的新增补丁，`scripts/fork/verify_apk.py` 验证最终安装包。其他六个工作流建档时已由用户停用。新 CI 仍须单独预警。
 - 维护入口：`python3 -B -m unittest discover -s scripts/fork`，Flutter 回归见 `test/services/fork_update_test.dart`、`test/services/update_version_precedence_test.dart`、`test/github_community_test.dart` 和 `test/widgets/` 的关于与下载用例。首次线上发布和覆盖升级结果需待 CI 实验后记录。
+
+### 2026-12-20 · 首次线上验证
+
+- [首次 CI](https://github.com/mashirozx/BeeCount/actions/runs/50535724701) 成功，从 `f287a1c` 发布 `2026.12.20-04.26.33`（1797711993）。下载的 APK 与 GitHub 摘要、校验文件一致，验签通过，5 个 Provider 均使用 Fork 包名前缀。在隔离 Android 17 ARM64 模拟器与官方 4.1.1 共存，已保存带图合成账单作为升级基线。
+- 后续版本进入“关于”时后台检查，不阻塞页面、自动下载或弹窗。手动检测可复用在途请求。维护测试包含静默提示及版本比较，升级验证应同时检查账单、图片和语言设置。

@@ -62,10 +62,11 @@ String _localizeUpdateMessage(BuildContext context, String? message) {
 class UpdateService {
   UpdateService._();
 
-  /// 检查更新信息
-  static Future<UpdateResult> checkUpdate() async {
-    return UpdateChecker.checkUpdate();
-  }
+  // A manual check while About is refreshing joins the same request. Do not
+  // cache a completed response: a new release can appear while About is open.
+  static Future<UpdateResult>? _checking;
+  static Future<UpdateResult> checkUpdate() => _checking ??=
+      UpdateChecker.checkUpdate().whenComplete(() => _checking = null);
 
   /// 下载并安装APK更新
   static Future<UpdateResult> downloadAndInstallUpdate(
