@@ -12,6 +12,7 @@ from pr_lifecycle import PR_URL, check_design, digest, pr_key
 from qa_cleanup import command, load_identity, verify_reports
 
 APP_REPO = 'tnt-likely/beecount'
+FORK_APP_REPO = 'mashirozx/beecount'
 CLOUD_REPO = 'tnt-likely/beecount-cloud'
 IMAGE_SUFFIXES = {'.png', '.jpg', '.jpeg', '.webp', '.gif'}
 PR_QUERY = '''
@@ -215,6 +216,16 @@ def check_cloud(manifest):
             raise ValueError('The isolated Cloud Web UI is not serving HTML')
 
 
+def check_fork_handoff(record, run_id, head):
+    """Check the tested Fork commit and local evidence, not GitHub PR state."""
+    if record.get('requires_design_review'):
+        check_design(record)
+    if tested_sources(record).get(FORK_APP_REPO) != head:
+        raise ValueError('The Fork report must match the current checkout HEAD')
+    verify_reports({'report': record['report'], 'runs': record.get('runs', [])})
+    check_run(record, run_id)
+
+
 def check_run(record, run_id):
     if record.get('cleanup_receipt'):
         raise ValueError('This round has already been cleaned up')
@@ -224,13 +235,14 @@ def check_run(record, run_id):
         raise ValueError('Select a registered QA run belonging to this round')
     _, manifest = load_identity(run)
     tested = tested_sources(record)
-    if APP_REPO in tested:
-        if manifest.get('app_sha') != tested[APP_REPO]:
+    app_repos = {APP_REPO, FORK_APP_REPO}.intersection(tested)
+    if app_repos:
+        if any(manifest.get('app_sha') != tested[repo] for repo in app_repos):
             raise ValueError('QA App source differs from the tested commit')
         check_app(manifest)
     if CLOUD_REPO in tested:
         if manifest.get('cloud_sha') != tested[CLOUD_REPO]:
             raise ValueError('QA Cloud source differs from the tested commit')
         check_cloud(manifest)
-    if not {APP_REPO, CLOUD_REPO}.intersection(tested):
+    if not app_repos and CLOUD_REPO not in tested:
         raise ValueError('The live handoff check requires a BeeCount App or Cloud QA report')
