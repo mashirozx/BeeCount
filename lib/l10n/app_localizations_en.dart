@@ -650,6 +650,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopIconSettings => 'Home screen icon widget settings';
 
   @override
+  String get widgetDynamic => 'Dynamic color';
+
+  @override
+  String get widgetDynamicHint => 'Match the home screen wallpaper automatically';
+
+  @override
+  String get widgetDynamicFallback => 'Wallpaper colors unavailable. Using the app theme.';
+
+  @override
   String get widgetMaterialHint => 'Applies to all widgets except the icon. Frost uses texture and light, not wallpaper blur.';
 
   @override
