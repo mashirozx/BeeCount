@@ -161,6 +161,7 @@ class MainActivity: FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        DesktopWidgets.attach(this, flutterEngine.dartExecutor.binaryMessenger)
 
         // 日志桥接的MethodChannel
         val loggerChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOGGER_CHANNEL)
@@ -560,6 +561,7 @@ class MainActivity: FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        DesktopWidgets.detach()
         super.onDestroy()
         stopScreenshotObserver()
     }

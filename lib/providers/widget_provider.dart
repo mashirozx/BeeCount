@@ -22,6 +22,7 @@ typedef _WidgetSettings = ({
   Color darkColor,
   bool redForIncome,
   WidgetMaterial material,
+  bool dynamicAccent,
 });
 
 final _widgetSettings = Provider<_WidgetSettings>((ref) {
@@ -32,6 +33,7 @@ final _widgetSettings = Provider<_WidgetSettings>((ref) {
       : null;
   return (
     material: ref.watch(widgetMaterialProvider),
+    dynamicAccent: ref.watch(widgetDynamicColorProvider),
     repository: ref.watch(repositoryProvider),
     ledgerId: ref.watch(currentLedgerIdProvider),
     baseCurrency: ref.watch(baseCurrencyProvider),
@@ -86,5 +88,6 @@ Future<void> _update(WidgetManager manager, _WidgetSettings settings,
       redForIncome: settings.redForIncome,
       baseCurrency: settings.baseCurrency,
       material: settings.material,
+      dynamicAccent: settings.dynamicAccent,
       warmUpAllSpecs: warmUp,
     );
