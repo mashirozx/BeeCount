@@ -448,3 +448,5 @@ A：使用自己的服务器 / Storage / Bucket，WebDAV 和 S3 建议 HTTPS 加
 感谢所有为蜜蜂记账项目贡献代码、提出建议和反馈问题的朋友们！如有问题或建议，欢迎在 [Issues](https://github.com/TNT-Likely/BeeCount/issues) 中提出，或在 [Discussions](https://github.com/TNT-Likely/BeeCount/discussions) 中参与讨论。
 
 **蜜蜂记账 🐝 — 让记账变得简单而安全**
+
+<!-- 临时验证 Android 发布与应用内更新 -->
