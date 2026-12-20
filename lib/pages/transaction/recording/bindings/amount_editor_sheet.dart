@@ -11,6 +11,7 @@ import 'package:flutter_cloud_sync/flutter_cloud_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:beecount/pages/shared/pickers/wheel_date_picker.dart';
 import 'recording_amount_calculator.dart';
+import '../../transaction_delete.dart';
 import 'recording_category_section.dart';
 import '../../../../data/db.dart';
 import '../../../../data/recording_category_usage.dart';
@@ -1074,8 +1075,8 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
 
   void _clearCardAmount() => setState(_calc.clear);
 
-  Future<void> showRecordingOptions() =>
-      _showFlagsDialog(showCategoryPreferences: true);
+  Future<void> showRecordingOptions({VoidCallback? onDelete}) =>
+      _showFlagsDialog(showCategoryPreferences: true, onDelete: onDelete);
 
   Future<void> _pickCardAccount() async {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -1418,7 +1419,8 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
     return _buildRowContent(selectedTags, _pendingAttachments.length, []);
   }
 
-  Future<void> _showFlagsDialog({bool showCategoryPreferences = false}) async {
+  Future<void> _showFlagsDialog(
+      {bool showCategoryPreferences = false, VoidCallback? onDelete}) async {
     if (widget.transactionKind == 'transfer') return;
     final l10n = AppLocalizations.of(context);
     final primary = ref.read(displaySkinPrimaryColorProvider);
@@ -1514,17 +1516,29 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
                         const Divider(height: 24),
                         Text(l10n.txFlagDialogTitle, style: headingStyle),
                         flags,
+                        if (onDelete != null) ...[
+                          const Divider(height: 16),
+                          DeleteTransactionRow(onTap: () {
+                            Navigator.of(dialogContext).pop();
+                            onDelete();
+                          }),
+                        ],
                       ],
                     )
                   : flags,
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text(
-                    l10n.commonConfirm,
-                    style: TextStyle(color: primary),
+                if (onDelete != null)
+                  FilledButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: Text(l10n.commonConfirm))
+                else
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: Text(
+                      l10n.commonConfirm,
+                      style: TextStyle(color: primary),
+                    ),
                   ),
-                ),
               ],
             );
           },
