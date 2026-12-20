@@ -7,6 +7,7 @@
 - 个人仓库 [mashirozx/BeeCount](https://github.com/mashirozx/BeeCount) 为 `origin`；[TNT-Likely/BeeCount](https://github.com/TNT-Likely/BeeCount) 为只读同步来源 `upstream`。双方主分支均为 `main`。建档时本地 `main` 跟踪 `upstream/main`，不能依赖默认 `git push`。
 - 建档时上游基线 `14eb91e`，Fork `3703d12`：已实现 HyperOS 小部件空白及多占一行修复。保护 `WidgetArtwork.kt` 的采样 Bitmap、昼夜资源分流、缺图兜底，以及 `res/xml/*_widget_info.xml` 小号 2×2、中号 4×2、两行最低高度 110dp。不要盲目恢复双图或单图 `Icon.createWithData`，HyperOS 4 两者都曾报 `BAD_VALUE`。旧桌面可能缓存尺寸，需新建实例确认。
 - 实测记录：小米 14 Ultra（HyperOS 4）中号图片恢复、小号实际 2×2；Android 17 / API 37 Pixel 选择器显示 2×2、4×2，6 项 Android 原生测试通过。区分选择器预览与实际占格。该轮使用独立 QA 包，不代表新 Fork 正式包已验收。
+- 已在本地生成独立签名库，并用临时样本验证签名。用户已确认在 GitHub 配置签名项并独立备份；是否配置正确以首次 CI 的签名校验为准。
 
 ## 应用与上游边界
 
@@ -14,6 +15,7 @@
 - 只维护 Android ARM64 APK；保留其他平台源码，不做全局包名替换。尽量将配置和脚本集中到独立文件，减少重放冲突。使用仓库 Git 身份，中文 Conventional Commits，不加 AI 署名。按原项目 [许可证](../../../../LICENSE) 保留作者、版权与许可，公开修改源码，不冒充官方构建，遵守非商业及商标要求。
 - `android/app/build.gradle` 的正式 `applicationId` 为 `eu.mashiro.beecount`，Dev Debug 为 `eu.mashiro.beecount.dev.debug`。保留 Kotlin namespace、类名、MethodChannel、应用名和图标。检查**最终 APK** 的合并 Manifest：FileProvider、图片、分享、OpenFile、AndroidX Startup 等 authority 均不得与官方冲突。确认文件分享、安装和小部件能指向本包。
 - 暂保留 `beecount://`，包内跳转明确指定本包；第三方未指定包名时可能出现应用选择器。独立沙箱不是数据迁移，不覆盖官方或已有 Dev 的数据库和附件。
+
 ## 本地外部接口报告
 
 - **位置与用途**：`.docs/beecount-external-requests.html` 是本机离线源码清单，不是 QA 报告。保留现有中文页面、搜索和筛选，不将其加入 Git、公开附件或发布包。新 checkout 缺失时按当前源码重建；基线不明或历史因 rebase 改写时，核对等价文件树或重新盘点，不能只更新 SHA。
@@ -35,7 +37,31 @@
 
 4. **回读。** 租约失败或分支保护拒绝时停止并报告，不自动换新 SHA 重试、不绕过保护、不回退到开 PR。成功后核对远端 `main` SHA 与已测提交一致，报告旧、新 SHA、归并关系、验收结果和自动发布状态。推送成功不代表发布成功。
 
+## 发布、版本和签名约定
+
+- 新增独立 `.github/workflows/mashiro-android-release.yml`，仅在 `mashirozx/BeeCount` 的 **push 到 main** 时构建并正式发布。无手动、PR、Tag、定时或其他触发器。其他 Workflow 保留，由用户自行在 GitHub 禁用；新工作流不能假设已禁用。避免并发造成旧构建抢占 Latest；不要为构建号向 main 回写提交。
+- 以同一 Unix 秒生成 `versionCode` 和 `Asia/Shanghai` 的 `YYYY.MM.DD-HH.MM.SS`。例如 `2026.09.01-12.30.00` 原样用于 `versionName`、`CI_VERSION` 和 Tag，无 `v`、无上游版本前缀。不改 `pubspec.yaml` 的占位版本，不依赖上游 Tag。注入 Commit SHA、构建时间和 APK 渠道。留意 Android 版本码上限及 ABI 偏移，验收以 APK 实际值为准。
+- 构建基线 Flutter 3.27.3、JDK 17、Android SDK 36、NDK 27.0.12077973，随上游验证调整。仅构建 `arm64-v8a`，复核现有 Gradle 的 `BEECOUNT_APK_ABI` 和 `BEECOUNT_REQUIRE_PRODUCTION_SIGNING` 开关。不得回退到临时调试签名。按触发 SHA 创建正式 Release，附件 `beecount-<版本>.apk` 和对应 `.apk.sha256`。构建、验签或身份检查失败不发布，不覆盖已有同名版本。
+- [Repository secrets](https://github.com/mashirozx/BeeCount/settings/secrets/actions)：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；[Repository variables](https://github.com/mashirozx/BeeCount/settings/variables/actions)：`ANDROID_SIGNING_CERT_SHA256`（证书摘要而非 APK 摘要）。发布作业用 GitHub 自动提供的 `GITHUB_TOKEN` 和 `contents: write`，无需另申请 PAT。签名和写权限仅用于可信发布步骤。
+- **禁止读取、回显、提交或打包 `build/akey/sc.md`、签名材料及私密备份。** `build/akey/` 在清理范围内；执行 `flutter clean`、`git clean`、Gradle 清理或删除构建目录前，先确认用户已在 Vaultwarden 等位置独立备份且能恢复，否则停止或改用隔离副本。保持签名连续，GitHub Secrets 不是备份。
+
+## Release 变更日志算法
+
+发布说明只列更新内容和构建信息，以当前 Fork 源码链接收尾，不再追加上游仓库与非官方个人维护版的固定说明。保留原项目许可与作者信息。
+
+1. 基线为 Fork 上一次成功发布的正式 Release 所指提交，不是上次 push、上次 CI 或上游最新 Tag。取完整历史和准确的旧 Tag；旧提交不必是新 HEAD 的祖先。确认确实首次发布才写首次发布说明；接口失败、旧 Tag 无法解析或历史缺失不能冒充首次发布。
+2. 用一致的差异参数对旧提交树**全部普通提交**批量计算 `git patch-id --stable` 并建集合。候选遍历 `旧提交..当前提交` 的普通提交，按时间拓扑从旧到新；可用 `git log --no-merges --no-renames --no-ext-diff --no-textconv --binary -p --pretty=medium <范围> | git patch-id --stable`，检查管道各步骤状态。
+3. 只按**旧树集合**判断：旧树没有的补丁全部列入，不按作者、类型或路径过滤。保留原始标题与当前 Commit 链接，作为数据处理而非 Shell 指令。重放或 cherry-pick 后等价的补丁不重复；冲突解法改变补丁则列入。无补丁的空提交和 Merge 节点不直接列入，注意仅在合并时产生的修改可能未被统计。没有新增补丁也正常发布并注明。此规则只用于写日志，**不是丢弃 Fork 提交的授权**。
+
 ## 验收与后续记录
 
 - 按实际范围验证：官方共存、Provider、分享、桌面图片及占格、跳转、更新来源、版本比较、补丁去重和签名一致性。首次上线需用两个连续构建及合成账本验证覆盖升级保留账本、附件和设置；未测写明，不在用户包上执行 Flutter 集成测试。
 - 每次 Fork 实现或维护决策变动，同步修订本手册对应段落。在下方按需追加重要同步记录：日期、旧基线 → 新上游、Fork 功能及位置、新 CI 提醒和处理状态、获准丢弃的具体范围与理由、实际验证和待办。未获许可的丢弃记为待决，不能写成已完成。只追加有长期价值的变化；不存聊天原文、凭据、私人路径或用户数据。
+
+### 首次 Fork 改造（基线 `3703d12`）
+
+- `.github/workflows/mashiro-android-release.yml` 串行排队处理 main push；`scripts/fork/changelog.py` 计算上个已发布版本以来的新增补丁，`scripts/fork/verify_apk.py` 验证最终安装包。其他六个工作流建档时已由用户停用。新 CI 仍须单独预警。
+
+### 2026-12-20 · 首次线上验证
+
+- [首次 CI](https://github.com/mashirozx/BeeCount/actions/runs/50535724701) 成功，从 `f287a1c` 发布 `2026.12.20-04.26.33`（1797711993）。下载的 APK 与 GitHub 摘要、校验文件一致，验签通过，5 个 Provider 均使用 Fork 包名前缀。在隔离 Android 17 ARM64 模拟器与官方 4.1.1 共存，已保存带图合成账单作为升级基线。
