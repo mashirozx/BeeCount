@@ -994,7 +994,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    scenario('组件${platform.name}全部 14 张真实预览、平台画布和添加引导', (t) async {
+    scenario('组件${platform.name}全部真实预览、平台画布和添加引导', (t) async {
       await show(t, const WidgetManagementPage(), platform: platform);
       final cards = <String, Size>{};
       final viewTypes = <String>{};
@@ -1009,7 +1009,15 @@ void main() {
       }
       final canvases = WidgetSpec.catalog.map((spec) =>
           spec.canvasSize(android: platform == TargetPlatform.android));
-      expect(cards.values, unorderedEquals(canvases));
+      expect(cards.containsKey('${l.monthlyEntryTitle}|${l.widgetSizeSmall}'),
+          platform == TargetPlatform.android);
+      expect(
+          cards.values,
+          unorderedEquals([
+            ...canvases,
+            if (platform == TargetPlatform.android)
+              WidgetSpec.glanceSmall.logicalSize,
+          ]));
       expect(
           viewTypes,
           containsAll([

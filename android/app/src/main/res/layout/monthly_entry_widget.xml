@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView style="@style/WidgetArtworkImage"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/monthly_actions" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <!-- All weights are coordinates on the 155 dp Flutter artwork. Unbound space opens home. -->
+        <LinearLayout android:orientation="horizontal" android:gravity="end" android:weightSum="155"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="35">
+            <FrameLayout android:id="@+id/monthly_switch" android:contentDescription="@string/widget_monthly_switch"
+                android:layout_width="0dp" android:layout_weight="52" android:layout_height="match_parent" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="72" android:weightSum="155">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="83" />
+            <LinearLayout android:id="@+id/monthly_options" android:orientation="vertical"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="64">
+                <FrameLayout android:id="@+id/monthly_expense" android:contentDescription="@string/widget_monthly_expense"
+                    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+                <FrameLayout android:id="@+id/monthly_income" android:contentDescription="@string/widget_monthly_income"
+                    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" />
+        <LinearLayout android:orientation="horizontal" android:gravity="center_horizontal" android:weightSum="155"
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34">
+            <FrameLayout android:id="@+id/monthly_add" android:layout_width="0dp" android:layout_weight="131" android:layout_height="match_parent" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12" />
+    </LinearLayout>
+</FrameLayout>
