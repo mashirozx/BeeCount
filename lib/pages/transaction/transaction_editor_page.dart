@@ -13,6 +13,7 @@ import '../../data/db.dart';
 import '../../data/repositories/local/local_repository.dart';
 import '../../utils/shared_ledger_picker_filter.dart';
 import 'recording/bindings/amount_editor_sheet.dart';
+import 'transaction_delete.dart';
 import 'recording/bindings/transfer_form.dart';
 import 'recording/bindings/recording_category_section.dart';
 import 'recording/bindings/recording_save.dart';
@@ -101,6 +102,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   final _assistantDraft = TextEditingController();
   final _transferEditorKey = GlobalKey<TransferFormState>();
   final _moreCategoriesFallback = ValueNotifier<VoidCallback?>(null);
+  Transaction? _deletable;
   bool _cardReset = false;
   int? _retryTransactionId;
   bool _cardDirty = false;
@@ -136,6 +138,16 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     if (_cardInitFailed) setState(() => _cardInitFailed = false);
     try {
       final repo = ref.read(repositoryProvider);
+      final id = widget.editingTransactionId;
+      if (id != null && !widget.isCopy) {
+        final tx = await repo.getTransactionById(id);
+        final ledger =
+            tx == null ? null : await repo.getLedgerById(tx.ledgerId);
+        if (tx != null && ledger != null && canWriteTransaction(tx, ledger)) {
+          _deletable = tx;
+        }
+        if (!mounted) return;
+      }
       final initialId = widget.initialCategoryId;
       Category? category;
       if (initialId != null) {
@@ -157,6 +169,37 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     } catch (_) {
       if (mounted) setState(() => _cardInitFailed = true);
     }
+  }
+
+  Future<void> _delete() async {
+    final tx = _deletable;
+    if (tx == null || _cardSaving || !mounted) return;
+    setState(() => _cardSaving = true);
+    try {
+      if (await confirmTransactionDeletion(context, ref, tx) &&
+          mounted &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop(true);
+      }
+    } finally {
+      if (mounted) setState(() => _cardSaving = false);
+    }
+  }
+
+  Future<void> _transferOptions() async {
+    final l = AppLocalizations.of(context);
+    final delete = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => BeeDialog(
+                title: Text(l.txFlagMoreOptions),
+                content: DeleteTransactionRow(
+                    onTap: () => Navigator.pop(dialog, true)),
+                actions: [
+                  FilledButton(
+                      onPressed: () => Navigator.pop(dialog),
+                      child: Text(l.commonConfirm))
+                ]));
+    if (delete == true && mounted) await _delete();
   }
 
   @override
@@ -231,9 +274,9 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                   onBack: () => Navigator.maybePop(context),
                   moreLabel: l10n.txFlagMoreOptions,
                   onMore: kind == 'transfer'
-                      ? null
-                      : () =>
-                          _cardEditorKey.currentState?.showRecordingOptions(),
+                      ? (_deletable == null ? null : _transferOptions)
+                      : () => _cardEditorKey.currentState?.showRecordingOptions(
+                          onDelete: _deletable == null ? null : _delete),
                   onChanged: _changeType),
               Expanded(
                 child: _cardInitFailed

@@ -632,6 +632,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetSpendingShare => '支出占比';
 
   @override
+  String get transactionDeleteAction => '删除账目';
+
+  @override
+  String get transactionDeleteHint => '删除后无法恢复';
+
+  @override
+  String get transactionDeleteUnavailable => '账目已变更或无操作权限。';
+
+  @override
   String get widgetAddExpense => '记一笔';
 
   @override
@@ -11695,6 +11704,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get widgetSpendingShare => '支出占比';
+
+  @override
+  String get transactionDeleteAction => '刪除帳目';
+
+  @override
+  String get transactionDeleteHint => '刪除後無法復原';
+
+  @override
+  String get transactionDeleteUnavailable => '帳目已變更或無操作權限。';
 
   @override
   String get widgetAddExpense => '記一筆';
