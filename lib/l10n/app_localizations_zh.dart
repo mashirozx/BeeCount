@@ -650,6 +650,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopIconSettings => '桌面图标小组件配置';
 
   @override
+  String get widgetIconSizeLabel => '图标';
+
+  @override
+  String get widgetPin => '添加到桌面';
+
+  @override
+  String get widgetPinManual => '当前桌面无法直接添加。请长按桌面空白处，打开“小组件”，找到“嗡嗡账”并选择相应组件。';
+
+  @override
   String get widgetDynamic => '动态取色';
 
   @override
@@ -11807,6 +11816,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get desktopIconSettings => '桌面圖示小工具設定';
+
+  @override
+  String get widgetIconSizeLabel => '圖示';
+
+  @override
+  String get widgetPin => '加入主畫面';
+
+  @override
+  String get widgetPinManual => '目前的桌面無法直接加入。請長按主畫面空白處，開啟「小工具」，找到「嗡嗡帳」並選擇對應的小工具。';
 
   @override
   String get widgetDynamic => '動態取色';
