@@ -1,3 +1,4 @@
+import '../../config/fork_config.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'logger_service.dart';
@@ -61,25 +62,28 @@ String _localizeUpdateMessage(BuildContext context, String? message) {
 class UpdateService {
   UpdateService._();
 
-  /// 检查更新信息
-  static Future<UpdateResult> checkUpdate() async {
-    return UpdateChecker.checkUpdate();
-  }
+  // A manual check while About is refreshing joins the same request. Do not
+  // cache a completed response: a new release can appear while About is open.
+  static Future<UpdateResult>? _checking;
+  static Future<UpdateResult> checkUpdate() => _checking ??=
+      UpdateChecker.checkUpdate().whenComplete(() => _checking = null);
 
   /// 下载并安装APK更新
   static Future<UpdateResult> downloadAndInstallUpdate(
     BuildContext context,
     String downloadUrl, {
+    required String apkSha256,
     Function(double progress, String status)? onProgress,
   }) async {
+    final l10n = AppLocalizations.of(context);
     try {
       // 检查权限
-      onProgress?.call(0.0, AppLocalizations.of(context).updateCheckingPermissions);
+      onProgress?.call(0.0, l10n.updateCheckingPermissions);
       final hasPermission = await UpdatePermissions.checkAndRequestPermissions();
       if (!hasPermission) {
         return UpdateResult(
           hasUpdate: false,
-          message: AppLocalizations.of(context).updatePermissionDenied,
+          message: l10n.updatePermissionDenied,
         );
       }
 
@@ -90,24 +94,18 @@ class UpdateService {
       }
 
       // 从URL中提取版本信息用于文件命名和缓存检查
-      onProgress?.call(0.0, AppLocalizations.of(context).updateCheckingCache);
-      final uri = Uri.parse(downloadUrl);
-      final originalFileName = uri.pathSegments.last;
-      String? version;
-      final versionMatch = RegExp(r'beecount-([0-9]+\.[0-9]+\.[0-9]+)\.apk')
-          .firstMatch(originalFileName);
-      if (versionMatch != null) {
-        version = versionMatch.group(1);
-        logger.info('UpdateService', '从URL提取的版本号: $version');
-      }
-
+      onProgress?.call(0.0, l10n.updateCheckingCache);
+      final version = ForkConfig.downloadVersion(downloadUrl);
+      if (version == null) return UpdateResult.downloadFailed('APK URL');
       final cachedApkPath = await UpdateCache.checkCachedApkForUrl(downloadUrl);
 
+      if (!context.mounted) return UpdateResult.userCancelled();
       if (cachedApkPath != null) {
         logger.info('UpdateService', '找到缓存的APK: $cachedApkPath');
 
         // 验证APK文件完整性
-        final isValid = await UpdateCache.validateApkFile(cachedApkPath);
+        final isValid = await UpdateCache.validateApkFile(cachedApkPath) &&
+            await UpdateCache.matchesDigest(File(cachedApkPath), apkSha256);
 
         if (!isValid) {
           // APK文件损坏，询问用户是否重新下载
@@ -116,8 +114,8 @@ class UpdateService {
           if (context.mounted) {
             final shouldRedownload = await AppDialog.confirm<bool>(
               context,
-              title: AppLocalizations.of(context).updateCorruptedFileTitle,
-              message: AppLocalizations.of(context).updateCorruptedFileMessage,
+              title: l10n.updateCorruptedFileTitle,
+              message: l10n.updateCorruptedFileMessage,
             );
 
             if (shouldRedownload == true) {
@@ -135,17 +133,19 @@ class UpdateService {
           if (context.mounted) {
             final shouldInstall = await AppDialog.confirm<bool>(
               context,
-              title: AppLocalizations.of(context).updateCachedVersionTitle,
-              message: AppLocalizations.of(context).updateCachedVersionMessage,
+              title: l10n.updateCachedVersionTitle,
+              message: l10n.updateCachedVersionMessage,
             );
 
             if (shouldInstall == true) {
               // 安装缓存的APK
-              await UpdateInstaller.installApk(cachedApkPath);
+              if (!await UpdateInstaller.installApk(cachedApkPath)) {
+                return UpdateResult.installFailed('APK');
+              }
               return UpdateResult(
                 hasUpdate: true,
                 success: true,
-                message: AppLocalizations.of(context).updateInstallingCachedApk,
+                message: l10n.updateInstallingCachedApk,
                 filePath: cachedApkPath,
               );
             } else {
@@ -157,20 +157,21 @@ class UpdateService {
       }
 
       // 开始下载
-      onProgress?.call(0.0, AppLocalizations.of(context).updatePreparingDownload);
+      onProgress?.call(0.0, l10n.updatePreparingDownload);
       if (!context.mounted) {
         return UpdateResult(
           hasUpdate: false,
-          message: AppLocalizations.of(context).updateUserCancelledDownload,
+          message: l10n.updateUserCancelledDownload,
         );
       }
 
-      // 使用版本号作为文件名，如果没有提取到版本号则使用默认名称
-      final fileName = version != null ? 'v$version' : 'BeeCount_Update';
+      // 下载与缓存共用完整时间戳，避免同日构建互相覆盖。
+      final fileName = 'v$version';
       final downloadResult = await UpdateDownloader.downloadApk(
         context,
         downloadUrl,
         fileName,
+        expectedSha256: apkSha256,
         onProgress: onProgress,
       );
 
@@ -208,7 +209,7 @@ class UpdateService {
               logger.info('UpdateService', 'UPDATE_CRASH: 🚀 用户确认安装，开始启动安装程序');
               logger.info('UpdateService', 'UPDATE_CRASH: 当前构建模式: ${const bool.fromEnvironment('dart.vm.product') ? "生产模式" : "开发模式"}');
               logger.info('UpdateService', 'UPDATE_CRASH: 当前flavor: ${const String.fromEnvironment('flavor', defaultValue: 'unknown')}');
-              onProgress?.call(0.95, AppLocalizations.of(context).updateStartingInstaller);
+              onProgress?.call(0.95, l10n.updateStartingInstaller);
 
               // 确保在启动安装器之前，界面状态是正确的
               await Future.delayed(const Duration(milliseconds: 300));
@@ -237,71 +238,72 @@ class UpdateService {
               }
 
               if (installed) {
-                onProgress?.call(1.0, AppLocalizations.of(context).updateInstallerStarted);
+                onProgress?.call(1.0, l10n.updateInstallerStarted);
                 return UpdateResult(
                   hasUpdate: true,
                   success: true,
-                  message: AppLocalizations.of(context).updateInstallStarted,
+                  message: l10n.updateInstallStarted,
                   filePath: downloadResult.filePath,
                 );
               } else {
-                onProgress?.call(1.0, AppLocalizations.of(context).updateInstallationFailed);
+                onProgress?.call(1.0, l10n.updateInstallationFailed);
                 return UpdateResult(
                   hasUpdate: true,
                   success: false,
-                  message: AppLocalizations.of(context).updateInstallFailed,
+                  message: l10n.updateInstallFailed,
                   filePath: downloadResult.filePath,
                 );
               }
             } else {
               // 用户选择稍后安装或弹窗被取消
               logger.info('UpdateService', '用户选择稍后安装或操作被取消');
-              onProgress?.call(1.0, AppLocalizations.of(context).updateDownloadCompleted);
+              onProgress?.call(1.0, l10n.updateDownloadCompleted);
               return UpdateResult(
                 hasUpdate: true,
                 success: true,
-                message: AppLocalizations.of(context).updateDownloadCompletedManual,
+                message: l10n.updateDownloadCompletedManual,
                 filePath: downloadResult.filePath,
               );
             }
           } catch (e) {
             logger.error('UpdateService', '显示安装确认弹窗过程中发生异常', e);
-            onProgress?.call(1.0, AppLocalizations.of(context).updateDownloadCompleted);
+            onProgress?.call(1.0, l10n.updateDownloadCompleted);
             return UpdateResult(
               hasUpdate: true,
               success: true,
-              message: AppLocalizations.of(context).updateDownloadCompletedDialog,
+              message: l10n.updateDownloadCompletedDialog,
               filePath: downloadResult.filePath,
             );
           }
         } else {
           // context未挂载，无法显示对话框
           logger.warning('UpdateService', 'Context未挂载，无法显示安装确认弹窗');
-          onProgress?.call(1.0, AppLocalizations.of(context).updateDownloadCompleted);
+          onProgress?.call(1.0, l10n.updateDownloadCompleted);
           return UpdateResult(
             hasUpdate: true,
             success: true,
-            message: AppLocalizations.of(context).updateDownloadCompletedContext,
+            message: l10n.updateDownloadCompletedContext,
             filePath: downloadResult.filePath,
           );
         }
       } else {
-        onProgress?.call(1.0, AppLocalizations.of(context).updateDownloadFailedGeneric);
+        onProgress?.call(1.0, l10n.updateDownloadFailedGeneric);
+        if (!context.mounted) return UpdateResult.userCancelled();
         return UpdateResult(
           hasUpdate: false,
           success: false,
           message: _localizeUpdateMessage(context, downloadResult.message).isNotEmpty ?
               _localizeUpdateMessage(context, downloadResult.message) :
-              AppLocalizations.of(context).updateDownloadFailedGeneric,
+              l10n.updateDownloadFailedGeneric,
         );
       }
     } catch (e) {
       logger.error('UpdateService', '下载更新失败', e);
-      onProgress?.call(1.0, AppLocalizations.of(context).updateDownloadFailedGeneric);
+      onProgress?.call(1.0, l10n.updateDownloadFailedGeneric);
       return UpdateResult(
         hasUpdate: false,
         success: false,
-        message: AppLocalizations.of(context).updateCheckingUpdateError('$e'),
+        message: l10n.updateCheckingUpdateError('$e'),
       );
     }
   }
@@ -312,6 +314,7 @@ class UpdateService {
     required Function(bool loading) setLoading,
     required Function(double progress, String status) setProgress,
     VoidCallback? onConfigureGitHubToken,
+    Future<UpdateResult> Function()? check,
   }) async {
     // 防重复点击
     if (Platform.isAndroid) {
@@ -320,7 +323,7 @@ class UpdateService {
 
       try {
         // Android: 检查远程更新
-        final checkResult = await checkUpdate();
+        final checkResult = await (check ?? checkUpdate)();
 
         if (!context.mounted) return;
 
@@ -374,6 +377,7 @@ class UpdateService {
         final downloadResult = await downloadAndInstallUpdate(
           context,
           checkResult.downloadUrl!,
+          apkSha256: checkResult.apkSha256!,
           onProgress: setProgress,
         );
 
@@ -422,6 +426,7 @@ class UpdateService {
   static Future<void> installKnownUpdate(
     BuildContext context,
     String downloadUrl, {
+    required String apkSha256,
     required Function(double progress, String status) setProgress,
   }) async {
     if (!Platform.isAndroid) return;
@@ -429,6 +434,7 @@ class UpdateService {
       final downloadResult = await downloadAndInstallUpdate(
         context,
         downloadUrl,
+        apkSha256: apkSha256,
         onProgress: setProgress,
       );
       if (!context.mounted) return;

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:dio/dio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import '../../config/fork_config.dart';
 import '../github/github_token_store.dart';
 import '../system/logger_service.dart';
 import '../../utils/app_version.dart';
@@ -13,8 +14,7 @@ class UpdateChecker {
   UpdateChecker._();
 
   static final Dio _dio = Dio();
-  static const String latestReleaseApiUrl =
-      'https://api.github.com/repos/TNT-Likely/BeeCount/releases/latest';
+  static const String latestReleaseApiUrl = ForkConfig.latest;
 
   /// 经镜像取发布信息的总时限：镜像不通时，不让「检测更新」多等。
   static const _mirrorTimeout = Duration(seconds: 6);
@@ -26,12 +26,7 @@ class UpdateChecker {
   /// [adapter] 只供测试注入。
   static Future<Map?> _fetchReleaseFromMirror(
       String url, HttpClientAdapter? adapter) async {
-    final client = Dio(BaseOptions(
-      connectTimeout: _mirrorTimeout,
-      receiveTimeout: _mirrorTimeout,
-      sendTimeout: _mirrorTimeout,
-    ));
-    if (adapter != null) client.httpClientAdapter = adapter;
+    final client = _anonymousReleaseClient(adapter);
     try {
       final response =
           await client.get<Object?>(url).timeout(_mirrorTimeout);
@@ -43,6 +38,16 @@ class UpdateChecker {
       // 借用的适配器归调用方，不在这里关。
       if (adapter == null) client.close(force: true);
     }
+  }
+
+  static Dio _anonymousReleaseClient(HttpClientAdapter? adapter) {
+    final client = Dio(BaseOptions(
+      connectTimeout: _mirrorTimeout,
+      receiveTimeout: _mirrorTimeout,
+      sendTimeout: _mirrorTimeout,
+    ));
+    if (adapter != null) client.httpClientAdapter = adapter;
+    return client;
   }
 
   /// 清理 release notes，移除 commit hash 和链接
@@ -129,22 +134,43 @@ class UpdateChecker {
 
       logger.info('UpdateChecker', '当前版本: $currentVersion');
 
-      // 选了下载镜像时，发布信息也先经同一个镜像取，与 APK 下载走同一条路。
+      // 镜像仅提供候选版本。安装依据仍来自 GitHub 的官方 latest 跳转和校验文件。
       final mirror = await GitHubMirrorService.getSelectedMirror();
       if (mirror.urlPrefix.isNotEmpty) {
         final data = await _fetchReleaseFromMirror(
           GitHubMirrorService.convertToMirrorUrl(latestReleaseApiUrl, mirror),
           dio?.httpClientAdapter,
         );
-        if (data == null) {
-          logger.info('UpdateChecker', '镜像 ${mirror.name} 没有返回发布信息，改用 GitHub API');
-        } else {
+        final version = data?['tag_name'];
+        final assets = data?['assets'];
+        if (version is String &&
+            isForkVersion(version) &&
+            isNewerForkVersion(version, currentVersion) &&
+            assets is List &&
+            assets.whereType<Map>().any((asset) =>
+                asset['name'] == 'beecount-$version.apk' &&
+                asset['browser_download_url'] == ForkConfig.apkUrl(version))) {
+          final publicClient = _anonymousReleaseClient(dio?.httpClientAdapter);
           try {
-            final result = _releaseResult(currentVersion, data);
-            logger.info('UpdateChecker', '已通过镜像 ${mirror.name} 取得发布信息');
-            return result;
-          } catch (e) {
-            logger.warning('UpdateChecker', '镜像返回的发布信息无法解析，改用 GitHub API', e);
+            final confirmed = await _checkPublicRelease(
+              publicClient,
+              currentVersion,
+              expectedVersion: version,
+            ).timeout(_mirrorTimeout);
+            if (confirmed.hasUpdate) {
+              final body = data?['body'];
+              return UpdateResult(
+                hasUpdate: true,
+                version: confirmed.version,
+                downloadUrl: confirmed.downloadUrl,
+                apkSha256: confirmed.apkSha256,
+                releaseNotes: body is String ? _cleanReleaseNotes(body) : null,
+              );
+            }
+          } catch (_) {
+            // 无法独立确认时回到正常 API 查询，不使用镜像提供的校验值。
+          } finally {
+            if (dio == null) publicClient.close(force: true);
           }
         }
       }
@@ -152,9 +178,9 @@ class UpdateChecker {
       final client = dio ?? _dio;
       if (dio == null) {
         // 配置Dio超时
-        client.options.connectTimeout = const Duration(seconds: 30);
-        client.options.receiveTimeout = const Duration(minutes: 2);
-        client.options.sendTimeout = const Duration(minutes: 2);
+        client.options.connectTimeout = const Duration(seconds: 6);
+        client.options.receiveTimeout = const Duration(seconds: 8);
+        client.options.sendTimeout = const Duration(seconds: 8);
       }
 
       // 读取本机保存的 GitHub Token（失效标记为 true 时直接走匿名，不浪费一次 401）
@@ -188,7 +214,7 @@ class UpdateChecker {
           resp = await client.get(
             latestReleaseApiUrl,
             options: Options(
-              headers: headers,
+              headers: {...headers, 'Cache-Control': 'no-cache'},
               validateStatus: (status) => status != null && status < 500,
             ),
           );
@@ -221,10 +247,7 @@ class UpdateChecker {
           if (_isRateLimitedResponse(resp)) {
             logger.warning('UpdateChecker',
                 'GitHub API 触发速率限制 (HTTP ${resp.statusCode})');
-            return UpdateResult(
-              hasUpdate: false,
-              message: '__UPDATE_CHECK_RATE_LIMITED__',
-            );
+            return _checkPublicRelease(client, currentVersion);
           }
 
           logger.warning(
@@ -247,10 +270,7 @@ class UpdateChecker {
             continue;
           }
           if (e.response != null && _isRateLimitedResponse(e.response!)) {
-            return UpdateResult(
-              hasUpdate: false,
-              message: '__UPDATE_CHECK_RATE_LIMITED__',
-            );
+            return _checkPublicRelease(client, currentVersion);
           }
           logger.error('UpdateChecker', '第$attempts次请求失败', e);
           if (attempts == maxAttempts) {
@@ -288,38 +308,83 @@ class UpdateChecker {
     }
   }
 
-  /// 把 releases/latest 的响应转成检查结果：有新版本时按设备挑 APK，
-  /// 版本不比当前新则视为已是最新。
   static UpdateResult _releaseResult(String currentVersion, Map data) {
-    final latestVersion = _normalizeVersion(data['tag_name']);
-
-    logger.info('UpdateChecker', '最新版本: $latestVersion');
-
-    if (_isNewerVersion(latestVersion, currentVersion)) {
-      // 找到 APK 下载链接 — v3.2.1 起 Release 含多个 APK(arm64 主包 /
-      // armeabi-v7a / x86_64 / universal),需要按设备选择,否则 arm64 真机
-      // 装到 armv7 包会走系统 32-bit 兼容层导致严重卡顿
-      final assets = data['assets'] as List;
-      final apkUrl = _pickApkUrl(assets, latestVersion);
-
-      if (apkUrl != null) {
+    final latestVersion = data['tag_name'] as String;
+    if (!isForkVersion(latestVersion)) {
+      return UpdateResult.checkFailed('Invalid release version');
+    }
+    if (isNewerForkVersion(latestVersion, currentVersion)) {
+      final apkUrl = ForkConfig.apkUrl(latestVersion);
+      for (final asset in (data['assets'] as List).whereType<Map>()) {
+        if (asset['name'] != 'beecount-$latestVersion.apk' ||
+            asset['browser_download_url'] != apkUrl) {
+          continue;
+        }
+        // GitHub supplies the digest independently of the download mirror.
+        final digest = asset['digest'];
+        if (digest is! String ||
+            !RegExp(r'^sha256:[0-9a-f]{64}$').hasMatch(digest)) {
+          continue;
+        }
         return UpdateResult(
           hasUpdate: true,
           version: latestVersion,
           downloadUrl: apkUrl,
+          apkSha256: digest.substring(7),
           releaseNotes: _cleanReleaseNotes(data['body'] ?? ''),
         );
-      } else {
-        return UpdateResult(
-          hasUpdate: false,
-          message: '__UPDATE_NO_APK_FOUND__',
-        );
       }
-    } else {
-      return UpdateResult(
-        hasUpdate: false,
-        message: '__UPDATE_ALREADY_LATEST_SIMPLE__',
+      return UpdateResult(message: '__UPDATE_NO_APK_FOUND__');
+    }
+    return UpdateResult(
+        type: UpdateResultType.alreadyLatest,
+        message: '__UPDATE_ALREADY_LATEST_SIMPLE__');
+  }
+
+  /// Public GitHub Releases remain available when the API quota is exhausted.
+  /// Never forward API credentials or follow an arbitrary tag redirect.
+  static Future<UpdateResult> _checkPublicRelease(
+      Dio client, String installed, {String? expectedVersion}) async {
+    final limited = UpdateResult(message: '__UPDATE_CHECK_RATE_LIMITED__');
+    try {
+      const prefix = '${ForkConfig.releases}/tag/';
+      final response = await client.get<String>(
+        '${ForkConfig.releases}/latest',
+        options: Options(
+          responseType: ResponseType.plain,
+          followRedirects: false,
+          validateStatus: (code) => code == 302,
+        ),
       );
+      final location = response.headers.value('location');
+      if (location == null || !location.startsWith(prefix)) return limited;
+      final version = location.substring(prefix.length);
+      if (!isForkVersion(version) ||
+          (expectedVersion != null && version != expectedVersion)) {
+        return limited;
+      }
+      if (!isNewerForkVersion(version, installed)) {
+        return UpdateResult(
+            type: UpdateResultType.alreadyLatest,
+            message: '__UPDATE_ALREADY_LATEST_SIMPLE__');
+      }
+      final url = ForkConfig.apkUrl(version);
+      final checksum = await client.get<String>('$url.sha256',
+          options: Options(responseType: ResponseType.plain));
+      final fields = checksum.data?.trim().split(RegExp(r'\s+'));
+      if (fields == null || fields.length != 2 ||
+          fields.last != 'beecount-$version.apk' ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(fields.first)) {
+        return limited;
+      }
+      return UpdateResult(
+        hasUpdate: true,
+        version: version,
+        downloadUrl: url,
+        apkSha256: fields.first,
+      );
+    } on Exception {
+      return limited;
     }
   }
 
@@ -331,40 +396,6 @@ class UpdateChecker {
     if (rl != null && rl.remaining == 0) return true;
     final body = resp.data?.toString().toLowerCase() ?? '';
     return body.contains('rate limit');
-  }
-
-  /// 从 GitHub Release assets 列表里挑出适配当前设备的 APK。
-  ///
-  /// v3.2.1 起 Release 含多个按 ABI 拆分的 APK:
-  ///   - `beecount-<ver>.apk`             主分发(arm64-v8a,99% 现役真机)
-  ///   - `beecount-<ver>-armeabi-v7a.apk` armv7 老 32-bit 设备
-  ///   - `beecount-<ver>-x86_64.apk`      Intel/Win/Linux 模拟器
-  ///   - `beecount-<ver>-universal.apk`   三 ABI 全打,兜底
-  ///
-  /// 历史 bug:之前 `endsWith('.apk') break` 取第一个,因 GitHub assets 按
-  /// 字母序排列,第一个就是 `-armeabi-v7a.apk` — arm64 真机装上跑 32-bit 兼容
-  /// 模式 CPU 指令集降级 + 寄存器宽度从 64bit 切 32bit,体感严重卡顿。
-  ///
-  /// 选择策略(按优先级):
-  ///   1. `beecount-<ver>.apk` 主包(arm64)— 现役真机 99% 是 arm64
-  ///   2. universal — 主包不存在时兜底
-  ///   3. 任何 .apk — 都没有时取第一个
-  static String? _pickApkUrl(List assets, String version) {
-    final apkByName = <String, String>{};
-    for (final asset in assets) {
-      final name = asset['name'].toString();
-      if (name.endsWith('.apk')) {
-        apkByName[name] = asset['browser_download_url'];
-      }
-    }
-    if (apkByName.isEmpty) return null;
-
-    final mainPkgName = 'beecount-$version.apk';
-    final universalName = 'beecount-$version-universal.apk';
-
-    if (apkByName.containsKey(mainPkgName)) return apkByName[mainPkgName];
-    if (apkByName.containsKey(universalName)) return apkByName[universalName];
-    return apkByName.values.first;
   }
 
   // 辅助方法
@@ -382,9 +413,6 @@ class UpdateChecker {
 
   static String _normalizeVersion(String version) =>
       normalizeAppVersion(version);
-
-  static bool _isNewerVersion(String newVersion, String currentVersion) =>
-      (compareVersionNames(newVersion, currentVersion) ?? 0) > 0;
 
   /// SemVer precedence, with the existing v/dev- prefixes and short numeric
   /// legacy versions retained. Invalid names never become update candidates.

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../services/system/update_service.dart';
+import '../../../../providers/app_update_providers.dart';
 import '../../../../services/system/logger_service.dart';
 import 'feedback_link.dart';
 import 'product_promo_actions.dart';
@@ -58,11 +59,19 @@ class SupportPlatform {
     }
   }
 
+  Future<String?> availableUpdate() async {
+    final result = await UpdateService.checkUpdate();
+    return result.hasUpdate ? result.version : null;
+  }
+
   Future<void> checkUpdate(BuildContext context,
           {required void Function(bool) setLoading,
           required void Function(double, String) setProgress,
           VoidCallback? onConfigureGitHubToken}) =>
       UpdateService.checkUpdateWithUI(context,
+          check: ProviderScope.containerOf(context, listen: false)
+              .read(appUpdateStateProvider.notifier)
+              .checkNow,
           setLoading: setLoading,
           setProgress: setProgress,
           onConfigureGitHubToken: onConfigureGitHubToken);

@@ -439,12 +439,13 @@ void main() {
       final adapter = _FakeHttpAdapter((options) {
         return _jsonBody(
           {
-            'tag_name': 'v9.9.9',
+            'tag_name': '2026.09.01-12.30.00',
             'body': 'New release',
             'assets': [
               {
-                'name': 'beecount-9.9.9.apk',
-                'browser_download_url': 'https://example.com/beecount-9.9.9.apk',
+                'name': 'beecount-2026.09.01-12.30.00.apk',
+                'digest': 'sha256:${'a' * 64}',
+                'browser_download_url': 'https://github.com/mashirozx/BeeCount/releases/download/2026.09.01-12.30.00/beecount-2026.09.01-12.30.00.apk',
               },
             ],
           },
@@ -458,10 +459,13 @@ void main() {
 
       final result = await UpdateChecker.checkUpdate(
         dio: dio,
-        currentVersionOverride: () async => '4.0.0',
+        currentVersionOverride: () async => '2026.09.01-12.29.59',
       );
+      expect(adapter.requests.single.uri.toString(),
+          'https://api.github.com/repos/mashirozx/BeeCount/releases/latest');
+      expect(result.apkSha256, 'a' * 64);
       expect(result.hasUpdate, isTrue);
-      expect(result.version, '9.9.9');
+      expect(result.version, '2026.09.01-12.30.00');
       expect(
         adapter.requests.first.headers['Authorization'],
         'Bearer ghp_update_token_9999',
@@ -477,7 +481,7 @@ void main() {
           return _jsonBody({'message': 'Bad credentials'}, statusCode: 401);
         }
         return _jsonBody({
-          'tag_name': 'v4.0.0',
+          'tag_name': '2026.12.21-01.28.11',
           'body': '',
           'assets': [],
         });
@@ -486,7 +490,7 @@ void main() {
 
       final result = await UpdateChecker.checkUpdate(
         dio: dio,
-        currentVersionOverride: () async => '4.0.0',
+        currentVersionOverride: () async => '2026.12.21-01.28.11',
       );
       expect(result.hasUpdate, isFalse);
       expect(result.message, '__UPDATE_ALREADY_LATEST_SIMPLE__');
@@ -495,7 +499,7 @@ void main() {
       expect(await GitHubTokenStore.isTokenMarkedInvalid(), isTrue);
     });
 
-    test('returns dedicated rate-limit marker on HTTP 403 remaining=0',
+    test('keeps rate-limit marker when public release is also unavailable',
         () async {
       final adapter = _FakeHttpAdapter(
         (_) => _jsonBody(
@@ -515,16 +519,107 @@ void main() {
       );
       expect(result.hasUpdate, isFalse);
       expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
-      expect(adapter.requests.length, 1);
+      expect(adapter.requests.length, 2);
     });
 
-    const apk =
-        'https://github.com/TNT-Likely/BeeCount/releases/download/v9.9.9/beecount-9.9.9.apk';
+    test('rate-limited checks never follow unrelated or malformed tag URLs',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      for (final location in [
+        'https://github.com/TNT-Likely/BeeCount/releases/tag/$version',
+        'https://github.com/mashirozx/BeeCount/releases/tag/$version/extra',
+        'https://github.com/mashirozx/BeeCount/releases/tag/v4.1.1',
+      ]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          return _jsonBody({}, statusCode: 302, headers: {
+            'location': [location]
+          });
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: '',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, isFalse);
+        expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
+        expect(adapter.requests.length, 2);
+      }
+    });
+
+    test('an unrelated APK or missing digest cannot start a fork upgrade',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      const name = 'beecount-$version.apk';
+      const base = 'https://github.com/mashirozx/BeeCount/releases/download';
+      final adapter = _FakeHttpAdapter((_) => _jsonBody({
+            'tag_name': version,
+            'assets': [
+              {'name': name, 'browser_download_url': '$base/$version/$name'},
+              {
+                'name': name,
+                'browser_download_url': 'https://example.invalid/$name',
+                'digest': 'sha256:${'a' * 64}',
+              },
+            ],
+          }));
+      final result = await UpdateChecker.checkUpdate(
+        dio: Dio()..httpClientAdapter = adapter,
+        tokenOverride: '',
+        currentVersionOverride: () async => '2026.12.20-04.26.33',
+      );
+      expect(result.hasUpdate, isFalse);
+      expect(result.message, '__UPDATE_NO_APK_FOUND__');
+    });
+
+    test('rate-limited checks verify the public tag and matching checksum', () async {
+      const releases = 'https://github.com/mashirozx/BeeCount/releases';
+      const version = '2026.12.20-04.39.45';
+      const apk = 'beecount-$version.apk';
+      const url = '$releases/download/$version/$apk';
+      for (final valid in [true, false]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          expect(request.headers.containsKey('Authorization'), isFalse);
+          if (request.uri.toString() == '$releases/latest') {
+            expect(request.followRedirects, isFalse);
+            return _jsonBody({}, statusCode: 302, headers: {
+              'location': ['$releases/tag/$version']
+            });
+          }
+          expect(request.uri.toString(), '$url.sha256');
+          return ResponseBody.fromString(
+              '${'a' * 64}  ${valid ? apk : 'unrelated.apk'}\n', 200);
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: 'fixture',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, valid);
+        expect(result.downloadUrl, valid ? url : null);
+        expect(result.apkSha256, valid ? 'a' * 64 : null);
+        expect(adapter.requests.length, 3);
+      }
+    });
+
+    const version = '2026.12.27-08.00.00';
+    const installed = '2026.12.26-08.00.00';
+    const releasePage = 'https://github.com/mashirozx/BeeCount/releases';
+    const apk = '$releasePage/download/$version/beecount-$version.apk';
     Map<String, dynamic> release() => {
-          'tag_name': 'v9.9.9',
+          'tag_name': version,
           'body': 'Release',
           'assets': [
-            {'name': 'beecount-9.9.9.apk', 'browser_download_url': apk}
+            {
+              'name': 'beecount-$version.apk',
+              'browser_download_url': apk,
+              'digest': 'sha256:${'a' * 64}',
+            }
           ],
         };
 
@@ -533,30 +628,64 @@ void main() {
       final result = await UpdateChecker.checkUpdate(
           dio: Dio()..httpClientAdapter = adapter,
           tokenOverride: 'test',
-          currentVersionOverride: () async => '4.1.1');
+          currentVersionOverride: () async => installed);
       expect(adapter.requests.map((r) => r.uri.toString()),
           [UpdateChecker.latestReleaseApiUrl]);
       expect(result.downloadUrl, apk);
     });
 
-    test('选了镜像时先经镜像取，镜像请求不带 Token 与 Cookie', () async {
+    test('镜像匿名查询，仅接受 GitHub 直连确认的版本和校验值', () async {
       await GitHubMirrorService.setSelectedMirrorId('gh_proxy');
-      final adapter = _FakeHttpAdapter((_) => _jsonBody(release()));
+      final adapter = _FakeHttpAdapter((options) {
+        return switch (options.uri.toString()) {
+          'https://gh-proxy.com/${UpdateChecker.latestReleaseApiUrl}' =>
+            _jsonBody(release()),
+          '$releasePage/latest' => ResponseBody.fromString('', 302,
+              headers: {'location': ['$releasePage/tag/$version']}),
+          '$apk.sha256' => ResponseBody.fromString(
+              "${'b' * 64}  beecount-$version.apk", 200),
+          _ => throw StateError('Unexpected endpoint'),
+        };
+      });
       final client = Dio(BaseOptions(
-          headers: {'Authorization': 'sentinel', 'Cookie': 'secret'}))
+          headers: {'Authorization': 'sentinel', 'Cookie': 'fixture'}))
         ..httpClientAdapter = adapter;
       final result = await UpdateChecker.checkUpdate(
           dio: client,
           tokenOverride: 'test-token',
-          currentVersionOverride: () async => '4.1.1');
+          currentVersionOverride: () async => installed);
       expect(result.downloadUrl, apk);
-      final request = adapter.requests.single;
-      expect(request.uri.toString(),
-          'https://gh-proxy.com/${UpdateChecker.latestReleaseApiUrl}');
-      final headerNames =
-          request.headers.keys.map((name) => name.toLowerCase());
-      expect(headerNames, isNot(contains('authorization')));
-      expect(headerNames, isNot(contains('cookie')));
+      expect(result.apkSha256, 'b' * 64);
+      expect(adapter.requests.map((r) => r.uri.toString()), [
+        'https://gh-proxy.com/${UpdateChecker.latestReleaseApiUrl}',
+        '$releasePage/latest',
+        '$apk.sha256',
+      ]);
+      for (final request in adapter.requests) {
+        final names = request.headers.keys.map((name) => name.toLowerCase());
+        expect(names, isNot(contains('authorization')));
+        expect(names, isNot(contains('cookie')));
+      }
+    });
+
+    test('GitHub 无法证实镜像候选时，不采用镜像提供的校验值', () async {
+      await GitHubMirrorService.setSelectedMirrorId('gh_proxy');
+      final adapter = _FakeHttpAdapter((options) {
+        if (options.uri.host == 'gh-proxy.com') return _jsonBody(release());
+        if (options.uri.host == 'github.com') {
+          return ResponseBody.fromString('', 302,
+              headers: {'location': ['$releasePage/tag/$installed']});
+        }
+        return _jsonBody({'tag_name': installed});
+      });
+      final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: 'test',
+          currentVersionOverride: () async => installed);
+      expect(result.hasUpdate, isFalse);
+      expect(result.apkSha256, isNull);
+      expect(adapter.requests.map((r) => r.uri.host),
+          ['gh-proxy.com', 'github.com', 'api.github.com']);
     });
 
     for (final problem in ['超时', 'HTTP 错误', '返回 HTML', '发布信息残缺']) {
@@ -579,13 +708,13 @@ void main() {
               });
             default:
               return _jsonBody(
-                  {'tag_name': 'v9.9.9', 'assets': 'not a list'});
+                  {'tag_name': version, 'assets': 'not a list'});
           }
         });
         final result = await UpdateChecker.checkUpdate(
             dio: Dio()..httpClientAdapter = adapter,
             tokenOverride: 'test',
-            currentVersionOverride: () async => '4.1.1');
+            currentVersionOverride: () async => installed);
         expect(adapter.requests.map((r) => r.uri.host),
             ['gh.ddlc.top', 'api.github.com']);
         expect(adapter.requests.last.headers['Authorization'], 'Bearer test');
