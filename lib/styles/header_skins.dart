@@ -101,7 +101,7 @@ class HeaderSkin {
   /// 皮肤是否自带配色(= 绑定了主题色)。
   bool get hasFixedPalette => boundPrimary != null;
 
-  /// 是否为社区荣誉限定皮肤（需验证 GitHub 贡献/捐赠或作者身份解锁）。
+  /// 是否为社区荣誉典藏皮肤。
   bool get isCommunityHonor => group == HeaderSkinGroup.community;
 
   /// 选择页卡片左上角小徽标(如周年款的「1st」),null 不显示。
