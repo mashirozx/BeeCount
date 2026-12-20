@@ -63,7 +63,7 @@ metadata:
 9. 整理脱敏证据，切回正常 App，保持交接用的隔离设备运行并记录身份与版本，供人工验收。联调时同时保留实际使用的隔离服务。再次打开时复用同一环境和数据，不重装或重新准备 fixture。
    仅联调且 Cloud 有 web 前端时，交接同一源码版本的网页与实际 QA API；打开浏览器，用本次私有账号登录，选中与 App 一致的账本并展示被测对象。登录凭证不打印或进入公开包，保留页面供用户继续操作。
    交接前用同一账号和账本走过复核入口，核实合成数据覆盖本轮关键场景，交代设备、URL、版本和入口。
-10. 通过 `pr_lifecycle.py report` 将已校验报告和 ZIP 按内容哈希独立归档到 run 与工作树外。正常入口、报告与交付检查通过后，可用 `prune-build --apply` 释放本轮专属构建中间物与独占 DerivedData，继续保留运行中的设备、人工数据与 Cloud。按 [开发流程](../beecount-delivery/SKILL.md) 交付已开工的开发任务时，通过 beecount-pr 准备和绑定所有相关 PR，按 [验收证据](../beecount-pr-qa-evidence/SKILL.md) 发布报告正文与附件并核验。人工验收环境按 beecount-qa-cleanup 接续回收。
+10. 通过 `pr_lifecycle.py report` 将已校验报告和 ZIP 按内容哈希独立归档到 run 与工作树外。正常入口、报告与交付检查通过后，可用 `prune-build --apply` 释放本轮专属构建中间物与独占 DerivedData，继续保留运行中的设备、人工数据与 Cloud。`mashirozx/BeeCount` 使用[本地交接](../beecount-delivery/SKILL.md#fork-路径)，无需 PR、上传或线上附件回验。其他仓库按 [开发流程](../beecount-delivery/SKILL.md) 交付已开工的开发任务时，通过 beecount-pr 准备和绑定所有相关 PR，按 [验收证据](../beecount-pr-qa-evidence/SKILL.md) 发布报告正文与附件并核验。交付 PR 时提供已实测的验收入口和当前环境状态。仅验收等独立任务按用户指定的范围交付。人工验收环境按 beecount-qa-cleanup 接续回收。
 
 ## 失败与报告
 
