@@ -674,6 +674,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get desktopIconSettings => 'Home screen icon widget settings';
 
   @override
+  String get widgetIconSizeLabel => 'Icon';
+
+  @override
+  String get widgetPin => 'Add to home screen';
+
+  @override
+  String get widgetPinManual => 'Your launcher cannot add this widget directly. Touch and hold the home screen, then open Widgets and select Bumble Count.';
+
+  @override
   String get widgetDynamic => 'Dynamic color';
 
   @override
