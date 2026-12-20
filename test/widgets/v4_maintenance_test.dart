@@ -1188,6 +1188,7 @@ void main() {
             await flush(t, cycles: 2);
             card = t.widget<BeeMaintenanceWidgetCard>(cardFinder);
           }
+          expect(card.action != null, !isIOS);
           cards['${card.title}|${card.sizeLabel}'] = card.previewSize;
           viewTypes.add(card.preview.runtimeType.toString());
         }

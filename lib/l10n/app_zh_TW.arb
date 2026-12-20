@@ -5245,5 +5245,8 @@
     "widgetMaterialHint": "適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。",
     "widgetDynamic": "動態取色",
     "widgetDynamicHint": "隨主畫面背景圖片自動更換主題色",
-    "widgetDynamicFallback": "暫時無法取得背景圖片顏色，使用應用程式主題色"
+    "widgetDynamicFallback": "暫時無法取得背景圖片顏色，使用應用程式主題色",
+    "widgetIconSizeLabel": "圖示",
+    "widgetPin": "加入主畫面",
+    "widgetPinManual": "目前的桌面無法直接加入。請長按主畫面空白處，開啟「小工具」，找到「嗡嗡帳」並選擇對應的小工具。"
 }

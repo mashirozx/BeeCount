@@ -259,9 +259,15 @@ class _MaintenanceBadge extends StatelessWidget {
       decoration: BoxDecoration(
           color: color.withValues(alpha: .1),
           borderRadius: BorderRadius.circular(8)),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w600, color: color)));
+      child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label,
+              maxLines: 1,
+              style: TextStyle(
+                  fontSize: 10,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: color))));
 }
 
 class BeeMaintenanceDetailRow extends StatelessWidget {
@@ -297,6 +303,9 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
     this.hotzoneHint,
     this.gridLabel,
     this.whiteStage = false,
+    this.action,
+    this.footer,
+    this.fullWidthPreview = false,
   });
   final String title, subtitle, sizeLabel;
   final Size previewSize;
@@ -307,6 +316,8 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
   final String? hotzoneHint;
   final String? gridLabel;
   final bool whiteStage;
+  final Widget? action, footer;
+  final bool fullWidthPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -316,6 +327,7 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
     final cards = BeeCardTheme.of(context);
     final hasSizeSwitcher = sizeOptions != null && sizeOptions!.length > 1;
     return BeeMaintenanceCard(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, footer == null ? 16 : 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -363,84 +375,94 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                _MaintenanceBadge(
-                  label:
-                      '$sizeLabel · ${previewSize.width.toInt()}×${previewSize.height.toInt()}',
-                  color: secondary,
-                ),
+                if (action == null)
+                  _sizeBadge(secondary)
+                else
+                  IntrinsicWidth(
+                    child: Row(
+                      children: [
+                        Expanded(child: _sizeBadge(secondary)),
+                        const SizedBox(width: 7),
+                        Expanded(child: action!),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color:
-                  whiteStage ? (isDark ? cards.surface : Colors.white) : null,
-              gradient: whiteStage
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isDark
-                          ? const [Color(0xFF13171D), Color(0xFF1B212A)]
-                          : const [Color(0xFFECEFF4), Color(0xFFE2E7EF)],
-                    ),
-              border: Border.all(
-                color: whiteStage
-                    ? (isDark
-                        ? const Color(0xFF475569)
-                        : const Color(0xFFCBD5E1))
-                    : (isDark
-                        ? const Color(0xFF2B323D)
-                        : const Color(0xFFD9E0EA)),
+          if (fullWidthPreview)
+            preview
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color:
+                    whiteStage ? (isDark ? cards.surface : Colors.white) : null,
+                gradient: whiteStage
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isDark
+                            ? const [Color(0xFF13171D), Color(0xFF1B212A)]
+                            : const [Color(0xFFECEFF4), Color(0xFFE2E7EF)],
+                      ),
+                border: Border.all(
+                  color: whiteStage
+                      ? (isDark
+                          ? const Color(0xFF475569)
+                          : const Color(0xFFCBD5E1))
+                      : (isDark
+                          ? const Color(0xFF2B323D)
+                          : const Color(0xFFD9E0EA)),
+                ),
               ),
-            ),
-            child: Center(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxWidth =
-                      previewSize == const Size(155, 155) ? 190.0 : 400.0;
-                  final width = constraints.maxWidth.clamp(0.0, maxWidth);
-                  return Container(
-                    width: width,
-                    height: width * previewSize.height / previewSize.width,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: whiteStage
-                          ? null
-                          : [
-                              BoxShadow(
-                                color: isDark
-                                    ? const Color(0x4D000000)
-                                    : const Color(0x140F172A),
-                                blurRadius: 18,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: SizedBox(
-                          width: previewSize.width,
-                          height: previewSize.height,
-                          child: MediaQuery(
-                            data: MediaQuery.of(context)
-                                .copyWith(textScaler: TextScaler.noScaling),
-                            child: preview,
+              child: Center(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxWidth =
+                        previewSize == const Size(155, 155) ? 190.0 : 400.0;
+                    final width = constraints.maxWidth.clamp(0.0, maxWidth);
+                    return Container(
+                      width: width,
+                      height: width * previewSize.height / previewSize.width,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: whiteStage
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: isDark
+                                      ? const Color(0x4D000000)
+                                      : const Color(0x140F172A),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: SizedBox(
+                            width: previewSize.width,
+                            height: previewSize.height,
+                            child: MediaQuery(
+                              data: MediaQuery.of(context)
+                                  .copyWith(textScaler: TextScaler.noScaling),
+                              child: preview,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
           if (hotzoneHint != null || gridLabel != null) ...[
             const SizedBox(height: 10),
             Row(
@@ -490,10 +512,17 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
               ],
             ),
           ],
+          if (footer != null) footer!,
         ],
       ),
     );
   }
+
+  Widget _sizeBadge(Color color) => _MaintenanceBadge(
+        label:
+            '$sizeLabel · ${previewSize.width.toInt()}×${previewSize.height.toInt()}',
+        color: color,
+      );
 }
 
 class _WidgetSizeOptionPill extends StatelessWidget {
@@ -542,8 +571,7 @@ class _WidgetSizeOptionPill extends StatelessWidget {
               fontSize: 11.5,
               height: 1.35,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color:
-                  selected ? theme.colorScheme.onSurface : theme.hintColor,
+              color: selected ? theme.colorScheme.onSurface : theme.hintColor,
             ),
           ),
         ),
@@ -602,7 +630,8 @@ class BeeMaintenanceGuide extends StatelessWidget {
                         height: 26,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: primary.withValues(alpha: isDark ? 0.22 : 0.18),
+                          color:
+                              primary.withValues(alpha: isDark ? 0.22 : 0.18),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: BeeLineIcon(
@@ -610,7 +639,8 @@ class BeeMaintenanceGuide extends StatelessWidget {
                           size: 15,
                           color: isDark
                               ? primary
-                              : Color.lerp(primary, theme.colorScheme.onSurface, 0.45),
+                              : Color.lerp(
+                                  primary, theme.colorScheme.onSurface, 0.45),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -732,9 +762,8 @@ class BeeMaintenanceGuide extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0x24F8C91C)
-                    : const Color(0x1FF59E0B),
+                color:
+                    isDark ? const Color(0x24F8C91C) : const Color(0x1FF59E0B),
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Row(

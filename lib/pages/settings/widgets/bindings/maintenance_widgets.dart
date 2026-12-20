@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -14,6 +15,7 @@ import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
 import '../../../shared/scaffold/widgets/page_scaffold.dart';
+import '../../../shared/dialogs/app_dialogs.dart';
 import '../../data/bindings/maintenance_access.dart';
 
 enum _WidgetCategoryFilter { all, flow, asset, habit }
@@ -153,22 +155,18 @@ class _MaintenanceWidgetsControlsState
                   if (android &&
                       (_category == _WidgetCategoryFilter.all ||
                           _category == _WidgetCategoryFilter.habit)) ...[
-                    BeeMaintenanceCard(
-                        child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${l10n.desktopIconTitle} · 1 × 1',
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 5),
-                        Text(l10n.desktopIconDesc,
-                            style: Theme.of(context).textTheme.bodySmall),
-                        const SizedBox(height: 12),
-                        GlassLauncherPreview(icon),
-                        configure(l10n.desktopIconSettings,
+                    BeeMaintenanceWidgetCard(
+                        key: const ValueKey('widget-card-glass-launcher'),
+                        title: l10n.desktopIconTitle,
+                        subtitle: l10n.desktopIconDesc,
+                        sizeLabel: l10n.widgetIconSizeLabel,
+                        previewSize: Size.square(icon.size.toDouble()),
+                        fullWidthPreview: true,
+                        preview: GlassLauncherPreview(icon),
+                        footer: configure(l10n.desktopIconSettings,
                             const DesktopWidgetSettingsPage()),
-                      ],
-                    )),
+                        action: const _PinButton(
+                            'com.tntlikely.beecount.GlassLauncherWidgetProvider')),
                     const SizedBox(height: 12),
                   ],
                   if (android &&
@@ -181,7 +179,9 @@ class _MaintenanceWidgetsControlsState
                         subtitle: l10n.monthlyEntryDesc,
                         sizeLabel: l10n.widgetSizeSmall,
                         previewSize: WidgetSpec.glanceSmall.logicalSize,
-                        preview: monthlyPreview(l10n, dark, primaryColor)),
+                        preview: monthlyPreview(l10n, dark, primaryColor),
+                        action: _PinButton(WidgetSpec
+                            .glanceSmall.androidExtraClassNames.single)),
                     const SizedBox(height: 12),
                   ],
                   // 按 8 类聚合的组件卡片（支持卡内切尺寸）
@@ -469,6 +469,7 @@ class _MaintenanceWidgetsControlsState
     final size = spec.canvasSize(android: android);
     return BeeMaintenanceWidgetCard(
       key: ValueKey('widget-card-${type.name}'),
+      action: android ? _PinButton(spec.androidPinProvider) : null,
       title: title,
       subtitle: subtitle,
       sizeLabel: _sizeLabel(l, spec.size),
@@ -528,4 +529,70 @@ class _MaintenanceWidgetsControlsState
         message: l10n.widgetDescription,
         icon: const BeeLineIcon('Info', size: 22),
       );
+}
+
+class _PinButton extends StatelessWidget {
+  const _PinButton(this.receiver);
+  final String receiver;
+  static const channel = MethodChannel('beecount/desktopWidgets');
+  Future<void> request(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    try {
+      // A true result means the launcher accepted the request, not that the user confirmed.
+      if (await channel.invokeMethod<bool>('pin', receiver) == true) return;
+    } on PlatformException {
+      // OEM policy or unsupported launcher.
+    } on MissingPluginException {
+      // No pinning bridge.
+    }
+    if (context.mounted) {
+      await AppDialog.info<void>(context,
+          title: l.howToAddWidget, message: l.widgetPinManual);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final dark = BeeTokens.isDark(context);
+    return Semantics(
+        button: true,
+        child: InkWell(
+            onTap: () => request(context),
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: color.withValues(alpha: .17),
+                              borderRadius: BorderRadius.circular(8)),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    BeeLineIcon('Plus', size: 12, color: color),
+                                    const SizedBox(width: 3),
+                                    Text(AppLocalizations.of(context).widgetPin,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color.lerp(
+                                                color,
+                                                dark
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                                dark ? .48 : .62)))
+                                  ])))
+                    ]))));
+  }
 }
