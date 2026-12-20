@@ -383,12 +383,13 @@ void main() {
       final adapter = _FakeHttpAdapter((options) {
         return _jsonBody(
           {
-            'tag_name': 'v9.9.9',
+            'tag_name': '2026.09.01-12.30.00',
             'body': 'New release',
             'assets': [
               {
-                'name': 'beecount-9.9.9.apk',
-                'browser_download_url': 'https://example.com/beecount-9.9.9.apk',
+                'name': 'beecount-2026.09.01-12.30.00.apk',
+                'digest': 'sha256:${'a' * 64}',
+                'browser_download_url': 'https://github.com/mashirozx/BeeCount/releases/download/2026.09.01-12.30.00/beecount-2026.09.01-12.30.00.apk',
               },
             ],
           },
@@ -402,10 +403,13 @@ void main() {
 
       final result = await UpdateChecker.checkUpdate(
         dio: dio,
-        currentVersionOverride: () async => '4.0.0',
+        currentVersionOverride: () async => '2026.09.01-12.29.59',
       );
+      expect(adapter.requests.single.uri.toString(),
+          'https://api.github.com/repos/mashirozx/BeeCount/releases/latest');
+      expect(result.apkSha256, 'a' * 64);
       expect(result.hasUpdate, isTrue);
-      expect(result.version, '9.9.9');
+      expect(result.version, '2026.09.01-12.30.00');
       expect(
         adapter.requests.first.headers['Authorization'],
         'Bearer ghp_update_token_9999',
@@ -439,7 +443,7 @@ void main() {
       expect(await GitHubTokenStore.isTokenMarkedInvalid(), isTrue);
     });
 
-    test('returns dedicated rate-limit marker on HTTP 403 remaining=0',
+    test('keeps rate-limit marker when public release is also unavailable',
         () async {
       final adapter = _FakeHttpAdapter(
         (_) => _jsonBody(
@@ -459,7 +463,92 @@ void main() {
       );
       expect(result.hasUpdate, isFalse);
       expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
-      expect(adapter.requests.length, 1);
+      expect(adapter.requests.length, 2);
+    });
+
+    test('rate-limited checks never follow unrelated or malformed tag URLs',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      for (final location in [
+        'https://github.com/TNT-Likely/BeeCount/releases/tag/$version',
+        'https://github.com/mashirozx/BeeCount/releases/tag/$version/extra',
+        'https://github.com/mashirozx/BeeCount/releases/tag/v4.1.1',
+      ]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          return _jsonBody({}, statusCode: 302, headers: {
+            'location': [location]
+          });
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: '',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, isFalse);
+        expect(result.message, '__UPDATE_CHECK_RATE_LIMITED__');
+        expect(adapter.requests.length, 2);
+      }
+    });
+
+    test('an unrelated APK or missing digest cannot start a fork upgrade',
+        () async {
+      const version = '2026.12.20-04.39.45';
+      const name = 'beecount-$version.apk';
+      const base = 'https://github.com/mashirozx/BeeCount/releases/download';
+      final adapter = _FakeHttpAdapter((_) => _jsonBody({
+            'tag_name': version,
+            'assets': [
+              {'name': name, 'browser_download_url': '$base/$version/$name'},
+              {
+                'name': name,
+                'browser_download_url': 'https://example.invalid/$name',
+                'digest': 'sha256:${'a' * 64}',
+              },
+            ],
+          }));
+      final result = await UpdateChecker.checkUpdate(
+        dio: Dio()..httpClientAdapter = adapter,
+        tokenOverride: '',
+        currentVersionOverride: () async => '2026.12.20-04.26.33',
+      );
+      expect(result.hasUpdate, isFalse);
+      expect(result.message, '__UPDATE_NO_APK_FOUND__');
+    });
+
+    test('rate-limited checks verify the public tag and matching checksum', () async {
+      const releases = 'https://github.com/mashirozx/BeeCount/releases';
+      const version = '2026.12.20-04.39.45';
+      const apk = 'beecount-$version.apk';
+      const url = '$releases/download/$version/$apk';
+      for (final valid in [true, false]) {
+        final adapter = _FakeHttpAdapter((request) {
+          if (request.uri.host == 'api.github.com') {
+            return _jsonBody({}, statusCode: 429);
+          }
+          expect(request.headers.containsKey('Authorization'), isFalse);
+          if (request.uri.toString() == '$releases/latest') {
+            expect(request.followRedirects, isFalse);
+            return _jsonBody({}, statusCode: 302, headers: {
+              'location': ['$releases/tag/$version']
+            });
+          }
+          expect(request.uri.toString(), '$url.sha256');
+          return ResponseBody.fromString(
+              '${'a' * 64}  ${valid ? apk : 'unrelated.apk'}\n', 200);
+        });
+        final result = await UpdateChecker.checkUpdate(
+          dio: Dio()..httpClientAdapter = adapter,
+          tokenOverride: 'fixture',
+          currentVersionOverride: () async => '2026.12.20-04.26.33',
+        );
+        expect(result.hasUpdate, valid);
+        expect(result.downloadUrl, valid ? url : null);
+        expect(result.apkSha256, valid ? 'a' * 64 : null);
+        expect(adapter.requests.length, 3);
+      }
     });
   });
 
