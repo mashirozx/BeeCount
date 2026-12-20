@@ -1,3 +1,4 @@
+import '../../../../config/fork_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -107,7 +108,9 @@ class _SupportDocumentControlsState
           // 下载/捐赠等外链,这是审核合规的第二道防线)
           final uri = Uri.tryParse(request.url);
           final host = uri?.host ?? '';
-          if (host.isEmpty || host.endsWith('beejz.com')) {
+          if (host.isEmpty || host.endsWith('beejz.com') ||
+              (widget.initialUrl == ForkConfig.releases &&
+                  request.url == ForkConfig.releases)) {
             return NavigationDecision.navigate;
           }
           launchUrl(Uri.parse(request.url),
@@ -138,7 +141,9 @@ class _SupportDocumentControlsState
     // 去掉 query 还原正常文档 URL;拿不到当前 URL 才兜底文档首页。
     final String url;
     if (current == null) {
-      url = WebsiteUrls.docs(locale);
+      url = widget.initialUrl == ForkConfig.releases
+          ? ForkConfig.releases
+          : WebsiteUrls.docs(locale);
     } else if (current.contains('embed=1')) {
       url = current.split('?').first;
     } else {

@@ -1,11 +1,12 @@
 import 'dart:io' show Platform;
-import 'dart:ui' show Locale;
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/system/logger_service.dart';
+import '../services/system/update_service.dart';
+import '../services/update/update_result.dart';
 import '../services/update/app_update_manifest.dart';
 import '../services/update/app_update_service.dart';
 import '../utils/app_version.dart';
@@ -43,13 +44,13 @@ class AppUpdateState {
       downloadUrl != null &&
       (snoozedUntil == null || !now.isBefore(snoozedUntil!));
 
-  AppUpdateOffer? offer(Locale locale, DateTime now) {
+  AppUpdateOffer? offer(DateTime now) {
     if (!shouldRemind(now)) return null;
     final manifest = available!;
     return (
       manifest: manifest,
       downloadUrl: downloadUrl!,
-      notes: manifest.noteFor(locale.languageCode, locale.countryCode),
+      notes: manifest.notes,
     );
   }
 
@@ -67,15 +68,15 @@ class AppUpdateState {
       );
 }
 
+typedef AppUpdateClient = Future<UpdateResult> Function();
 final appUpdateClientProvider =
-    Provider<AppUpdateClient>((ref) => AppUpdateClient());
+    Provider<AppUpdateClient>((_) => UpdateService.checkUpdate);
 
-/// 仅官方 APK 渠道构建参与自动检查：Android、非 Google Play，且带 CI 注入的
-/// 版本号。本地 `flutter run` 与自行编译的包不检查——它们也装不上官方签名包。
+/// Only a timestamped Fork APK can install an upgrade from our release workflow.
 final appUpdateEnabledProvider = Provider<bool>((ref) =>
     Platform.isAndroid &&
     !const bool.fromEnvironment('GOOGLE_PLAY', defaultValue: false) &&
-    const bool.hasEnvironment('CI_VERSION'));
+    isForkVersion(const String.fromEnvironment('CI_VERSION')));
 
 final appUpdateStateProvider =
     StateNotifierProvider<AppUpdateNotifier, AppUpdateState>(
@@ -105,7 +106,8 @@ class AppUpdateNotifier extends StateNotifier<AppUpdateState> {
   final Future<List<String>> Function() _supportedAbis;
   final Future<String> Function() _installedVersion;
   final DateTime Function() _clock;
-  bool _refreshing = false;
+  Future<UpdateResult>? _checking;
+  Future<void>? _loading;
 
   static Future<List<String>> _deviceAbis() async {
     try {
@@ -121,7 +123,9 @@ class AppUpdateNotifier extends StateNotifier<AppUpdateState> {
       AppUpdateStore(await SharedPreferences.getInstance());
 
   /// 从本地缓存恢复状态，不发起网络请求。
-  Future<void> loadCached() async {
+  Future<void> loadCached() => _loading ??= _loadCached();
+
+  Future<void> _loadCached() async {
     if (state.loaded) return;
     if (!enabled) {
       state = const AppUpdateState(loaded: true);
@@ -133,8 +137,8 @@ class AppUpdateNotifier extends StateNotifier<AppUpdateState> {
       try {
         // 刚通过应用内更新装好后，缓存里仍是旧记录：不等网络检查，直接丢弃。
         final installed = await _installedVersion();
-        final stale = cached != null &&
-            (compareAppVersionNames(cached.version, installed) ?? 1) <= 0;
+        final stale =
+            cached != null && !isNewerForkVersion(cached.version, installed);
         if (stale) {
           await store.clearAvailable();
           cached = null;
@@ -161,29 +165,44 @@ class AppUpdateNotifier extends StateNotifier<AppUpdateState> {
 
   /// 冷启动与回前台时的静默检查入口，受 [AppUpdateStore.checkInterval] 节流。
   Future<void> refreshIfEligible({bool force = false}) async {
-    if (!enabled || _refreshing) return;
-    _refreshing = true;
+    if (!enabled) return;
+    await _refresh(force: force);
+  }
+
+  /// Manual checks bypass the time gate but join an in-flight background check.
+  Future<UpdateResult> checkNow() => enabled ? _refresh(force: true) : client();
+
+  Future<UpdateResult> _refresh({required bool force}) async {
     try {
       await loadCached();
       final store = await _store();
+      if (_checking != null) return _checking!;
       final now = _clock();
-      if (!force && !store.shouldCheck(now)) return;
-      // 成败都记录：断网时不会每次回前台都发请求。
-      await store.recordCheck(now);
-      final AppUpdateManifest? manifest;
-      try {
-        manifest = await client.fetch();
-      } catch (e) {
-        logger.info('AppUpdate', '静默跳过更新检查: $e');
-        return;
-      }
-      if (!mounted || manifest == null) return;
-      await _apply(manifest, store, abis: await _supportedAbis());
+      if (!force && !store.shouldCheck(now)) return UpdateResult();
+      return await (_checking =
+          _check(store, now).whenComplete(() => _checking = null));
     } catch (e) {
       logger.warning('AppUpdate', '更新检查异常: $e');
-    } finally {
-      _refreshing = false;
+      return UpdateResult.checkFailed(e.toString());
     }
+  }
+
+  Future<UpdateResult> _check(AppUpdateStore store, DateTime now) async {
+    await store.recordCheck(now);
+    final result = await client();
+    if (!mounted) return result;
+    if (result.type == UpdateResultType.alreadyLatest) {
+      await store.clearAvailable();
+      if (mounted) state = const AppUpdateState(loaded: true);
+    } else if (result.hasUpdate) {
+      final manifest = AppUpdateManifest.fromRelease(result);
+      if (manifest == null) {
+        return UpdateResult.checkFailed('Invalid release asset');
+      }
+      await _apply(manifest, store, abis: await _supportedAbis());
+    }
+    // Preserve a verified offer across offline, invalid and rate-limited responses.
+    return result;
   }
 
   Future<void> _apply(
@@ -193,7 +212,7 @@ class AppUpdateNotifier extends StateNotifier<AppUpdateState> {
   }) async {
     final installed = await _installedVersion();
     // 无法比较的版本名不作为更新候选，保留现状。
-    final order = compareAppVersionNames(manifest.version, installed);
+    final order = compareForkVersions(manifest.version, installed);
     if (order == null || !mounted) return;
     final downloadUrl = manifest.apkFor(abis);
     if (order > 0 && downloadUrl != null) {

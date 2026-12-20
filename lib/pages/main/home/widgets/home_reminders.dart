@@ -109,7 +109,7 @@ class _HomeRemindersState extends ConsumerState<HomeReminders> {
         !dismissedPairs.contains(cloudCompat.dismissPairKey);
     final appUpdate = ref.watch(appUpdateStateProvider);
     final updateOffer = widget.onUpdate != null
-        ? appUpdate.offer(Localizations.localeOf(context), current.now)
+        ? appUpdate.offer(current.now)
         : null;
     final pollState = ref.watch(voxPopPollStateProvider);
     // 升级提醒在场时让投票横幅让位，首屏最多只留一条公告型提醒。
@@ -151,7 +151,7 @@ class _HomeRemindersState extends ConsumerState<HomeReminders> {
             key: const ValueKey('home-update-banner'),
             icon: 'Download',
             label: l10n.updateNewVersionTitle(updateOffer.manifest.version),
-            detail: updateOffer.notes,
+            detail: updateOffer.manifest.summary,
             // 摘要保持单行，超出用省略号，提醒条高度与标题行数无关
             detailMaxLines: 1,
             action: l10n.updateBannerAction,

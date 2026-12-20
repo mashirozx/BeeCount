@@ -7,7 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -580,6 +580,18 @@ class MainActivity: FlutterFragmentActivity() {
         stopScreenshotObserver()
     }
 
+    // Check the private copy that will actually be handed to PackageInstaller.
+    @Suppress("DEPRECATION")
+    private fun isOwnUpgrade(apk: File): Boolean {
+        val flags = PackageManager.GET_SIGNATURES
+        val current = packageManager.getPackageInfo(packageName, flags)
+        val candidate = packageManager.getPackageArchiveInfo(apk.path, flags) ?: return false
+        val signer = current.signatures?.singleOrNull() ?: return false
+        return candidate.packageName == packageName &&
+            candidate.versionCode > current.versionCode &&
+            candidate.signatures?.singleOrNull() == signer
+    }
+
     private fun installApkWithIntent(filePath: String): Boolean {
         return try {
             android.util.Log.d("MainActivity", "UPDATE_CRASH: 开始原生Intent安装APK: $filePath")
@@ -596,6 +608,10 @@ class MainActivity: FlutterFragmentActivity() {
             android.util.Log.d("MainActivity", "UPDATE_CRASH: 复制APK到缓存根目录")
             val cachedApk = File(cacheDir, "install.apk")
             sourceFile.copyTo(cachedApk, overwrite = true)
+            if (!isOwnUpgrade(cachedApk)) {
+                cachedApk.delete()
+                return false
+            }
             android.util.Log.d("MainActivity", "UPDATE_CRASH: APK已复制到: ${cachedApk.absolutePath}")
 
             val intent = Intent(Intent.ACTION_VIEW)
