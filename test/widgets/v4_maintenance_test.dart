@@ -1143,6 +1143,17 @@ void main() {
       ];
       final cards = <String, Size>{};
       final viewTypes = <String>{};
+      if (!isIOS) {
+        final configure = find.text(l.commonConfigure);
+        await reveal(t, configure);
+        expect(configure, findsOneWidget);
+        final monthlyFinder = find.byKey(const ValueKey('widget-card-monthly-entry'));
+        await reveal(t, monthlyFinder);
+        final monthly = t.widget<BeeMaintenanceWidgetCard>(monthlyFinder);
+        cards['${monthly.title}|${monthly.sizeLabel}'] = monthly.previewSize;
+      } else {
+        expect(find.text(l.commonConfigure), findsNothing);
+      }
       for (final type in orderedTypes) {
         final cardFinder = find.byKey(ValueKey('widget-card-${type.name}'));
         await reveal(t, cardFinder);
