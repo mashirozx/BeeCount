@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/glass_launch" android:clipToPadding="false" android:contentDescription="@string/launcher_name"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- The host measures the actual cell. Only the image gives up space to the label. -->
+    <LinearLayout android:orientation="vertical" android:gravity="center_horizontal"
+        android:layout_gravity="center" android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <ImageView android:id="@+id/glass_icon" android:src="@drawable/glass_widget"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_weight="1" android:adjustViewBounds="true"
+            android:maxWidth="63dp" android:maxHeight="63dp"
+            android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <!-- RemoteViews cannot call the four-argument TextView.setShadowLayer. -->
+        <TextView android:id="@+id/glass_label_0" style="@style/GlassLauncherLabel"
+            android:visibility="gone" android:shadowColor="#00000000" />
+        <TextView android:id="@+id/glass_label_1" style="@style/GlassLauncherLabel"
+            android:visibility="visible" android:shadowColor="#38000000" />
+        <TextView android:id="@+id/glass_label_2" style="@style/GlassLauncherLabel"
+            android:visibility="gone" android:shadowColor="#73000000" />
+        <TextView android:id="@+id/glass_label_3" style="@style/GlassLauncherLabel"
+            android:visibility="gone" android:shadowColor="#AA000000" />
+    </LinearLayout>
+</FrameLayout>

@@ -13004,4 +13004,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get monthlyEntryIncome => 'Add income';
+
+  @override
+  String get desktopIconSettings => 'Home screen icon widget settings';
+
+  @override
+  String get desktopIconGroup => 'Home screen icon settings';
+
+  @override
+  String get desktopIconTitle => 'Home screen icon';
+
+  @override
+  String get desktopIconDesc => 'Tap the glass icon to open Bumble Count';
+
+  @override
+  String get desktopIconSize => 'Icon size';
+
+  @override
+  String get desktopIconShowLabel => 'Show app name';
+
+  @override
+  String get desktopIconTextSize => 'Text size';
+
+  @override
+  String get desktopIconOffset => 'Vertical offset';
+
+  @override
+  String get desktopIconShadow => 'Label shadow';
+
+  @override
+  String get desktopShadowOff => 'Off';
+
+  @override
+  String get desktopShadowLow => 'Low';
+
+  @override
+  String get desktopShadowMedium => 'Mid';
+
+  @override
+  String get desktopShadowHigh => 'High';
+
+  @override
+  String get desktopIconGap => 'Space between icon and text';
+
+  @override
+  String get desktopIconHint => 'Applies to all 1 × 1 launcher widgets. The icon shrinks to fit the available space.';
+
+  @override
+  String get desktopIconReset => 'Reset';
+
+  @override
+  String get desktopIconSave => 'Save settings';
+
+  @override
+  String get desktopIconLabel => 'Bumble Count';
+
+  @override
+  String get desktopIconSaveFailed => 'Could not save or refresh. Try again.';
 }

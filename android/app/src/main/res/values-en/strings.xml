@@ -42,4 +42,6 @@
     <string name="widget_monthly_income">Income</string>
     <string name="widget_monthly_add_expense">Add expense</string>
     <string name="widget_monthly_add_income">Add income</string>
+    <string name="widget_glass_name">Home screen icon</string>
+    <string name="widget_glass_description">Tap the glass icon to open Bumble Count</string>
 </resources>
