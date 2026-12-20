@@ -226,6 +226,10 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   /// 首页升级提醒条的落地动作：复用现有的下载确认弹窗与下载安装流程。
   Future<void> _openAppUpdate(AppUpdateOffer offer) async {
+    if (ref.read(updateProgressProvider).isActive ||
+        ref.read(checkUpdateLoadingProvider)) {
+      return;
+    }
     final confirmed = await UpdateDialogs.showDownloadConfirmDialog(
         context, offer.manifest.version, offer.notes ?? '');
     if (!confirmed || !mounted) return;
@@ -233,6 +237,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     await UpdateService.installKnownUpdate(
       context,
       offer.downloadUrl.toString(),
+      apkSha256: offer.manifest.apkSha256,
       setProgress: (value, status) =>
           container.read(updateProgressProvider.notifier).state = status.isEmpty
               ? UpdateProgress.idle()

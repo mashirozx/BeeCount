@@ -1,3 +1,4 @@
+import '../config/fork_config.dart';
 import 'package:flutter_cloud_sync/flutter_cloud_sync.dart';
 
 /// App 端维护的 BeeCount Cloud 版本策略（仅靠双端版本号提示升级，不做逐功能兼容矩阵）。
@@ -8,7 +9,9 @@ const String kCloudUpgradeGuideUrlZh =
     'https://count.beejz.com/docs/cloud-sync/beecount-cloud';
 const String kCloudUpgradeGuideUrlEn =
     'https://count.beejz.com/en/docs/cloud-sync/beecount-cloud';
-const String kAppReleasesUrl = 'https://github.com/TNT-Likely/BeeCount/releases';
+String get kAppReleasesUrl => ForkConfig.isAndroid
+    ? ForkConfig.releases
+    : 'https://github.com/TNT-Likely/BeeCount/releases';
 
 /// Cloud 本地源码未注入 `APP_VERSION` 时的默认开发版 fallback。
 const String _kCloudDevFallbackVersion = '1.0.0';

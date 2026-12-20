@@ -15,11 +15,14 @@
 - 只维护 Android ARM64 APK；保留其他平台源码，不做全局包名替换。尽量将配置和脚本集中到独立文件，减少重放冲突。使用仓库 Git 身份，中文 Conventional Commits，不加 AI 署名。按原项目 [许可证](../../../../LICENSE) 保留作者、版权与许可，公开修改源码，不冒充官方构建，遵守非商业及商标要求。
 - `android/app/build.gradle` 的正式 `applicationId` 为 `eu.mashiro.beecount`，Dev Debug 为 `eu.mashiro.beecount.dev.debug`。保留 Kotlin namespace、类名、MethodChannel、应用名和图标。检查**最终 APK** 的合并 Manifest：FileProvider、图片、分享、OpenFile、AndroidX Startup 等 authority 均不得与官方冲突。确认文件分享、安装和小部件能指向本包。
 - 暂保留 `beecount://`，包内跳转明确指定本包；第三方未指定包名时可能出现应用选择器。独立沙箱不是数据迁移，不覆盖官方或已有 Dev 的数据库和附件。
+- 更新来源为 `https://api.github.com/repos/mashirozx/BeeCount/releases/latest`。检查 `lib/services/update/` 的自动/手动检查、附件选择、下载与失败跳转，及 `lib/cloud/cloud_version_policy.dart` 中**客户端**升级入口。只选择本版本 ARM64 APK，核验包名、签名和校验和；不影响 Cloud 服务端版本策略。
+- 关于页 `lib/pages/settings/about/bindings/support_about_controls.dart` 中官方网站和小红书之间的 GitHub 社交入口指向 Fork；更新日志指向 [Fork Releases](https://github.com/mashirozx/BeeCount/releases)。保留官方源项目、官网、作者、社区、Star、赞助、文档和其他社交链接。不要全局替换 `TNT-Likely`。
 
 ## 发布、版本和签名约定
 
 - 新增独立 `.github/workflows/mashiro-android-release.yml`，仅在 `mashirozx/BeeCount` 的 **push 到 main** 时构建并正式发布。无手动、PR、Tag、定时或其他触发器。其他 Workflow 保留，由用户自行在 GitHub 禁用；新工作流不能假设已禁用。避免并发造成旧构建抢占 Latest；不要为构建号向 main 回写提交。
 - 以同一 Unix 秒生成 `versionCode` 和 `Asia/Shanghai` 的 `YYYY.MM.DD-HH.MM.SS`。例如 `2026.09.01-12.30.00` 原样用于 `versionName`、`CI_VERSION` 和 Tag，无 `v`、无上游版本前缀。不改 `pubspec.yaml` 的占位版本，不依赖上游 Tag。注入 Commit SHA、构建时间和 APK 渠道。留意 Android 版本码上限及 ABI 偏移，验收以 APK 实际值为准。
+- Fork 更新器单独严格校验并比较日期时间，覆盖跨年、同秒、旧版和非法值；不能把带前导零的时间戳交给现有 SemVer 比较器。保留其他场景的 SemVer 行为。
 - 构建基线 Flutter 3.27.3、JDK 17、Android SDK 36、NDK 27.0.12077973，随上游验证调整。仅构建 `arm64-v8a`，复核现有 Gradle 的 `BEECOUNT_APK_ABI` 和 `BEECOUNT_REQUIRE_PRODUCTION_SIGNING` 开关。不得回退到临时调试签名。按触发 SHA 创建正式 Release，附件 `beecount-<版本>.apk` 和对应 `.apk.sha256`。构建、验签或身份检查失败不发布，不覆盖已有同名版本。
 - [Repository secrets](https://github.com/mashirozx/BeeCount/settings/secrets/actions)：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；[Repository variables](https://github.com/mashirozx/BeeCount/settings/variables/actions)：`ANDROID_SIGNING_CERT_SHA256`（证书摘要而非 APK 摘要）。发布作业用 GitHub 自动提供的 `GITHUB_TOKEN` 和 `contents: write`，无需另申请 PAT。签名和写权限仅用于可信发布步骤。
 - **禁止读取、回显、提交或打包 `build/akey/sc.md`、签名材料及私密备份。** `build/akey/` 在清理范围内；执行 `flutter clean`、`git clean`、Gradle 清理或删除构建目录前，先确认用户已在 Vaultwarden 等位置独立备份且能恢复，否则停止或改用隔离副本。保持签名连续，GitHub Secrets 不是备份。
@@ -39,8 +42,21 @@
 
 ### 首次 Fork 改造（基线 `3703d12`）
 
+- `lib/config/fork_config.dart` 统一 Android 仓库地址和附件路径，`lib/utils/app_version.dart` 负责时间戳校验与比较；下载和缓存复核 GitHub API 的 APK SHA-256，`MainActivity` 在提交系统安装器前核对应用 ID、递增版本码和签名。新版本必须提供带 `digest` 的精确同名 APK。独立调试包不用于覆盖正式版。
 - `.github/workflows/mashiro-android-release.yml` 串行排队处理 main push；`scripts/fork/changelog.py` 计算上个已发布版本以来的新增补丁，`scripts/fork/verify_apk.py` 验证最终安装包。其他六个工作流建档时已由用户停用。新 CI 仍须单独预警。
+- 维护入口：`python3 -B -m unittest discover -s scripts/fork`，Flutter 回归见 `test/services/fork_update_test.dart`、`test/services/update_version_precedence_test.dart`、`test/github_community_test.dart` 和 `test/widgets/` 的关于与下载用例。首次线上发布和覆盖升级结果需待 CI 实验后记录。
+
+### 2026-12-21 · 同步上游 `14eb91e` → `ae04742`
+
+- 无 CI 增量；保留全部 Fork 需求。沿用上游首页升级横幅和“我的 → 关于”版本标签，自动检查和手动检查统一使用本仓库的 GitHub Releases，不接入官网 `app-latest.json` 或上游 APK。原生安装前校验不变。Cloud 推荐版本跟随上游 1.12.0。
+- 自动检查按尝试时间节流 6 小时，手动检查可绕过节流并复用在途请求；首页关闭后同一版本免打扰 7 天。缓存仅接受合法时间戳、ARM64 和有效摘要，按版本重建可信地址；离线保留已验证提示。升级时核对版本比较、缓存清理和下载摘要传递。
 
 ### 2026-12-20 · 首次线上验证
 
 - [首次 CI](https://github.com/mashirozx/BeeCount/actions/runs/50535724701) 成功，从 `f287a1c` 发布 `2026.12.20-04.26.33`（1797711993）。下载的 APK 与 GitHub 摘要、校验文件一致，验签通过，5 个 Provider 均使用 Fork 包名前缀。在隔离 Android 17 ARM64 模拟器与官方 4.1.1 共存，已保存带图合成账单作为升级基线。
+- 后续版本进入“关于”时后台检查，不阻塞页面、自动下载或弹窗。手动检测可复用在途请求。维护测试包含静默提示及版本比较，升级验证应同时检查账单、图片和语言设置。
+
+### 2026-12-20 · 升级与匿名限流处理
+
+- 第二版 `122e25d`（`2026.12.20-04.39.45`）的日志只含一个新增补丁，两版签名一致。通过模拟器覆盖安装验证合成账单、附件原图及简中设置均保留。首次应用内检测曾实际命中 GitHub API 匿名限流。
+- `UpdateChecker` 遇到 GitHub API 限流时，改用不带授权头的 GitHub 公开 `releases/latest` 重定向和同版本 `.apk.sha256`。只接受本仓库的严格时间戳标签、正确文件名和 SHA-256；校验失败则保留原限流提示。备用路径不依赖第三方服务，完整发布日志从“关于 → 更新日志”阅读。
