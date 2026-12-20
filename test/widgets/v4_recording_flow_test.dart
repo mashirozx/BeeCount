@@ -223,6 +223,46 @@ void main() {
     });
   }
 
+  recordingTest('小屏 AI 输入时键盘切换不丢草稿，收起恢复数字键盘', (tester) async {
+    await open(tester, size: const Size(320, 568), safeTop: 24, textScale: 1.4);
+    final input = find.descendant(
+        of: find.byType(BeeConversationInput),
+        matching: find.byType(TextField));
+    await tester.tap(input);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 284);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordingKeypad), findsNothing);
+    const text = '检查我的月度消费趋势，顺便统计一下这个月的消费明细和分类占比';
+    await tester.enterText(input, text);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-chat-send')).hitTestable(),
+        findsOneWidget);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordingKeypad), findsOneWidget);
+    expect(tester.widget<TextField>(input).controller!.text, text);
+    expect(tester.takeException(), isNull);
+  });
+
+  recordingTest('新增三类提供 AI 入口，两个菜单互不混用并保留金额', (tester) async {
+    await open(tester, accountsEnabled: true);
+    await key(tester, '8');
+    await press(tester, 'recording-ai-image');
+    await tester.pumpAndSettle();
+    expect(find.text('拍照'), findsOneWidget);
+    expect(find.text('从相册选择'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 100));
+    await tester.pumpAndSettle();
+    await press(tester, 'ai-chat-quick-actions');
+    await tester.pumpAndSettle();
+    expect(find.text('记一笔午餐'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 100));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('8.00'), findsWidgets);
+  });
+
   for (final kind in ['expense', 'income']) {
     recordingTest('$kind 父类可直接保存，切换父子与折叠保留选中项', (tester) async {
       final parent = kind == 'expense' ? foodId : incomeId;
@@ -328,7 +368,7 @@ void main() {
   for (final entry in frozenDesign['cases'] as List<dynamic>) {
     final id = entry['id'] as String;
     final boxes = entry['geometry'] as Map<String, dynamic>;
-    recordingTest('对齐 R8 HTML 已冻结尺寸：$id', (tester) async {
+    recordingTest('复制账单仍对齐 R8 HTML 已冻结尺寸：$id', (tester) async {
       final size = Size((boxes['phone']['w'] as num).toDouble(),
           (boxes['phone']['h'] as num).toDouble());
       final compact = size.height < 720;
@@ -341,6 +381,7 @@ void main() {
           page: TransactionEditorPage(
               initialKind: 'expense',
               quickAdd: true,
+              isCopy: true,
               initialAmount: id.startsWith('usd') ? 12 : 32,
               initialCurrencyCode: id.startsWith('usd') ? 'USD' : 'CNY',
               initialNativeAmount: id.startsWith('usd') ? 85.2 : 32));
@@ -1125,6 +1166,7 @@ void main() {
             initialCurrencyCode: 'USD',
             initialNativeAmount: 86.4,
             initialDate: DateTime(2026, 10, 20)));
+    expect(find.byType(BeeConversationInput), findsNothing);
     expect(find.textContaining('≈ ¥86.40'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('recording-note')));
     await tester.enterText(find.byKey(const ValueKey('recording-note')), '新备注');
@@ -2102,7 +2144,7 @@ void main() {
     final bottom = tester.getBottomRight(save).dy;
     await category(tester, foodId);
     final scroll = find.byKey(const ValueKey('recording-subcategories-scroll'));
-    expect(tester.getSize(scroll).height, 154);
+    expect(tester.getSize(scroll).height, 117);
     await tester.drag(scroll, const Offset(0, -500));
     await tester.pumpAndSettle();
     final last = find.byKey(ValueKey('recording-category-$lastId'));
@@ -2144,7 +2186,12 @@ void main() {
       final keypad = find.byKey(const ValueKey('recording-key-7'));
       final bottom = tester.getBottomRight(save).dy;
       final keypadY = tester.getCenter(keypad).dy;
-      expect(bottom, closeTo(size.height - 12, .01));
+      final input = find.byType(BeeConversationInput);
+      final gap = tester
+          .getSize(find.byKey(const ValueKey('recording-header-gap')))
+          .height;
+      expect(tester.getTopLeft(input).dy - bottom, closeTo(gap, .01));
+      expect(tester.getBottomRight(input).dy, closeTo(size.height, .01));
       await category(tester, foodId);
       await tester.drag(find.byKey(const ValueKey('recording-content')),
           const Offset(0, -400));

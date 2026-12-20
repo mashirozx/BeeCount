@@ -17,6 +17,7 @@ import 'recording/bindings/amount_editor_sheet.dart';
 import 'recording/bindings/transfer_form.dart';
 import 'recording/bindings/recording_category_section.dart';
 import 'recording/bindings/recording_save.dart';
+import 'recording/bindings/recording_assistant_input.dart';
 
 /// 交易编辑器页面
 /// 支持创建/编辑收入、支出和转账记录
@@ -118,6 +119,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   Category? _cardCategory;
   GlobalKey<AmountEditorSheetState> _cardEditorKey =
       GlobalKey<AmountEditorSheetState>();
+  final _assistantDraft = TextEditingController();
   final _transferEditorKey = GlobalKey<TransferFormState>();
   final _moreCategoriesFallback = ValueNotifier<VoidCallback?>(null);
   bool _cardReset = false;
@@ -133,6 +135,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
 
   @override
   void dispose() {
+    _assistantDraft.dispose();
     _moreCategoriesFallback.dispose();
     super.dispose();
   }
@@ -192,6 +195,15 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
         : _selectedType == 2
             ? 'transfer'
             : 'expense';
+    // Floating/minimized IMEs can report a 1px inset without covering the editor.
+    final keyboardVisible =
+        MediaQuery.viewInsetsOf(context).bottom > kMinInteractiveDimension;
+    final assistantInput = widget.editingTransactionId == null && !widget.isCopy
+        ? RecordingAssistantInput(
+            controller: _assistantDraft,
+            ledgerId: _cardLedgerId,
+            keyboardVisible: keyboardVisible)
+        : null;
     final preferredColumns = kind == 'transfer'
         ? 4
         : ref.watch(recordingCategoryColumnsProvider
@@ -256,9 +268,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                         : kind == 'transfer'
                             ? TransferForm(
                                 key: _transferEditorKey,
-                                systemKeyboardVisible:
-                                    MediaQuery.viewInsetsOf(context).bottom >
-                                        kMinInteractiveDimension,
+                                assistantInput: assistantInput,
+                                systemKeyboardVisible: keyboardVisible,
                                 onSavingChanged: (saving) {
                                   if (mounted) {
                                     setState(() => _cardSaving = saving);
@@ -301,11 +312,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                             : AmountEditorSheet(
                                 key: _cardEditorKey,
                                 cardLayout: true,
-                                systemKeyboardVisible:
-                                    // Some floating/minimized IMEs report a
-                                    // 1px inset without covering the editor.
-                                    MediaQuery.viewInsetsOf(context).bottom >
-                                        kMinInteractiveDimension,
+                                assistantInput: assistantInput,
+                                systemKeyboardVisible: keyboardVisible,
                                 categoryName: _cardCategory?.name ?? '',
                                 categoryId: _cardCategory?.id,
                                 categorySyncId: (_cardCategory?.id ?? 0) < 0
@@ -383,6 +391,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     final accountId = await defaultRecordingAccount(ref, kind, ledgerId);
     if (!mounted) return;
     ref.read(currentLedgerIdProvider.notifier).state = ledgerId;
+    _assistantDraft.clear();
     _moreCategoriesFallback.value = null;
     setState(() {
       _cardLedgerId = ledgerId;

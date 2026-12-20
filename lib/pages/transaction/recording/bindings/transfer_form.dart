@@ -32,6 +32,7 @@ class TransferForm extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final List<int>? initialTagIds;
   final List<File>? initialPendingAttachments;
+  final Widget? assistantInput;
   final bool systemKeyboardVisible;
   const TransferForm(
       {super.key,
@@ -50,6 +51,7 @@ class TransferForm extends ConsumerStatefulWidget {
       this.initialDate,
       this.initialTagIds,
       this.initialPendingAttachments,
+      this.assistantInput,
       this.systemKeyboardVisible = false});
   @override
   ConsumerState<TransferForm> createState() => TransferFormState();
@@ -254,6 +256,7 @@ class TransferFormState extends ConsumerState<TransferForm> {
         return AmountEditorSheet(
           key: _editorKey,
           cardLayout: true,
+          assistantInput: widget.assistantInput,
           systemKeyboardVisible: widget.systemKeyboardVisible,
           categorySection: accounts.isEmpty
               ? BeeMenuRow(
