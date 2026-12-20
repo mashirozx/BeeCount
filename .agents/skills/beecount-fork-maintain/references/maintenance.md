@@ -12,6 +12,8 @@
 
 - [Fork 提交整理](../SKILL.md#日常开发与同步按功能整理-fork-提交)以减少后续 rebase 工作量为先，按可独立回滚的功能保留最少必要提交。例如，壁纸取色的兼容修复并回动态取色提交；即使同改组件库，从组件库添加小组件仍是可独立回滚的另一项功能。
 - 只维护 Android ARM64 APK；保留其他平台源码，不做全局包名替换。尽量将配置和脚本集中到独立文件，减少重放冲突。使用仓库 Git 身份，中文 Conventional Commits，不加 AI 署名。按原项目 [许可证](../../../../LICENSE) 保留作者、版权与许可，公开修改源码，不冒充官方构建，遵守非商业及商标要求。
+- `android/app/build.gradle` 的正式 `applicationId` 为 `eu.mashiro.beecount`，Dev Debug 为 `eu.mashiro.beecount.dev.debug`。保留 Kotlin namespace、类名、MethodChannel、应用名和图标。检查**最终 APK** 的合并 Manifest：FileProvider、图片、分享、OpenFile、AndroidX Startup 等 authority 均不得与官方冲突。确认文件分享、安装和小部件能指向本包。
+- 暂保留 `beecount://`，包内跳转明确指定本包；第三方未指定包名时可能出现应用选择器。独立沙箱不是数据迁移，不覆盖官方或已有 Dev 的数据库和附件。
 ## 本地外部接口报告
 
 - **位置与用途**：`.docs/beecount-external-requests.html` 是本机离线源码清单，不是 QA 报告。保留现有中文页面、搜索和筛选，不将其加入 Git、公开附件或发布包。新 checkout 缺失时按当前源码重建；基线不明或历史因 rebase 改写时，核对等价文件树或重新盘点，不能只更新 SHA。
