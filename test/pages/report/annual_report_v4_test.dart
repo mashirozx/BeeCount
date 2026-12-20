@@ -341,6 +341,7 @@ void main() {
   });
   testWidgets('cancelling generation never pops the annual report underneath',
       (tester) async {
+    // Poster generation reads the local community stamp preference.
     SharedPreferences.setMockInitialValues({});
     const data = AnnualReportData(
         year: 2025,
@@ -357,6 +358,8 @@ void main() {
     ], child: reportLauncher()));
     await tester.tap(find.text('Open report'));
     await tester.pumpAndSettle();
+    expect(find.image(const AssetImage('assets/icon/bee_light.png')),
+        findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('annual-generate-poster')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

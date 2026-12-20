@@ -16,6 +16,7 @@ class RecordingProgressCard extends StatelessWidget {
     this.waitHint,
     this.progress,
     this.footer,
+    this.markBackground,
   });
   final String title, description, contextLabel;
   final int? descriptionMaxLines;
@@ -23,6 +24,7 @@ class RecordingProgressCard extends StatelessWidget {
   final String? waitHint;
   final double? progress;
   final Widget? footer;
+  final Color? markBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,11 @@ class RecordingProgressCard extends StatelessWidget {
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  BeeBrandMark(mark: mark, size: 68, corner: 22),
+                  BeeBrandMark(
+                      mark: mark,
+                      size: 68,
+                      corner: 22,
+                      background: markBackground),
                   const SizedBox(height: 19),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     IconTheme(

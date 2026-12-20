@@ -75,8 +75,8 @@ void main() {
             expect(tester.getSize(avatar), const Size(48, 48));
             expect(
                 find.descendant(of: avatar, matching: find.byType(Container)),
-                dark && !photo ? findsOneWidget : findsNothing,
-                reason: '默认头像仅深色复用通用品牌遮罩，照片不增加边框或遮罩');
+                findsNothing,
+                reason: '玻璃底已合入深色素材，头像和照片均不叠加圆形遮罩');
             if (photo) {
               final image =
                   find.descendant(of: avatar, matching: find.byType(Image));
@@ -89,10 +89,10 @@ void main() {
                   find.descendant(of: avatar, matching: find.byType(ClipRRect)),
                   findsNothing);
             } else {
-              final svg = tester.widget<SvgPicture>(find.descendant(
-                  of: avatar, matching: find.byType(SvgPicture)));
-              expect((svg.bytesLoader as SvgAssetLoader).assetName,
-                  'assets/bee.svg');
+              final logo = tester.widget<Image>(
+                  find.descendant(of: avatar, matching: find.byType(Image)));
+              expect(logo.image, dark ? BeeIcon.darkLogo : BeeIcon.lightLogo);
+              expect(logo.fit, BoxFit.contain);
               expect(
                   find.descendant(of: avatar, matching: find.byType(BeeIcon)),
                   findsOneWidget);
@@ -112,25 +112,45 @@ void main() {
     }
   }
 
-  testWidgets('默认我的头像复用其它品牌位置的暗色圆形遮罩与原色素材', (tester) async {
+  testWidgets('Android 首页和关于页的品牌图随主题切换，保留父布局尺寸', (tester) async {
+    for (final dark in [false, true, false]) {
+      await tester.pumpWidget(MaterialApp(
+          theme:
+              beeTheme(brightness: dark ? Brightness.dark : Brightness.light),
+          home: const Scaffold(
+              body: Row(children: [
+            SizedBox(
+                width: 26,
+                height: 32,
+                child: BeeIcon(color: Colors.amber, size: 28)),
+            SizedBox.square(
+                dimension: 64, child: BeeIcon(color: Colors.amber, size: 80)),
+          ]))));
+      await tester.pumpAndSettle();
+      final images = find.descendant(
+          of: find.byType(BeeIcon), matching: find.byType(Image));
+      expect(images, findsNWidgets(2));
+      expect(tester.getSize(images.first), const Size(26, 32));
+      expect(tester.getSize(images.last), const Size(64, 64));
+      for (final image in tester.widgetList<Image>(images)) {
+        expect((image.image as AssetImage).assetName,
+            dark ? 'assets/icon/bee_dark.png' : 'assets/icon/bee_light.png');
+        expect(image.fit, BoxFit.contain);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('iOS 保留原有 SVG 和深色圆形衬底', (tester) async {
     await tester.pumpWidget(MaterialApp(
         theme: beeTheme(brightness: Brightness.dark),
-        home: const Scaffold(
-            body: Row(children: [
-          MineDefaultAvatar(),
-          BeeIcon(color: Colors.amber, size: 32)
-        ]))));
+        home: const Scaffold(body: MineDefaultAvatar())));
     await tester.pumpAndSettle();
-    expect(
-        find.descendant(
-            of: find.byType(MineDefaultAvatar),
-            matching: find.byType(Container)),
-        findsOneWidget);
+    final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
+    expect((svg.bytesLoader as SvgAssetLoader).assetName, 'assets/bee.svg');
     expect(
         find.descendant(
             of: find.byType(BeeIcon), matching: find.byType(Container)),
-        findsNWidgets(2));
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+        findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
