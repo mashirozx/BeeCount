@@ -16,6 +16,7 @@ import '../../../attachment/attachment_preview_page.dart';
 import '../../../tag/tag_detail_page.dart';
 import '../../category_detail_page.dart';
 import '../../transaction_move.dart';
+import '../../transaction_delete.dart';
 import '../../../../providers.dart';
 import '../../../../utils/category_utils.dart';
 import '../../../../utils/transaction_edit_utils.dart';
@@ -84,8 +85,17 @@ class _TransactionDetailControlsState
       }
       switch (action) {
         case 'edit':
-          await TransactionEditUtils.editTransaction(
+          final deleted = await TransactionEditUtils.editTransaction(
               context, ref, data.row.t, data.row.category);
+          if (deleted && mounted && ModalRoute.of(context)?.isCurrent == true) {
+            Navigator.pop(context);
+          }
+        case 'delete':
+          if (await confirmTransactionDeletion(context, ref, data.row.t) &&
+              mounted &&
+              ModalRoute.of(context)?.isCurrent == true) {
+            Navigator.pop(context);
+          }
         case 'copy':
           await TransactionEditUtils.copyTransaction(context, ref, data.row.t);
         case 'move':
@@ -321,6 +331,11 @@ class _TransactionDetailControlsState
       ],
       copyLabel: l.transactionCopyAction,
       editLabel: l.commonEdit,
+      deleteLabel: !widget.previewOnly && data.canWrite
+          ? l.transactionDeleteAction
+          : null,
+      onDelete:
+          !widget.previewOnly && data.canWrite ? () => _action('delete') : null,
       receiptLabel: l.transactionReceiptAction,
       busy: _busy,
       onCopy: !widget.previewOnly &&

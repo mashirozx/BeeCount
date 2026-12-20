@@ -395,6 +395,38 @@ void main() {
     expect(await repo.getAttachmentCountByTransaction(1), 3);
   });
 
+  for (final source in ['detail', 'editor', 'transfer']) {
+    scenario('$source 删除需确认，取消保留账目，成功退出失效页面', (t) async {
+      await seed(
+          type: source == 'transfer' ? 'transfer' : 'expense',
+          to: source == 'transfer' ? 2 : null);
+      await open(t);
+      if (source != 'detail') await tapAction(t, 'edit');
+      Future<void> request() async {
+        if (source == 'detail') {
+          await tapAction(t, 'delete');
+        } else {
+          await t.tapAt(const Offset(365, 28));
+          await t.pumpAndSettle();
+          expect(find.text(l.transactionDeleteHint), findsOneWidget);
+          await t.ensureVisible(find.text(l.transactionDeleteAction));
+          await t.tap(find.text(l.transactionDeleteAction));
+          await t.pumpAndSettle();
+        }
+        expect(find.text(l.deleteConfirmMessage), findsOneWidget);
+      }
+
+      await request();
+      await t.tap(find.text(l.commonCancel));
+      await t.pumpAndSettle();
+      expect(await repo.getTransactionById(1), isNotNull);
+      await request();
+      await t.tap(find.text(l.commonConfirm));
+      await t.pumpAndSettle();
+      expect(await repo.getTransactionById(1), isNull);
+      expect(find.text('QA detail entry'), findsOneWidget);
+    });
+  }
   scenario('编辑和复制复用真实入口及原历史金额参数，取消均不新增数据', (t) async {
     final tx = await seed();
     await open(t);
@@ -497,6 +529,7 @@ void main() {
         host(const TransactionDetailPage(transactionId: 1, ledgerId: 3)));
     await t.pumpAndSettle();
     expect(detail(t).onEdit, isNull);
+    expect(detail(t).onDelete, isNull);
     expect(detail(t).onCopy, isNull);
     expect(detail(t).onReceipt, isNotNull);
   });

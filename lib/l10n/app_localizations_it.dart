@@ -12983,4 +12983,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get starryStillFallback => 'Animation unavailable. Showing the still painting.';
+
+  @override
+  String get transactionDeleteAction => 'Delete transaction';
+
+  @override
+  String get transactionDeleteHint => 'This cannot be undone';
+
+  @override
+  String get transactionDeleteUnavailable => 'This transaction has changed or is read-only.';
 }
