@@ -5,8 +5,6 @@ import '../services/github/github_community_models.dart';
 import '../services/github/github_community_service.dart';
 import '../services/github/github_token_store.dart';
 import '../services/system/logger_service.dart';
-import '../styles/header_skins.dart';
-import 'theme_providers.dart';
 
 enum GitHubCommunityErrorKind {
   none,
@@ -44,12 +42,6 @@ class GitHubCommunityState {
 
   GitHubHonorTier get activeTier =>
       isBound ? profile!.primaryTier : GitHubHonorTier.none;
-
-  Set<String> get unlockedCommunitySkinIds =>
-      isBound ? profile!.unlockedCommunitySkinIds : const <String>{};
-
-  bool isCommunitySkinUnlocked(String skinId) =>
-      unlockedCommunitySkinIds.contains(skinId);
 
   GitHubCommunityState copyWith({
     bool? initialized,
@@ -127,8 +119,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         prefs: prefs,
       ));
 
-      _reconcileActiveCommunitySkin();
-
       // 缓存超过 24 小时且 Token 有效时静默刷新
       if (token != null && !invalid) {
         final stale = cached == null ||
@@ -163,7 +153,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         tokenInvalid: false,
         clearError: true,
       ));
-      _reconcileActiveCommunitySkin();
       return true;
     } on GitHubTokenInvalidException catch (e) {
       _safeSet(state.copyWith(
@@ -209,7 +198,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         tokenInvalid: false,
         clearError: true,
       ));
-      _reconcileActiveCommunitySkin();
       return true;
     } on GitHubTokenInvalidException catch (e) {
       await GitHubTokenStore.markTokenInvalid(true);
@@ -219,7 +207,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         errorKind: GitHubCommunityErrorKind.invalidToken,
         errorDetail: e.message,
       ));
-      _reconcileActiveCommunitySkin();
       return false;
     } on GitHubRateLimitExceededException catch (e) {
       if (!silent) {
@@ -252,7 +239,7 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
     unawaited(GitHubTokenStore.saveCachedProfile(updated));
   }
 
-  /// 外部请求（如检查更新）遇到 HTTP 401 时调用，将 Token 标记为失效并回退社区皮肤。
+  /// 外部请求（如检查更新）遇到 HTTP 401 时调用，将 Token 标记为失效。
   Future<void> markTokenUnauthorized() async {
     if (!state.hasToken) return;
     await GitHubTokenStore.markTokenInvalid(true);
@@ -260,10 +247,9 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
       tokenInvalid: true,
       errorKind: GitHubCommunityErrorKind.invalidToken,
     ));
-    _reconcileActiveCommunitySkin();
   }
 
-  /// 清除已保存的 Token 并干净回退所有社区奖励装饰与社区皮肤。
+  /// 清除已保存的 Token 并干净回退所有社区奖励装饰。
   Future<void> clearToken() async {
     await GitHubTokenStore.clearTokenAndProfile();
     _safeSet(state.copyWith(
@@ -273,7 +259,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
       tokenInvalid: false,
       clearError: true,
     ));
-    _reconcileActiveCommunitySkin();
   }
 
   Future<void> updatePreferences({
@@ -288,16 +273,5 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
     );
     _safeSet(state.copyWith(prefs: next));
     await GitHubTokenStore.saveRewardPreferences(next);
-  }
-
-  /// 若当前正在使用社区典藏皮肤但已解绑/失效，自动回退为纯色并恢复用户自选主题色。
-  void _reconcileActiveCommunitySkin() {
-    try {
-      final activeId = _ref.read(headerSkinProvider);
-      if (kAllCommunitySkinIds.contains(activeId) &&
-          !state.isCommunitySkinUnlocked(activeId)) {
-        applyHeaderSkinWith(_ref.read, kHeaderSkinNone);
-      }
-    } catch (_) {}
   }
 }
