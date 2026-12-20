@@ -10815,10 +10815,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get githubBenefitDonationValue => 'Matched via supporters list';
 
   @override
-  String get githubBenefitRewardsTitle => 'Community honors & skins';
+  String get githubBenefitRewardsTitle => 'Community honors';
 
   @override
-  String get githubBenefitRewardsValue => 'Halo · Skins · Poster seal';
+  String get githubBenefitRewardsValue => 'Halo · Badge · Poster seal';
 
   @override
   String get githubStarredMain => 'Starred BeeCount';
@@ -10908,7 +10908,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get githubUnbindTitle => 'Unlink GitHub Token';
 
   @override
-  String get githubUnbindMessage => 'This removes the saved token from this device and BeeCount Cloud, and resets any active community skins or honor decorations.';
+  String get githubUnbindMessage => 'Unlinking removes the saved token from this device and BeeCount Cloud and resets honor decorations. Your skin stays the same.';
 
   @override
   String get githubUnbindConfirm => 'Unlink';
@@ -10979,7 +10979,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get githubHonorTiersTitle => 'Community Honor Tiers';
 
   @override
-  String get githubHonorTiersSubtitle => 'Earned through code contributions and project support; unlocks matching halos, badges, poster chops, and skins.';
+  String get githubHonorTiersSubtitle => 'Code contributions and project support unlock halos, badges and poster seals. Community skins are available to everyone.';
 
   @override
   String get githubHonorTierCurrentHighest => 'Current · Highest Tier';
@@ -11015,13 +11015,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get githubHonorRewardStargazer => 'Dotted star ring · Stargazer badge';
 
   @override
-  String get githubHonorRewardCode => 'Celadon/Indigo halo · Woodblock Lamp skin · Contributor chop';
+  String get githubHonorRewardCode => 'Celadon/Indigo halo · Contributor chop';
 
   @override
-  String get githubHonorRewardDonation => 'Amber gold halo · Honey Jar skin · Supporter chop';
+  String get githubHonorRewardDonation => 'Amber gold halo · Supporter chop';
 
   @override
-  String get githubHonorRewardCoCreator => 'Double crown halo · All 3 collector skins · Vermilion Co-Creator chop';
+  String get githubHonorRewardCoCreator => 'Double crown halo · Vermilion Co-Creator chop';
 
   @override
   String get v4InsightsCustomRangeTitle => 'Custom range';

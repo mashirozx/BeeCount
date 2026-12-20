@@ -22,7 +22,7 @@ import 'package:beecount/services/github/github_community_service.dart';
 import 'package:beecount/services/github/github_token_store.dart';
 import 'package:beecount/services/update/github_mirror_service.dart';
 import 'package:beecount/services/update/update_checker.dart';
-import 'package:beecount/styles/header_skins.dart';
+import 'package:beecount/styles/header_skins.dart' show boundPrimaryOf;
 import 'package:beecount_business_ui/share_posters.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
@@ -724,7 +724,7 @@ void main() {
   });
 
   group('UI widgets & state cleanup', () {
-    test('clearing token resets active community skin back to none', () async {
+    test('clearing token preserves the selected community skin', () async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -732,7 +732,7 @@ void main() {
       expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
 
       await container.read(githubCommunityProvider.notifier).clearToken();
-      expect(container.read(headerSkinProvider), kHeaderSkinNone);
+      expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
     });
 
     testWidgets('GitHubCommunityPage renders bound TNT-Likely Co-Creator passport & Scheme A chop',
@@ -1141,7 +1141,7 @@ void main() {
     });
 
     test(
-        'remote bind unlocks skin without echo, remote unbind clears local & reverts skin/color without echo, and logout resets sync flag',
+        'remote bind and unbind preserve public skin without echo, and logout resets sync flag',
         () async {
       final maintainerProfile = buildMaintainerProfile();
       final remoteBoundPayload = <String, dynamic>{
@@ -1191,7 +1191,6 @@ void main() {
       );
 
       const userColorHex = 0xFF009688;
-      const userColor = Color(userColorHex);
       SharedPreferences.setMockInitialValues({
         'primaryColor': userColorHex,
         'userChosenPrimaryColor': userColorHex,
@@ -1218,7 +1217,7 @@ void main() {
       await container.read(activeCloudRuntimeProvider.future);
       expect(container.read(syncServiceProvider), same(engine));
 
-      // 1. Remote bind downlink updates state, unlocks community skin, sets synced flag, ZERO echo push
+      // 1. Remote bind downlink updates state, applies public community skin, sets synced flag, ZERO echo push
       await waitUntil(
         () async =>
             container.read(githubCommunityProvider).isBound &&
@@ -1228,7 +1227,6 @@ void main() {
       final boundState = container.read(githubCommunityProvider);
       expect(boundState.token, 'github_pat_remote_bound_5678');
       expect(boundState.prefs.showCustomGreeting, isFalse);
-      expect(boundState.isCommunitySkinUnlocked(kCommunitySkinStarlitHive), isTrue);
       expect(cloud.pushedGitHubCommunities, isEmpty);
       expect(cloud.pushedAppearances, isEmpty);
 
@@ -1250,26 +1248,27 @@ void main() {
       );
       expect(cloud.pushedGitHubCommunities, isEmpty);
 
-      // 3. Remote unbind downlink clears local token/profile & reverts community skin + restores user primary color, ZERO echo push
+      // 3. Remote unbind downlink clears local token/profile and preserves public skin and its theme color, ZERO echo push
       await engine.syncMyProfile();
       await waitUntil(
         () async =>
             !container.read(githubCommunityProvider).hasToken &&
-            container.read(headerSkinProvider) == kHeaderSkinNone,
+            container.read(headerSkinProvider) == kCommunitySkinStarlitHive,
       );
       expect(await GitHubTokenStore.getToken(), isNull);
       expect(await GitHubTokenStore.getCachedProfile(), isNull);
-      expect(container.read(primaryColorProvider), userColor);
+      expect(container.read(primaryColorProvider),
+          boundPrimaryOf(kCommunitySkinStarlitHive));
       expect(cloud.pushedGitHubCommunities, isEmpty);
       expect(cloud.pushedAppearances, isEmpty);
 
-      // Subsequent syncMyProfile with stale server appearance.header_skin must NOT re-apply locked community skin
+      // Subsequent syncMyProfile with the same server appearance keeps the public community skin
       await engine.syncMyProfile();
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(container.read(headerSkinProvider), kHeaderSkinNone);
+      expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
       expect(
         container.read(primaryColorProvider),
-        isNot(boundPrimaryOf(kCommunitySkinStarlitHive)),
+        boundPrimaryOf(kCommunitySkinStarlitHive),
       );
       expect(cloud.pushedAppearances, isEmpty);
 
@@ -1377,22 +1376,25 @@ void main() {
         isFalse,
       );
 
-      // 3. markTokenUnauthorized pushes tokenInvalid: true & reverts community skin
+      // 3. markTokenUnauthorized pushes tokenInvalid: true and preserves public community skin
       applyHeaderSkinWith(container.read, kCommunitySkinStarlitHive);
       expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
       await notifier.markTokenUnauthorized();
       await waitUntil(() => cloud.pushedGitHubCommunities.length == 3);
       expect(cloud.pushedGitHubCommunities.last['tokenInvalid'], isTrue);
-      expect(container.read(headerSkinProvider), kHeaderSkinNone);
+      expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
 
       // 4. clearToken pushes empty map {} & sets synced flag
       await notifier.clearToken();
       await waitUntil(() => cloud.pushedGitHubCommunities.length == 4);
       expect(cloud.pushedGitHubCommunities.last, isEmpty);
       expect(await GitHubTokenStore.hasSyncedWithCloud(), isTrue);
+      expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
+      expect(container.read(primaryColorProvider),
+          boundPrimaryOf(kCommunitySkinStarlitHive));
     });
 
-    test('transitional remote payload without profile does not prematurely revert community skin',
+    test('remote payload without profile preserves public community skin',
         () async {
       final container = ProviderContainer();
       addTearDown(container.dispose);

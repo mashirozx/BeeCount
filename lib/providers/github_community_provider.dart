@@ -5,8 +5,6 @@ import '../services/github/github_community_models.dart';
 import '../services/github/github_community_service.dart';
 import '../services/github/github_token_store.dart';
 import '../services/system/logger_service.dart';
-import '../styles/header_skins.dart';
-import 'theme_providers.dart';
 
 enum GitHubCommunityErrorKind {
   none,
@@ -44,12 +42,6 @@ class GitHubCommunityState {
 
   GitHubHonorTier get activeTier =>
       isBound ? profile!.primaryTier : GitHubHonorTier.none;
-
-  Set<String> get unlockedCommunitySkinIds =>
-      isBound ? profile!.unlockedCommunitySkinIds : const <String>{};
-
-  bool isCommunitySkinUnlocked(String skinId) =>
-      unlockedCommunitySkinIds.contains(skinId);
 
   GitHubCommunityState copyWith({
     bool? initialized,
@@ -164,13 +156,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         prefs: prefs,
       ));
 
-      // 冷启动阶段仅在本地已有明确 token 且明确知道资格（已失效或已加载档案）时才执行本地皮肤校正，
-      // 且绝不推送到云端（pushToCloud: false），避免多设备冷启动尚未拉到 github_community 时
-      // 把其他设备同步上云的社区皮肤误覆盖回 none。
-      if (state.hasToken && (state.tokenInvalid || state.profile != null)) {
-        _reconcileActiveCommunitySkin(pushToCloud: false);
-      }
-
       // 缓存超过 24 小时且 Token 有效时静默刷新
       if (token != null && !invalid) {
         final stale = cached == null ||
@@ -190,13 +175,9 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
 
   /// 应用 BeeCount Cloud `/profile/me` 下行的 `github_community` 字段。
   ///
-  /// - `remote` 非空且含有效 token：同步更新内存态（确保紧随其后的 `appearance.header_skin`
-  ///   结算时社区皮肤解锁态已就绪），落盘并置 `hasSyncedWithCloud = true`，随后仅在明确无资格
-  ///   且非过渡态时本地回退皮肤（不回推云端）。
-  /// - `remote` 为 `null` 或空 map（或无有效 token）：仅当 `hasSyncedWithCloud() == true`
-  ///   （曾与云端同步过、现对端主动解绑）才清空本机 token/profile 并将社区皮肤本地回退为 `none`
-  ///   且恢复原主题色；若 `hasSyncedWithCloud() == false`，保留本机数据等待
-  ///   `reconcileProfileToServer` 补推上云。
+  /// 有效快照同步 token、profile 和偏好；空快照只在曾与云端同步过时
+  /// 清除本机绑定，否则保留本机数据等待 `reconcileProfileToServer` 补推。
+  /// 社区典藏皮肤公开可用，不随绑定状态改变。
   Future<void> applyFromServer(Map<String, dynamic>? remote) async {
     _applyingFromServerDepth++;
     try {
@@ -229,9 +210,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
           });
         }
 
-        if (parsed.tokenInvalid || parsed.profile != null) {
-          _reconcileActiveCommunitySkin(pushToCloud: false);
-        }
         return;
       }
 
@@ -266,7 +244,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
           prefs: nextPrefs,
         ));
       });
-      _reconcileActiveCommunitySkin(pushToCloud: false);
     } catch (e, st) {
       logger.warning(
         'GitHubCommunity',
@@ -301,7 +278,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         tokenInvalid: false,
         clearError: true,
       ));
-      _reconcileActiveCommunitySkin(pushToCloud: true);
       _notifyCommunityChanged(cleared: false);
       return true;
     } on GitHubTokenInvalidException catch (e) {
@@ -350,7 +326,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         tokenInvalid: false,
         clearError: true,
       ));
-      _reconcileActiveCommunitySkin(pushToCloud: true);
       _notifyCommunityChanged(cleared: false);
       return true;
     } on GitHubTokenInvalidException catch (e) {
@@ -362,7 +337,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
         errorKind: GitHubCommunityErrorKind.invalidToken,
         errorDetail: e.message,
       ));
-      _reconcileActiveCommunitySkin(pushToCloud: true);
       _notifyCommunityChanged(cleared: false);
       return false;
     } on GitHubRateLimitExceededException catch (e) {
@@ -396,7 +370,7 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
     unawaited(GitHubTokenStore.saveCachedProfile(updated));
   }
 
-  /// 外部请求（如检查更新）遇到 HTTP 401 时调用，将 Token 标记为失效并回退社区皮肤。
+  /// 外部请求（如检查更新）遇到 HTTP 401 时调用，将 Token 标记为失效。
   Future<void> markTokenUnauthorized() async {
     if (!state.hasToken) return;
     _stateVersion++;
@@ -405,11 +379,10 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
       tokenInvalid: true,
       errorKind: GitHubCommunityErrorKind.invalidToken,
     ));
-    _reconcileActiveCommunitySkin(pushToCloud: true);
     _notifyCommunityChanged(cleared: false);
   }
 
-  /// 清除已保存的 Token 并干净回退所有社区奖励装饰与社区皮肤。
+  /// 清除已保存的 Token 和荣誉资料，保留当前皮肤。
   Future<void> clearToken() async {
     _stateVersion++;
     await GitHubTokenStore.clearTokenAndProfile();
@@ -421,7 +394,6 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
       tokenInvalid: false,
       clearError: true,
     ));
-    _reconcileActiveCommunitySkin(pushToCloud: true);
     _notifyCommunityChanged(cleared: true);
   }
 
@@ -439,27 +411,5 @@ class GitHubCommunityNotifier extends StateNotifier<GitHubCommunityState> {
     _safeSet(state.copyWith(prefs: next));
     await GitHubTokenStore.saveRewardPreferences(next);
     _notifyCommunityChanged(cleared: false);
-  }
-
-  /// 若当前正在使用社区典藏皮肤但已解绑/失效/明确无资格，自动回退为纯色并恢复用户自选主题色。
-  ///
-  /// [pushToCloud] 为 `false` 时包裹在 [runApplyingFromServer] 内仅做本地回退、不推云端，
-  /// 防止冷启动尚未完成云同步或远端下行时把其他设备同步上云的社区皮肤静默覆盖回 `none`；
-  /// 主动解绑 / 401 失效等本地确认变更时传 `true`，同步回退云端皮肤。
-  void _reconcileActiveCommunitySkin({required bool pushToCloud}) {
-    try {
-      final activeId = _ref.read(headerSkinProvider);
-      if (!kAllCommunitySkinIds.contains(activeId) ||
-          state.isCommunitySkinUnlocked(activeId)) {
-        return;
-      }
-      if (pushToCloud) {
-        applyHeaderSkinWith(_ref.read, kHeaderSkinNone);
-      } else {
-        runApplyingFromServer(
-          () => applyHeaderSkinWith(_ref.read, kHeaderSkinNone),
-        );
-      }
-    } catch (_) {}
   }
 }

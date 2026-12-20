@@ -27,8 +27,6 @@ import 'ai_config_providers.dart';
 import 'recording_category_sort_provider.dart';
 import 'voice_billing_providers.dart';
 import '../services/attachment_service.dart' show attachmentListRefreshProvider;
-import '../services/github/github_community_models.dart'
-    show kAllCommunitySkinIds;
 import '../services/github/github_token_store.dart';
 import '../services/system/logger_service.dart';
 import '../services/ui/avatar_service.dart';
@@ -1876,11 +1874,6 @@ void _applyAppearanceFields(Ref ref, Map<String, dynamic> appearance) {
     if (skin != kHeaderSkinNone && headerSkinById(skin) == null) {
       logger.info(
           'profile_sync', 'ignore unknown header_skin from server: $skin');
-    } else if (kAllCommunitySkinIds.contains(skin) &&
-        ref.read(githubCommunityProvider).initialized &&
-        !ref.read(githubCommunityProvider).isCommunitySkinUnlocked(skin)) {
-      logger.info(
-          'profile_sync', 'ignore locked community header_skin from server: $skin');
     } else if (current != skin) {
       // 这里**只换皮肤 + 登记颜色意图**,颜色本身交给 _scheduleThemeSettle
       // 统一结算 —— 直接调 applyHeaderSkinWith 会和同批的 theme_color 事件
