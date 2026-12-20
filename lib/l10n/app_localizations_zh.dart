@@ -650,6 +650,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopIconSettings => '桌面图标小组件配置';
 
   @override
+  String get widgetMaterialHint => '适用于除桌面图标外的所有小组件。磨砂通过细微纹理与柔光模拟，不会模糊桌面壁纸。';
+
+  @override
   String get monthlyEntryExpense => '记支出';
 
   @override
@@ -2535,6 +2538,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get categoryIncomeProvidentFund => '公积金-公积金提取-公积金利息';
+
+  @override
+  String get widgetThemeColor => '小部件主题色';
+
+  @override
+  String get widgetThemeFollowApp => '跟随应用';
+
+  @override
+  String get widgetThemeFollowAppHint => '使用应用或皮肤的主题色';
 
   @override
   String get personalizeTitle => '主题色';
@@ -4533,6 +4545,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeCloudSyncFeature3 => 'iCloud / WebDAV / Supabase / S3 任选';
 
   @override
+  String get desktopWidgetSettings => '桌面小组件配置';
+
+  @override
   String get desktopIconGroup => '桌面图标配置';
 
   @override
@@ -4602,7 +4617,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetGalleryTitle => '组件库';
 
   @override
-  String get widgetGalleryDesc => '以下为示例效果，实际将显示当前账本的真实数据，主题色跟随 App 设置';
+  String get widgetGalleryDesc => '以下为示例效果，添加到桌面后将显示当前账本的数据。';
 
   @override
   String get widgetGalleryGlanceTitle => '收支速览';
@@ -11785,6 +11800,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get desktopIconSettings => '桌面圖示小工具設定';
 
   @override
+  String get widgetMaterialHint => '適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。';
+
+  @override
   String get monthlyEntryExpense => '記支出';
 
   @override
@@ -13670,6 +13688,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get categoryIncomeProvidentFund => '公積金-公積金提取-公積金利息';
+
+  @override
+  String get widgetThemeColor => '小組件主題色';
+
+  @override
+  String get widgetThemeFollowApp => '跟隨應用';
+
+  @override
+  String get widgetThemeFollowAppHint => '使用應用或皮膚的主題色';
 
   @override
   String get personalizeTitle => '主題色';
@@ -15668,6 +15695,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get welcomeCloudSyncFeature3 => 'iCloud / WebDAV / Supabase / S3 任選';
 
   @override
+  String get desktopWidgetSettings => '桌面小工具設定';
+
+  @override
   String get desktopIconGroup => '桌面圖示設定';
 
   @override
@@ -15737,7 +15767,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get widgetGalleryTitle => '組件庫';
 
   @override
-  String get widgetGalleryDesc => '以下為示例效果，實際將顯示目前帳本的真實資料，主題色跟隨 App 設定';
+  String get widgetGalleryDesc => '以下為範例效果，加入主畫面後將顯示目前帳本的資料。';
 
   @override
   String get widgetGalleryGlanceTitle => '收支速覽';

@@ -8,7 +8,8 @@ import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/glass_launcher_settings.dart';
 import '../glass_launcher_settings_page.dart';
 import '../../../../widget/widget_spec.dart';
-import '../../../../widget/views/monthly_entry_view.dart';
+import '../../../../widget/desktop_widget_style.dart';
+import '../widget_style_page.dart';
 import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
@@ -22,109 +23,118 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final primaryColor = ref.watch(displaySkinPrimaryColorProvider);
+
     final redForIncome = ref.watch(incomeExpenseColorSchemeProvider);
     final dark = BeeTokens.isDark(context);
     final android =
         ref.watch(maintenancePlatformProvider) == TargetPlatform.android;
 
-    return V4PageScaffold(
-      body: Column(
-        children: [
-          BeePageHeader(
-            title: l10n.widgetManagement,
-            subtitle: l10n.widgetManagementDesc,
-            leading: const BackButton(),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.0.scaled(context, ref),
-                vertical: 8.0.scaled(context, ref),
+    final primaryColor = android
+        ? widgetPreviewAccent(ref)
+        : ref.watch(displaySkinPrimaryColorProvider);
+    final icon = android
+        ? ref.watch(glassLauncherSettingsProvider).valueOrNull ??
+            const GlassLauncherSettings()
+        : const GlassLauncherSettings();
+    return WidgetMaterialScope(
+        material:
+            android ? ref.watch(widgetMaterialProvider) : defaultWidgetMaterial,
+        child: V4PageScaffold(
+          body: Column(
+            children: [
+              BeePageHeader(
+                title: l10n.widgetManagement,
+                subtitle: l10n.widgetManagementDesc,
+                leading: const BackButton(),
               ),
-              children: [
-                if (android) ...[
-                  BeeMaintenanceCard(
-                    padding: EdgeInsets.zero,
-                    child: BeeMenuRow(
-                      title: l10n.desktopIconSettings,
-                      leading: const BeeLineIcon('SlidersHorizontal', size: 21),
-                      trailing: const BeeLineIcon('ChevronRight', size: 18),
-                      onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  const DesktopWidgetSettingsPage())),
-                    ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.0.scaled(context, ref),
+                    vertical: 8.0.scaled(context, ref),
                   ),
-                  const SizedBox(height: 16),
-                ],
-                _buildGalleryHeader(context, ref, l10n),
-                SizedBox(height: 10.0.scaled(context, ref)),
-
-                if (android) ...[
-                  BeeMaintenanceCard(
-                      child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${l10n.desktopIconTitle} · 1 × 1',
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 5),
-                      Text(l10n.desktopIconDesc,
-                          style: Theme.of(context).textTheme.bodySmall),
-                      const SizedBox(height: 12),
-                      GlassLauncherPreview(ref
-                              .watch(glassLauncherSettingsProvider)
-                              .valueOrNull ??
-                          const GlassLauncherSettings()),
+                  children: [
+                    if (android) ...[
+                      BeeMaintenanceCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(children: [
+                          BeeMenuRow(
+                              title: l10n.desktopWidgetSettings,
+                              divider: true,
+                              leading: const BeeLineIcon('SlidersHorizontal',
+                                  size: 21),
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          const WidgetStylePage()))),
+                          BeeMenuRow(
+                            title: l10n.desktopIconSettings,
+                            leading: const BeeLineIcon('Grid2x2', size: 21),
+                            trailing:
+                                const BeeLineIcon('ChevronRight', size: 18),
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        const DesktopWidgetSettingsPage())),
+                          )
+                        ]),
+                      ),
+                      const SizedBox(height: 16),
                     ],
-                  )),
-                  const SizedBox(height: 12),
-                  BeeMaintenanceWidgetCard(
-                      title: l10n.monthlyEntryTitle,
-                      subtitle: l10n.monthlyEntryDesc,
-                      sizeLabel: l10n.widgetSizeSmall,
-                      previewSize: WidgetSpec.glanceSmall.logicalSize,
-                      preview: MonthlyEntryView(
-                          l: l10n,
-                          month: DateTime(2026, 12),
-                          amount: 3268.5,
-                          todayAmount: 128.5,
-                          currency:
-                              l10n.localeName.startsWith('zh') ? 'CNY' : 'USD',
-                          income: false,
-                          open: false,
+                    _buildGalleryHeader(context, ref, l10n),
+                    SizedBox(height: 10.0.scaled(context, ref)),
+
+                    if (android) ...[
+                      BeeMaintenanceCard(
+                          child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${l10n.desktopIconTitle} · 1 × 1',
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 5),
+                          Text(l10n.desktopIconDesc,
+                              style: Theme.of(context).textTheme.bodySmall),
+                          const SizedBox(height: 12),
+                          GlassLauncherPreview(icon),
+                        ],
+                      )),
+                      const SizedBox(height: 12),
+                      BeeMaintenanceWidgetCard(
+                          title: l10n.monthlyEntryTitle,
+                          subtitle: l10n.monthlyEntryDesc,
+                          sizeLabel: l10n.widgetSizeSmall,
+                          previewSize: WidgetSpec.glanceSmall.logicalSize,
+                          preview: monthlyPreview(l10n, dark, primaryColor)),
+                      const SizedBox(height: 12),
+                    ],
+                    for (final spec in WidgetSpec.catalog) ...[
+                      _galleryCard(l10n, spec,
+                          android: android,
+                          color: primaryColor,
                           dark: dark,
-                          color: primaryColor)),
-                  const SizedBox(height: 12),
-                ],
-                for (final spec in WidgetSpec.catalog) ...[
-                  _galleryCard(l10n, spec,
-                      android: android,
-                      color: primaryColor,
-                      dark: dark,
-                      redForIncome: redForIncome),
-                  if (spec != WidgetSpec.catalog.last)
-                    SizedBox(height: 12.0.scaled(context, ref)),
-                ],
-                SizedBox(height: 20.0.scaled(context, ref)),
+                          redForIncome: redForIncome),
+                      if (spec != WidgetSpec.catalog.last)
+                        SizedBox(height: 12.0.scaled(context, ref)),
+                    ],
+                    SizedBox(height: 20.0.scaled(context, ref)),
 
-                // 添加指引
-                _buildAddGuideSection(context, ref, l10n),
-                SizedBox(height: 16.0.scaled(context, ref)),
+                    // 添加指引
+                    _buildAddGuideSection(context, ref, l10n),
+                    SizedBox(height: 16.0.scaled(context, ref)),
 
-                // 快捷记账说明
-                _buildQuickEntrySection(context, ref, l10n),
-                SizedBox(height: 16.0.scaled(context, ref)),
+                    // 快捷记账说明
+                    _buildQuickEntrySection(context, ref, l10n),
+                    SizedBox(height: 16.0.scaled(context, ref)),
 
-                // 说明文字
-                _buildDescriptionSection(context, ref, l10n),
-              ],
-            ),
+                    // 说明文字
+                    _buildDescriptionSection(context, ref, l10n),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        ));
   }
 
   // -------------------------------------------------------------------
