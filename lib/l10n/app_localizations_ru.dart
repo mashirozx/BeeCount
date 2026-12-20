@@ -5569,7 +5569,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logShareSaveFailed => 'Couldn’t save the file. You can try again.';
 
   @override
-  String get logShareSubject => 'BeeCount logs';
+  String get logShareSubject => 'Bumble Count logs';
 
   @override
   String get configImportExportTitle => 'Импорт и экспорт настроек';
@@ -10757,10 +10757,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cloudVersionRequireCloudTitle => 'BeeCount Cloud Upgrade Required';
 
   @override
-  String get cloudVersionRecommendAppTitle => 'Update BeeCount App';
+  String get cloudVersionRecommendAppTitle => 'Update Bumble Count App';
 
   @override
-  String get cloudVersionRequireAppTitle => 'BeeCount App Update Required';
+  String get cloudVersionRequireAppTitle => 'Bumble Count App Update Required';
 
   @override
   String get cloudVersionHomePauseCloudTitle => 'Sync Paused · Upgrade Cloud';
@@ -10780,12 +10780,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cloudVersionRecommendAppDesc(String target) {
-    return 'Your Cloud server is running a newer version. Update BeeCount App to v$target+ for the best matched experience.';
+    return 'Your Cloud server is running a newer version. Update Bumble Count App to v$target+ for the best matched experience.';
   }
 
   @override
   String cloudVersionRequireAppDesc(String server, String target) {
-    return 'Cloud v$server requires BeeCount App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
+    return 'Cloud v$server requires Bumble Count App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
   }
 
   @override
@@ -10800,7 +10800,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cloudVersionHomeRecommendAppDesc(String server, String target) {
-    return 'Cloud is now v$server. Update BeeCount App to v$target+ to stay matched.';
+    return 'Cloud is now v$server. Update Bumble Count App to v$target+ to stay matched.';
   }
 
   @override
@@ -10892,12 +10892,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String cloudTestVersionRecommendApp(String version, String target) {
-    return 'Connected to BeeCount Cloud v$version. This server recommends BeeCount App v$target+.';
+    return 'Connected to BeeCount Cloud v$version. This server recommends Bumble Count App v$target+.';
   }
 
   @override
   String cloudTestVersionRequireApp(String version, String target) {
-    return 'Reached BeeCount Cloud v$version, which requires BeeCount App v$target+. Please update the app before syncing.';
+    return 'Reached BeeCount Cloud v$version, which requires Bumble Count App v$target+. Please update the app before syncing.';
   }
 
   @override
