@@ -996,10 +996,10 @@ void main() {
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     scenario('组件${platform.name}全部真实预览、平台画布和添加引导', (t) async {
       await show(t, const WidgetManagementPage(), platform: platform);
-      expect(find.text(l.desktopIconSettings),
+      expect(find.text(l.desktopWidgetSettings),
           platform == TargetPlatform.android ? findsOneWidget : findsNothing);
       if (platform == TargetPlatform.android) {
-        expect(t.getTopLeft(find.text(l.desktopIconSettings)).dy,
+        expect(t.getTopLeft(find.text(l.desktopWidgetSettings)).dy,
             lessThan(t.getTopLeft(find.text(l.widgetGalleryTitle)).dy));
       }
       final cards = <String, Size>{};
