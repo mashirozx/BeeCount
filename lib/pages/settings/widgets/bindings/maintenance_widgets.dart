@@ -6,6 +6,7 @@ import '../../../../providers.dart';
 import '../../../../styles/tokens.dart';
 import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/widget_spec.dart';
+import '../../../../widget/views/monthly_entry_view.dart';
 import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
@@ -102,9 +103,30 @@ class _MaintenanceWidgetsControlsState
                 SizedBox(height: 8.0.scaled(context, ref)),
 
                 // 分类筛选标签
-                _buildCategoryFilters(l10n),
+                _buildCategoryFilters(l10n, android: android),
                 SizedBox(height: 10.0.scaled(context, ref)),
 
+                if (android && (_category == _WidgetCategoryFilter.all ||
+                    _category == _WidgetCategoryFilter.flow)) ...[
+                  BeeMaintenanceWidgetCard(
+                      key: const ValueKey('widget-card-monthly-entry'),
+                      title: l10n.monthlyEntryTitle,
+                      subtitle: l10n.monthlyEntryDesc,
+                      sizeLabel: l10n.widgetSizeSmall,
+                      previewSize: WidgetSpec.glanceSmall.logicalSize,
+                      preview: MonthlyEntryView(
+                          l: l10n,
+                          month: DateTime(2026, 12),
+                          amount: 3268.5,
+                          todayAmount: 128.5,
+                          currency:
+                              l10n.localeName.startsWith('zh') ? 'CNY' : 'USD',
+                          income: false,
+                          open: false,
+                          dark: dark,
+                          color: primaryColor)),
+                  const SizedBox(height: 12),
+                ],
                 // 按 8 类聚合的组件卡片（支持卡内切尺寸）
                 for (var i = 0; i < visibleTypes.length; i++) ...[
                   _galleryCard(
@@ -307,12 +329,12 @@ class _MaintenanceWidgetsControlsState
     );
   }
 
-  Widget _buildCategoryFilters(AppLocalizations l10n) {
+  Widget _buildCategoryFilters(AppLocalizations l10n, {required bool android}) {
     final items = <(_WidgetCategoryFilter, Key, String)>[
       (
         _WidgetCategoryFilter.all,
         const ValueKey('widget-filter-all'),
-        '${l10n.widgetCategoryAll} (${_orderedTypes.length})',
+        '${l10n.widgetCategoryAll} (${_orderedTypes.length + (android ? 1 : 0)})',
       ),
       (
         _WidgetCategoryFilter.flow,
