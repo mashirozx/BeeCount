@@ -1,7 +1,6 @@
 package com.tntlikely.beecount
 
 import android.app.LocaleManager
-import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,7 +15,8 @@ import org.json.JSONObject
 import java.util.Locale
 
 /** The image paths in a manifest all belong to the same ledger snapshot. */
-internal data class WidgetArtwork(val light: String?, val dark: String?, val fallback: String?) {
+internal data class WidgetArtwork(val light: String?, val dark: String?, val fallback: String?,
+    val dynamicFallback: Pair<Int, Int>? = null) {
     companion object {
         fun resolve(manifest: String?, legacyPath: String?, locales: List<Locale>): WidgetArtwork {
             val legacy = WidgetArtwork(null, null, legacyPath)
@@ -35,7 +35,11 @@ internal data class WidgetArtwork(val light: String?, val dark: String?, val fal
                 val variant = if (theme == "system") appearance else theme
                 return images.opt("$locale.$variant") as? String
             }
-            return WidgetArtwork(path("light"), path("dark"), fallback)
+            val colors = json.optJSONArray("dynamicFallback")?.takeIf { it.length() == 2 }
+            val accents = colors?.let { it.optInt(0) to it.optInt(1) }
+            val forced = if (theme == "dark") accents?.second else accents?.first
+            return WidgetArtwork(path("light"), path("dark"), fallback,
+                if (theme == "system" || forced == null) accents else forced to forced)
         }
 
         private fun systemLocale(locales: List<Locale>): String {
@@ -76,6 +80,7 @@ internal fun readArtworkBitmap(path: String?, maxPixels: Long): Bitmap? {
     BitmapFactory.decodeFile(path, options)
     if (options.outWidth <= 0 || options.outHeight <= 0) return null
     options.inJustDecodeBounds = false
+    options.inMutable = true
     options.inSampleSize = 1
     var width = options.outWidth.toLong()
     var height = options.outHeight.toLong()
@@ -102,23 +107,22 @@ internal fun RemoteViews.setWidgetArtwork(context: Context, data: SharedPreferen
 
     // The host's values[-night] style selects the image ID on inflation.
     val light = bitmap(artwork.light)
+    val dark = if (artwork.light == artwork.dark) light else bitmap(artwork.dark)
+    artwork.dynamicFallback?.let { (day, night) ->
+        val accent = DesktopWidgets.accent(context)
+        light?.applyWidgetAccent(accent ?: DesktopWidgets.readableAccent(day))
+        if (dark !== light) dark?.applyWidgetAccent(accent ?: DesktopWidgets.readableAccent(night))
+    }
     bind(R.id.widget_image, light)
-    bind(R.id.widget_image_dark, if (artwork.light == artwork.dark) light else bitmap(artwork.dark))
+    bind(R.id.widget_image_dark, dark)
 }
 
 /** LOCALE_CHANGED is delivered even when BeeCount has no running activity. */
 class WidgetLocaleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_LOCALE_CHANGED) return
-        val manager = AppWidgetManager.getInstance(context)
-        for (provider in manager.installedProviders) {
-            if (provider.provider.packageName != context.packageName) continue
-            val ids = manager.getAppWidgetIds(provider.provider)
-            if (ids.isEmpty()) continue
-            context.sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
-                component = provider.provider
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            })
+        when (intent.action) {
+            Intent.ACTION_LOCALE_CHANGED -> DesktopWidgets.refreshWidgets(context, dynamicOnly = false)
+            Intent.ACTION_WALLPAPER_CHANGED -> DesktopWidgets.refreshWidgets(context, dynamicOnly = true)
         }
     }
 }

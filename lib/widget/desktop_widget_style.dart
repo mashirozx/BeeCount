@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,18 +12,34 @@ typedef WidgetMaterial = ({double opacity, double frost});
 const defaultWidgetMaterial = (opacity: 1.0, frost: 0.0);
 final widgetMaterialProvider =
     StateProvider<WidgetMaterial>((_) => defaultWidgetMaterial);
+final widgetDynamicColorProvider = StateProvider<bool>((_) => false);
 
 void restoreWidgetStyle(Ref ref, SharedPreferences prefs) {
-  const alpha = 'widget.cardOpacity', blur = 'widget.cardFrost';
+  const alpha = 'widget.cardOpacity',
+      blur = 'widget.cardFrost',
+      dynamicKey = 'widget.wallpaperColor';
   ref.read(widgetMaterialProvider.notifier).state = (
     opacity: (prefs.getDouble(alpha) ?? 1.0).clamp(.1, 1.0),
     frost: (prefs.getDouble(blur) ?? 0.0).clamp(0.0, 16.0)
   );
+  ref.read(widgetDynamicColorProvider.notifier).state =
+      prefs.getBool(dynamicKey) ?? false;
+  ref.listen(widgetDynamicColorProvider,
+      (_, value) => prefs.setBool(dynamicKey, value));
   ref.listen(widgetMaterialProvider, (_, value) {
     prefs.setDouble(alpha, value.opacity);
     prefs.setDouble(blur, value.frost);
   });
 }
+
+final wallpaperAccentProvider = StreamProvider.autoDispose<Color?>((_) =>
+    const EventChannel('beecount/widgetWallpaper')
+        .receiveBroadcastStream()
+        .map((value) => value is int ? Color(value) : null));
+
+/// The Android provider resolves this chroma key at display time. This lets
+/// cached faces change accent with the wallpaper without starting Flutter.
+const widgetAccentKey = Color(0xffff00ff);
 
 class WidgetMaterialScope extends InheritedWidget {
   const WidgetMaterialScope(

@@ -161,6 +161,7 @@ class MainActivity: FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        DesktopWidgets.attach(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "beecount/display")
             .setMethodCallHandler { call, result ->
@@ -576,6 +577,7 @@ class MainActivity: FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        DesktopWidgets.detach()
         super.onDestroy()
         stopScreenshotObserver()
     }

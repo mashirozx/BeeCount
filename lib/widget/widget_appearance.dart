@@ -71,6 +71,7 @@ class WidgetAppearance {
 Future<bool> cacheWidgetAppearance({
   required String imageKey,
   required String fingerprint,
+  List<int>? dynamicFallback,
   required WidgetAppearance appearance,
   required Future<WidgetRenderResult> Function(
           String fileKey, WidgetVariant variant)
@@ -132,6 +133,7 @@ Future<bool> cacheWidgetAppearance({
     'theme': appearance.theme.name,
     'images': images,
     'fallback': fallback,
+    if (dynamicFallback != null) 'dynamicFallback': dynamicFallback,
     'fingerprint': fingerprint,
     'slot': slot,
   });
