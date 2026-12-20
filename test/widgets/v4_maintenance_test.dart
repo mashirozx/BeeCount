@@ -996,6 +996,12 @@ void main() {
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     scenario('组件${platform.name}全部真实预览、平台画布和添加引导', (t) async {
       await show(t, const WidgetManagementPage(), platform: platform);
+      expect(find.text(l.commonConfigure),
+          platform == TargetPlatform.android ? findsOneWidget : findsNothing);
+      if (platform == TargetPlatform.android) {
+        expect(t.getTopLeft(find.text(l.commonConfigure)).dy,
+            greaterThan(t.getTopLeft(find.text(l.widgetGalleryTitle)).dy));
+      }
       final cards = <String, Size>{};
       final viewTypes = <String>{};
       for (var step = 0; step < 32; step++) {

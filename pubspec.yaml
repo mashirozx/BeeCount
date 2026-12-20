@@ -121,7 +121,7 @@ dependency_overrides:
   # Pin to 7.1.0 because 7.2.0 requires Flutter >= 3.27.6 (Color.toARGB32)
   image_cropper_platform_interface: 7.1.0
 
-# 全彩启动图标使用无透明边的黄底原图。
+# 全彩启动图标使用无透明边的黄底原图；玻璃图仅供桌面小组件使用。
 # monochrome 是 Android 13+ themed icon(Pixel 动态图标)的单色镂空层,见 issue #186。
 flutter_launcher_icons:
   android: true
@@ -142,6 +142,7 @@ flutter:
     - assets/bee.svg
     - assets/icon/bee_light.png
     - assets/icon/bee_dark.png
+    - assets/icon/glass_widget.png
     - assets/logo2.png
     - assets/icons/
     - assets/icons/social/

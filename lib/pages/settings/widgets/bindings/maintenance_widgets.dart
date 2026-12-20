@@ -5,6 +5,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../providers.dart';
 import '../../../../styles/tokens.dart';
 import '../../../../utils/ui_scale_extensions.dart';
+import '../../../../widget/glass_launcher_settings.dart';
+import '../glass_launcher_settings_page.dart';
 import '../../../../widget/widget_spec.dart';
 import '../../../../widget/views/monthly_entry_view.dart';
 import '../../../../widget/widget_preview.dart';
@@ -26,6 +28,22 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
     final android =
         ref.watch(maintenancePlatformProvider) == TargetPlatform.android;
 
+    Widget configure(String label, Widget page, {String? status}) => Semantics(
+        label: label,
+        child: InkWell(
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => page)),
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Row(children: [
+                  const BeeLineIcon('SlidersHorizontal', size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l10n.commonConfigure)),
+                  if (status != null)
+                    Text(status, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(width: 8),
+                  const BeeLineIcon('ChevronRight', size: 16)
+                ]))));
     return V4PageScaffold(
       body: Column(
         children: [
@@ -45,6 +63,26 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
                 SizedBox(height: 10.0.scaled(context, ref)),
 
                 if (android) ...[
+                  BeeMaintenanceCard(
+                      child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${l10n.desktopIconTitle} · 1 × 1',
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 5),
+                      Text(l10n.desktopIconDesc,
+                          style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 12),
+                      GlassLauncherPreview(ref
+                              .watch(glassLauncherSettingsProvider)
+                              .valueOrNull ??
+                          const GlassLauncherSettings()),
+                      configure(l10n.desktopIconSettings,
+                          const DesktopWidgetSettingsPage()),
+                    ],
+                  )),
+                  const SizedBox(height: 12),
                   BeeMaintenanceWidgetCard(
                       title: l10n.monthlyEntryTitle,
                       subtitle: l10n.monthlyEntryDesc,
