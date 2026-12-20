@@ -68,3 +68,4 @@
 - `TransactionEditorPage` 新增支出、收入或转账时传入 `RecordingAssistantInput`。文字与快捷提问通过账本绑定、单次消费的 `AIChatEntry` 交给现有会话，午餐仅预填。图片使用首页 `ImageBillingHelper`，不是聊天附件。编辑与复制不更改布局。
 - 月度记账左上角使用首页 `Sparkles.svg`，在单帧离屏绘制前解码；修改图标时同步生成 Android 选择器预览。`widgetThemeColorProvider` 为空时沿用应用及皮肤的日夜色，选色后仅覆盖桌面组件及组件库的强调色，保存在本机 `widgetThemeColor`，不写应用主题或云端个人资料。
 - Android 桌面配置分为普通卡片与桌面图标两套。图标仍单独读写 `glassLauncher.v1`。普通卡片材质在 `WidgetCardSurface` 绘制，不对文字应用透明度；磨砂为模拟纹理和柔光，不读取真实壁纸图像。
+- 动态取色与固定颜色互斥，使用 `WallpaperManager.FLAG_SYSTEM`（API 27+）。只有带 `dynamicFallback` 的缓存使用品红强调色标记，原生 `WidgetArtwork` 按壁纸色板还原，保留透明度和收支语义色。系统回调触发重绘；进程已回收且壁纸广播受限时由下一次系统更新重新取色。验收：API 37 私有 AVD 添加月度卡片，蓝色壁纸切换至日落图后未打开 App 即自动换色；金额区域打开首页、底部记账、右上切换收支。未验证 HyperOS 的固定确认及后台广播策略。

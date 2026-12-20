@@ -104,7 +104,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('材质独立保存，重启恢复', (t) async {
+  testWidgets('动态取色与预设互斥，材质独立保存，重启恢复', (t) async {
     await t.pumpWidget(UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
@@ -125,13 +125,18 @@ void main() {
     expect(container.read(widgetMaterialProvider).frost, 8);
     await t.tap(find.text(text.widgetThemeColor));
     await t.pumpAndSettle();
+    await t.tap(find.text(text.widgetDynamic));
+    await t.pumpAndSettle();
+    expect(container.read(widgetDynamicColorProvider), isTrue);
     final restored = ProviderContainer();
     addTearDown(restored.dispose);
     await restored.read(primaryColorInitProvider.future);
+    expect(restored.read(widgetDynamicColorProvider), isTrue);
     expect(restored.read(widgetMaterialProvider),
         container.read(widgetMaterialProvider));
     await t.tap(find.text(text.personalizeThemeGreen));
     await t.pumpAndSettle();
+    expect(container.read(widgetDynamicColorProvider), isFalse);
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text(text.appearanceCardMaterialReset));

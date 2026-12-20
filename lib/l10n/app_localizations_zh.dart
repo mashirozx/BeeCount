@@ -650,6 +650,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopIconSettings => '桌面图标小组件配置';
 
   @override
+  String get widgetDynamic => '动态取色';
+
+  @override
+  String get widgetDynamicHint => '随桌面壁纸自动更换主题色';
+
+  @override
+  String get widgetDynamicFallback => '暂时无法获取壁纸颜色，使用应用主题色';
+
+  @override
   String get widgetMaterialHint => '适用于除桌面图标外的所有小组件。磨砂通过细微纹理与柔光模拟，不会模糊桌面壁纸。';
 
   @override
@@ -11806,6 +11815,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get desktopIconSettings => '桌面圖示小工具設定';
+
+  @override
+  String get widgetDynamic => '動態取色';
+
+  @override
+  String get widgetDynamicHint => '隨主畫面背景圖片自動更換主題色';
+
+  @override
+  String get widgetDynamicFallback => '暫時無法取得背景圖片顏色，使用應用程式主題色';
 
   @override
   String get widgetMaterialHint => '適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。';
