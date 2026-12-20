@@ -650,6 +650,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopIconSettings => 'Home screen icon widget settings';
 
   @override
+  String get widgetMaterialHint => 'Applies to all widgets except the icon. Frost uses texture and light, not wallpaper blur.';
+
+  @override
   String get monthlyEntryExpense => 'Add expense';
 
   @override
@@ -2535,6 +2538,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryIncomeProvidentFund => 'Provident Fund-Provident Fund Withdrawal-Provident Fund Interest';
+
+  @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
 
   @override
   String get personalizeTitle => 'Theme color';
@@ -4545,6 +4557,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeCloudSyncFeature3 => 'Or pick iCloud / WebDAV / Supabase / S3';
 
   @override
+  String get desktopWidgetSettings => 'Home screen widget settings';
+
+  @override
   String get desktopIconGroup => 'Home screen icon settings';
 
   @override
@@ -4614,7 +4629,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetGalleryTitle => 'Widget Gallery';
 
   @override
-  String get widgetGalleryDesc => 'Previews use sample data — the real widget shows your current ledger and follows your theme color.';
+  String get widgetGalleryDesc => 'Previews use sample data. Widgets show your current ledger.';
 
   @override
   String get widgetGalleryGlanceTitle => 'Overview';
