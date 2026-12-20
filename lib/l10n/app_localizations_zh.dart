@@ -632,6 +632,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetSpendingShare => '支出占比';
 
   @override
+  String get monthlyEntryTitle => '月度记账';
+
+  @override
+  String get monthlyEntryDesc => '切换查看本月收支，轻点按钮记一笔';
+
+  @override
   String get transactionDeleteAction => '删除账目';
 
   @override
@@ -639,6 +645,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transactionDeleteUnavailable => '账目已变更或无操作权限。';
+
+  @override
+  String get monthlyEntryExpense => '记支出';
+
+  @override
+  String get monthlyEntryIncome => '记收入';
 
   @override
   String get widgetAddExpense => '记一笔';
@@ -11727,6 +11739,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get widgetSpendingShare => '支出占比';
 
   @override
+  String get monthlyEntryTitle => '月度記帳';
+
+  @override
+  String get monthlyEntryDesc => '切換查看本月收支，輕點按鈕記一筆';
+
+  @override
   String get transactionDeleteAction => '刪除帳目';
 
   @override
@@ -11734,6 +11752,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get transactionDeleteUnavailable => '帳目已變更或無操作權限。';
+
+  @override
+  String get monthlyEntryExpense => '記支出';
+
+  @override
+  String get monthlyEntryIncome => '記收入';
 
   @override
   String get widgetAddExpense => '記一筆';

@@ -39,4 +39,11 @@
     <!-- 无障碍服务相关字符串由 flavor 特定的 strings.xml 定义 -->
     <!-- dev: android/app/src/dev/res/values/strings.xml -->
     <!-- prod: android/app/src/prod/res/values/strings.xml -->
+    <string name="widget_monthly_name">月度记账</string>
+    <string name="widget_monthly_description">查看本月支出或收入，轻点快速记账</string>
+    <string name="widget_monthly_switch">切换收支</string>
+    <string name="widget_monthly_expense">支出</string>
+    <string name="widget_monthly_income">收入</string>
+    <string name="widget_monthly_add_expense">记支出</string>
+    <string name="widget_monthly_add_income">记收入</string>
 </resources>

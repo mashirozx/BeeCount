@@ -632,6 +632,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetSpendingShare => 'Share of spending';
 
   @override
+  String get monthlyEntryTitle => 'Monthly entry';
+
+  @override
+  String get monthlyEntryDesc => 'Switch between monthly spending and income, or tap the button to add an entry.';
+
+  @override
   String get transactionDeleteAction => 'Delete transaction';
 
   @override
@@ -639,6 +645,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionDeleteUnavailable => 'This transaction has changed or is read-only.';
+
+  @override
+  String get monthlyEntryExpense => 'Add expense';
+
+  @override
+  String get monthlyEntryIncome => 'Add income';
 
   @override
   String get widgetAddExpense => 'Add expense';

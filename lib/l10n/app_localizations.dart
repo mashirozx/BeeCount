@@ -1234,6 +1234,18 @@ abstract class AppLocalizations {
   /// **'Share of spending'**
   String get widgetSpendingShare;
 
+  /// No description provided for @monthlyEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly entry'**
+  String get monthlyEntryTitle;
+
+  /// No description provided for @monthlyEntryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between monthly spending and income, or tap the button to add an entry.'**
+  String get monthlyEntryDesc;
+
   /// No description provided for @transactionDeleteAction.
   ///
   /// In en, this message translates to:
@@ -1251,6 +1263,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This transaction has changed or is read-only.'**
   String get transactionDeleteUnavailable;
+
+  /// No description provided for @monthlyEntryExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get monthlyEntryExpense;
+
+  /// No description provided for @monthlyEntryIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get monthlyEntryIncome;
 
   /// No description provided for @widgetAddExpense.
   ///
