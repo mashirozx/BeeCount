@@ -632,6 +632,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetSpendingShare => 'Share of spending';
 
   @override
+  String get transactionDeleteAction => 'Delete transaction';
+
+  @override
+  String get transactionDeleteHint => 'This cannot be undone';
+
+  @override
+  String get transactionDeleteUnavailable => 'This transaction has changed or is read-only.';
+
+  @override
   String get widgetAddExpense => 'Add expense';
 
   @override

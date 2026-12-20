@@ -7,6 +7,7 @@ import '../../../../providers.dart';
 import '../../../../providers/shared_ledger_providers.dart';
 import '../../../../services/attachment_service.dart';
 import '../../search/bindings/transaction_search.dart';
+import '../../transaction_delete.dart';
 
 /// Stable entry arguments: no stale transaction objects are needed on reopening.
 @immutable
@@ -52,9 +53,7 @@ class TransactionDetailData {
     return rate.isFinite ? rate : null;
   }
 
-  bool get canWrite =>
-      const {'expense', 'income', 'transfer'}.contains(row.t.type) &&
-      (!ledger.isShared || const {'owner', 'editor'}.contains(ledger.myRole));
+  bool get canWrite => canWriteTransaction(row.t, ledger);
 }
 
 /// Reuses the production shared-reference hydration. Synthetic IDs are matched
@@ -105,7 +104,5 @@ final transactionDetailDataProvider = FutureProvider.autoDispose
   return loadTransactionDetail(ref.watch(repositoryProvider), request);
 });
 
-final transactionDetailDirectoryProvider = FutureProvider<String>(
-    (ref) async =>
-        (await ref.watch(attachmentServiceProvider).getAttachmentDirectory())
-            .path);
+final transactionDetailDirectoryProvider = FutureProvider<String>((ref) async =>
+    (await ref.watch(attachmentServiceProvider).getAttachmentDirectory()).path);
