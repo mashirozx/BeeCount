@@ -1264,6 +1264,12 @@ abstract class AppLocalizations {
   /// **'This transaction has changed or is read-only.'**
   String get transactionDeleteUnavailable;
 
+  /// No description provided for @desktopIconSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen icon widget settings'**
+  String get desktopIconSettings;
+
   /// No description provided for @monthlyEntryExpense.
   ///
   /// In en, this message translates to:
@@ -8589,6 +8595,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or pick iCloud / WebDAV / Supabase / S3'**
   String get welcomeCloudSyncFeature3;
+
+  /// No description provided for @desktopIconGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen icon settings'**
+  String get desktopIconGroup;
+
+  /// No description provided for @desktopIconTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen icon'**
+  String get desktopIconTitle;
+
+  /// No description provided for @desktopIconDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the glass icon to open Bumble Count'**
+  String get desktopIconDesc;
+
+  /// No description provided for @desktopIconSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon size'**
+  String get desktopIconSize;
+
+  /// No description provided for @desktopIconShowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show app name'**
+  String get desktopIconShowLabel;
+
+  /// No description provided for @desktopIconTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get desktopIconTextSize;
+
+  /// No description provided for @desktopIconOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical offset'**
+  String get desktopIconOffset;
+
+  /// No description provided for @desktopIconShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Label shadow'**
+  String get desktopIconShadow;
+
+  /// No description provided for @desktopShadowOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get desktopShadowOff;
+
+  /// No description provided for @desktopShadowLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get desktopShadowLow;
+
+  /// No description provided for @desktopShadowMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid'**
+  String get desktopShadowMedium;
+
+  /// No description provided for @desktopShadowHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get desktopShadowHigh;
+
+  /// No description provided for @desktopIconGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Space between icon and text'**
+  String get desktopIconGap;
+
+  /// No description provided for @desktopIconHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all 1 × 1 launcher widgets. The icon shrinks to fit the available space.'**
+  String get desktopIconHint;
+
+  /// No description provided for @desktopIconReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get desktopIconReset;
+
+  /// No description provided for @desktopIconSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get desktopIconSave;
+
+  /// No description provided for @desktopIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bumble Count'**
+  String get desktopIconLabel;
+
+  /// No description provided for @desktopIconSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save or refresh. Try again.'**
+  String get desktopIconSaveFailed;
 
   /// No description provided for @widgetManagement.
   ///
