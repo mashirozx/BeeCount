@@ -321,7 +321,7 @@ void main() {
     expect(summary.height, closeTo(expected['summary']['height'] as num, 1.5));
     expect(header.top, closeTo(expected['streamHeader']['y'] as num, 1.5));
     expect(find.byType(BeeIcon), findsOneWidget);
-    expect(find.text('蜜蜂记账'), findsOneWidget);
+    expect(find.text('嗡嗡账'), findsOneWidget);
     expect(find.text('2笔'), findsOneWidget);
     expect(find.text('12,000.00'), findsOneWidget);
     expect(find.textContaining('5,000.00'), findsOneWidget);

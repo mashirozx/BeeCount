@@ -430,7 +430,7 @@ class BeeReceiptPoster extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 10, height: 1.9, color: BeePaper.muted)),
                 const SizedBox(height: 9),
-                const Text('BEECOUNT · DAILY RECEIPT',
+                const Text('BUMBLE COUNT · DAILY RECEIPT',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 8, letterSpacing: 1, color: BeePaper.muted))

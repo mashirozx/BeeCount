@@ -13,7 +13,7 @@
 
 - [Fork 提交整理](../SKILL.md#日常开发与同步按功能整理-fork-提交)以减少后续 rebase 工作量为先，按可独立回滚的功能保留最少必要提交。例如，壁纸取色的兼容修复并回动态取色提交；即使同改组件库，从组件库添加小组件仍是可独立回滚的另一项功能。
 - 只维护 Android ARM64 APK；保留其他平台源码，不做全局包名替换。尽量将配置和脚本集中到独立文件，减少重放冲突。使用仓库 Git 身份，中文 Conventional Commits，不加 AI 署名。按原项目 [许可证](../../../../LICENSE) 保留作者、版权与许可，公开修改源码，不冒充官方构建，遵守非商业及商标要求。
-- `android/app/build.gradle` 的正式 `applicationId` 为 `eu.mashiro.beecount`，Dev Debug 为 `eu.mashiro.beecount.dev.debug`。保留 Kotlin namespace、类名、MethodChannel、应用名和图标。检查**最终 APK** 的合并 Manifest：FileProvider、图片、分享、OpenFile、AndroidX Startup 等 authority 均不得与官方冲突。确认文件分享、安装和小部件能指向本包。
+- `android/app/build.gradle` 的正式 `applicationId` 为 `eu.mashiro.beecount`，Dev Debug 为 `eu.mashiro.beecount.dev.debug`。保留 Kotlin namespace、类名、MethodChannel、应用内名称和图标。Fork 应用显示名为简中「嗡嗡账」、繁中「嗡嗡帳」、英文「Bumble Count」。`launcher_name` 和玻璃图标跟随 `app_name`，测试包 `app_name_test` 保留测试后缀。更名不改包名、协议、备份路径、BeeCount Cloud 及原项目署名。检查**最终 APK** 的合并 Manifest：FileProvider、图片、分享、OpenFile、AndroidX Startup 等 authority 均不得与官方冲突。确认文件分享、安装和小部件能指向本包。
 - 暂保留 `beecount://`，包内跳转明确指定本包；第三方未指定包名时可能出现应用选择器。独立沙箱不是数据迁移，不覆盖官方或已有 Dev 的数据库和附件。
 - 更新来源为 `https://api.github.com/repos/mashirozx/BeeCount/releases/latest`。检查 `lib/services/update/` 的自动/手动检查、附件选择、下载与失败跳转，及 `lib/cloud/cloud_version_policy.dart` 中**客户端**升级入口。只选择本版本 ARM64 APK，核验包名、签名和校验和；不影响 Cloud 服务端版本策略。
 - 关于页 `lib/pages/settings/about/bindings/support_about_controls.dart` 中官方网站和小红书之间的 GitHub 社交入口指向 Fork；更新日志指向 [Fork Releases](https://github.com/mashirozx/BeeCount/releases)。保留官方源项目、官网、作者、社区、Star、赞助、文档和其他社交链接。不要全局替换 `TNT-Likely`。

@@ -108,6 +108,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
       title: title,
       description: description,
       brandTitle: l.appTitle,
+      brandSubtitle: l.localeName == 'en'
+          ? l.splashSlogan
+          : lookupAppLocalizations(const Locale('en')).appName,
       illustration:
           BeeIcon(size: 27, color: Theme.of(context).colorScheme.primary),
       options: options,
