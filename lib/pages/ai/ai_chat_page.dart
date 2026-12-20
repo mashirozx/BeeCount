@@ -5,15 +5,19 @@ import '../../providers/ai_chat_providers.dart';
 import '../../providers/database_providers.dart';
 import 'chat/bindings/ai_chat_controls.dart';
 
+export 'chat/bindings/ai_chat_controls.dart' show AIChatEntry;
+
 class AIChatPage extends ConsumerWidget {
   const AIChatPage({
     super.key,
     this.view = const {},
     this.initialConversationId,
+    this.entry,
   });
 
   final Map<String, Object?> view;
   final int? initialConversationId;
+  final AIChatEntry? entry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +31,7 @@ class AIChatPage extends ConsumerWidget {
       key: ValueKey(ledgerId),
       view: view,
       initialConversationId: initialConversationId,
+      entry: entry,
     );
   }
 }

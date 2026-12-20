@@ -18,7 +18,12 @@ class BeeConversationInput extends StatelessWidget {
     this.quickActionsLabel,
     this.enabled = true,
     this.focusNode,
-  }) : assert(onQuickActions == null || quickActionsLabel != null);
+    this.onImage,
+    this.imageLabel,
+    this.padding,
+    this.maxLines = 4,
+  })  : assert(onImage == null || imageLabel != null),
+        assert(onQuickActions == null || quickActionsLabel != null);
 
   final TextEditingController controller;
   final String hint, sendLabel, stopLabel;
@@ -27,6 +32,10 @@ class BeeConversationInput extends StatelessWidget {
   final VoidCallback? onQuickActions;
   final String? quickActionsLabel;
   final FocusNode? focusNode;
+  final VoidCallback? onImage;
+  final String? imageLabel;
+  final EdgeInsets? padding;
+  final int maxLines;
 
   bool _isComposing(TextEditingValue value) =>
       value.isComposingRangeValid && !value.composing.isCollapsed;
@@ -89,7 +98,7 @@ class BeeConversationInput extends StatelessWidget {
               enabled: enabled,
               focusNode: focusNode,
               minLines: 1,
-              maxLines: 4,
+              maxLines: maxLines,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.send,
               onEditingComplete: () {},
@@ -115,6 +124,14 @@ class BeeConversationInput extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 3),
+        if (onImage != null)
+          SizedBox.square(
+              dimension: 44,
+              child: BeeIconButton(
+                  key: const ValueKey('recording-ai-image'),
+                  label: imageLabel!,
+                  icon: const BeeLineIcon('Image', size: 20),
+                  onPressed: busy || !enabled ? null : onImage)),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {
@@ -149,9 +166,10 @@ class BeeConversationInput extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: hasQuickActions
-            ? const EdgeInsets.fromLTRB(13, 9, 13, 12)
-            : const EdgeInsets.fromLTRB(17, 8, 17, 12),
+        padding: padding ??
+            (hasQuickActions
+                ? const EdgeInsets.fromLTRB(13, 9, 13, 12)
+                : const EdgeInsets.fromLTRB(17, 8, 17, 12)),
         child: hasQuickActions ? _FocusOutline(child: surface) : surface,
       ),
     );

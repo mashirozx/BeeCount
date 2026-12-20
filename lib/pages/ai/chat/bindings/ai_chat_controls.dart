@@ -60,16 +60,35 @@ import 'package:beecount/services/system/logger_service.dart';
 import 'package:beecount/services/ai/ai_chat_service.dart';
 import 'package:beecount/services/ai/bill_card_info_builder.dart';
 
+/// Route-scoped, single-use handoff. Rebuilding the keyed chat (including a
+/// ledger switch and back) must never replay an already submitted prompt.
+class AIChatEntry {
+  AIChatEntry(
+      {required this.ledgerId,
+      required this.text,
+      this.readOnly = false,
+      this.review = false,
+      this.draft = false});
+  final int ledgerId;
+  final String text;
+  final bool readOnly, review, draft;
+  bool _claimed = false;
+  bool _sent = false;
+  bool get sent => _sent;
+}
+
 /// AI 对话页面
 class AIChatControls extends ConsumerStatefulWidget {
   const AIChatControls({
     super.key,
     this.view = const {},
     this.initialConversationId,
+    this.entry,
   });
 
   final Map<String, Object?> view;
   final int? initialConversationId;
+  final AIChatEntry? entry;
 
   @override
   ConsumerState<AIChatControls> createState() => _AIChatControlsState();
@@ -396,21 +415,49 @@ class _AIChatControlsState extends ConsumerState<AIChatControls>
 
   Future<void> _initConversation() async {
     final ledgerId = ref.read(currentLedgerIdProvider);
+    final entry = widget.entry;
+    final claim = entry != null && !entry._claimed;
+    if (claim) entry._claimed = true;
     final pendingId = ref.read(pendingAiChatConversationIdProvider);
     final requestedId = pendingId ?? widget.initialConversationId;
     int? resolvedId;
     if (requestedId != null &&
         await _sessions.belongsToLedger(requestedId, ledgerId)) {
+      if (!mounted || ref.read(currentLedgerIdProvider) != ledgerId) return;
       resolvedId = requestedId;
       await _sessions.select(ledgerId, requestedId);
     }
     final id = resolvedId ?? await _sessions.open(ledgerId);
-    if (!mounted) return;
+    if (!mounted || ref.read(currentLedgerIdProvider) != ledgerId) return;
     if (pendingId != null &&
         ref.read(pendingAiChatConversationIdProvider) == pendingId) {
       ref.read(pendingAiChatConversationIdProvider.notifier).state = null;
     }
     _attachConversation(id);
+    if (!claim || entry.ledgerId != ledgerId) return;
+    await WidgetsBinding.instance.endOfFrame;
+    bool active() =>
+        mounted &&
+        _conversationId == id &&
+        !_switching &&
+        !_isBusy &&
+        ref.read(currentLedgerIdProvider) == ledgerId &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (!active()) return;
+    if (entry.draft) {
+      _draftEntry();
+      return;
+    }
+    final configured = await ref.read(aiChatTextModelConfiguredProvider.future);
+    if (!active()) return;
+    if (!configured) {
+      _inputController.text = entry.text;
+      await _configureModel();
+      return;
+    }
+    entry._sent = true;
+    await _sendMessageText(entry.text,
+        readOnly: entry.readOnly, review: entry.review);
   }
 
   void _attachConversation(int id) {
