@@ -109,6 +109,7 @@ class WidgetManager {
     String baseCurrency = 'CNY',
     bool warmUpAllSpecs = false,
     WidgetMaterial material = defaultWidgetMaterial,
+    bool dynamicAccent = false,
   }) {
     _warmUpPending |= warmUpAllSpecs;
     _pending = (warmUp) => _update(
@@ -128,6 +129,7 @@ class WidgetManager {
           redForIncome,
           warmUp,
           Platform.isAndroid ? material : defaultWidgetMaterial,
+          Platform.isAndroid && dynamicAccent,
         );
     return _updating ??= Future.microtask(_drainUpdates);
   }
@@ -157,7 +159,8 @@ class WidgetManager {
       Color darkColor,
       bool redForIncome,
       bool warmUp,
-      WidgetMaterial material) async {
+      WidgetMaterial material,
+      bool dynamicAccent) async {
     final installed = await _resolveSpecsToRender();
     final specs = warmUp ? orderCatalogForWarmUp(installed) : installed;
     if (specs.isEmpty) return;
@@ -183,8 +186,8 @@ class WidgetManager {
             spec: spec,
             batch: batch,
             size: size,
-            lightColor: lightColor,
-            darkColor: darkColor,
+            lightColor: dynamicAccent ? widgetAccentKey : lightColor,
+            darkColor: dynamicAccent ? widgetAccentKey : darkColor,
             redForIncome: redForIncome,
             appVersion: version,
             today: today,
@@ -193,7 +196,15 @@ class WidgetManager {
               cacheWidgetAppearance(
                 imageKey: key,
                 fingerprint:
-                    '${face.fingerprint}:${material.opacity}:${material.frost}',
+                    '${face.fingerprint}:${material.opacity}:${material.frost}:$dynamicAccent',
+                dynamicFallback: dynamicAccent
+                    ? [
+                        for (final c in [lightColor, darkColor])
+                          (c.r * 255).round() << 16 |
+                              (c.g * 255).round() << 8 |
+                              (c.b * 255).round()
+                      ]
+                    : null,
                 appearance: appearance,
                 render: (fileKey, variant) {
                   final dark = variant.brightness == Brightness.dark;
@@ -237,7 +248,11 @@ class WidgetManager {
                         amount: income
                             ? data.monthIncomeTotal
                             : data.monthExpenseTotal,
-                        color: dark ? darkColor : lightColor,
+                        color: dynamicAccent
+                            ? widgetAccentKey
+                            : dark
+                                ? darkColor
+                                : lightColor,
                         dark: dark,
                       ),
                     ));
