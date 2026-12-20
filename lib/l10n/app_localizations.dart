@@ -4756,6 +4756,24 @@ abstract class AppLocalizations {
   /// **'Provident Fund-Provident Fund Withdrawal-Provident Fund Interest'**
   String get categoryIncomeProvidentFund;
 
+  /// No description provided for @widgetThemeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget theme color'**
+  String get widgetThemeColor;
+
+  /// No description provided for @widgetThemeFollowApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow app'**
+  String get widgetThemeFollowApp;
+
+  /// No description provided for @widgetThemeFollowAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app or skin color'**
+  String get widgetThemeFollowAppHint;
+
   /// No description provided for @personalizeTitle.
   ///
   /// In en, this message translates to:

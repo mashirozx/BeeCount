@@ -2519,6 +2519,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryIncomeProvidentFund => '公积金-公积金提取-公积金利息';
 
   @override
+  String get widgetThemeColor => '小部件主题色';
+
+  @override
+  String get widgetThemeFollowApp => '跟随应用';
+
+  @override
+  String get widgetThemeFollowAppHint => '使用应用或皮肤的主题色';
+
+  @override
   String get personalizeTitle => '主题色';
 
   @override
@@ -13580,6 +13589,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get categoryIncomeProvidentFund => '公積金-公積金提取-公積金利息';
+
+  @override
+  String get widgetThemeColor => '小組件主題色';
+
+  @override
+  String get widgetThemeFollowApp => '跟隨應用';
+
+  @override
+  String get widgetThemeFollowAppHint => '使用應用或皮膚的主題色';
 
   @override
   String get personalizeTitle => '主題色';

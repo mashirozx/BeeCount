@@ -23,6 +23,7 @@ typedef _WidgetSettings = ({
 });
 
 final _widgetSettings = Provider<_WidgetSettings>((ref) {
+  final override = ref.watch(widgetThemeColorProvider);
   final color = ref.watch(primaryColorProvider);
   final skin = ref.watch(headerSkinsEnabledProvider)
       ? ref.watch(premiumSkinsProvider).selectedSkin
@@ -33,8 +34,8 @@ final _widgetSettings = Provider<_WidgetSettings>((ref) {
     baseCurrency: ref.watch(baseCurrencyProvider),
     locale: ref.watch(languageProvider),
     theme: ref.watch(themeModeProvider),
-    lightColor: skin?.colors(Brightness.light).accent ?? color,
-    darkColor: skin?.colors(Brightness.dark).accent ?? color,
+    lightColor: override ?? skin?.colors(Brightness.light).accent ?? color,
+    darkColor: override ?? skin?.colors(Brightness.dark).accent ?? color,
     redForIncome: ref.watch(incomeExpenseColorSchemeProvider),
   );
 });

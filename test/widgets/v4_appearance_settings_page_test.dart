@@ -99,6 +99,31 @@ void main() {
     expect(find.byType(BeeDialog), findsNothing);
   }
 
+  testWidgets('小部件主题色紧跟主题色，选色和恢复跟随均更新设置摘要', (t) async {
+    await mount(t);
+    final s = l(t);
+    final entry = find.text(s.widgetThemeColor);
+    expect(t.getTopLeft(entry).dy,
+        greaterThan(t.getTopLeft(find.text(s.personalizeTitle)).dy));
+    expect(t.getTopLeft(entry).dy,
+        lessThan(t.getTopLeft(find.text(s.headerSkinTitle)).dy));
+    expect(find.text(s.widgetThemeFollowApp), findsOneWidget);
+    await t.tap(entry);
+    await t.pumpAndSettle();
+    await t.tap(find.text(s.personalizeThemeGreen));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text(s.personalizeThemeGreen), findsOneWidget);
+    await t.tap(entry);
+    await t.pumpAndSettle();
+    await t.tap(find.text(s.widgetThemeFollowApp));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text(s.widgetThemeFollowApp), findsOneWidget);
+  });
+
   testWidgets('原设置与新增材质入口保持四组、紧凑间距和即时偏好', (t) async {
     await mount(t);
     expect(t.getSize(find.byType(BeeSurface).first).height, lessThan(360),

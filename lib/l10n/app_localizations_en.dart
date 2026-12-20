@@ -2519,6 +2519,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryIncomeProvidentFund => 'Provident Fund-Provident Fund Withdrawal-Provident Fund Interest';
 
   @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
+
+  @override
   String get personalizeTitle => 'Theme color';
 
   @override

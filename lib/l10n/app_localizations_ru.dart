@@ -2631,6 +2631,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get categoryIncomeProvidentFund => 'Жилфонд-Снятие-Проценты';
 
   @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
+
+  @override
   String get personalizeTitle => 'Цвет темы';
 
   @override

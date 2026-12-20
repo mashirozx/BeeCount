@@ -50,6 +50,10 @@ final themeModeInitProvider = FutureProvider<void>((ref) async {
 // 可变主色（个性化换装使用）
 final primaryColorProvider = StateProvider<Color>((ref) => BeeTheme.honeyGold);
 
+/// Null keeps the app/skin accent, including its light and dark variants.
+/// An explicit widget color is device-local and never updates the cloud profile.
+final widgetThemeColorProvider = StateProvider<Color?>((ref) => null);
+
 // 是否隐藏金额显示
 final hideAmountsProvider = StateProvider<bool>((ref) => false);
 
@@ -60,6 +64,17 @@ final hideAmountsProvider = StateProvider<bool>((ref) => false);
 // - 监听主色变化并写入本地
 final primaryColorInitProvider = FutureProvider<void>((ref) async {
   final prefs = await SharedPreferences.getInstance();
+  const widgetKey = 'widgetThemeColor';
+  final widgetColor = prefs.getInt(widgetKey);
+  ref.read(widgetThemeColorProvider.notifier).state =
+      widgetColor == null ? null : Color(widgetColor);
+  ref.listen<Color?>(widgetThemeColorProvider, (_, next) async {
+    if (next == null) {
+      await prefs.remove(widgetKey);
+    } else {
+      await prefs.setInt(widgetKey, _colorToInt(next));
+    }
+  });
   final saved = prefs.getInt('primaryColor');
   if (saved != null) {
     ref.read(primaryColorProvider.notifier).state = Color(saved);

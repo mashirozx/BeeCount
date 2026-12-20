@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../providers/feature_highlight_providers.dart';
 import 'appearance/bindings/appearance_dialogs.dart';
+import 'appearance/bindings/theme_color_options.dart';
 import 'appearance/skin_editor.dart';
 import '../../skins/premium_skins.dart';
 import '../shared/scaffold/widgets/page_scaffold.dart';
@@ -51,6 +52,16 @@ class _AppearanceSettingsPageState
         language = ref.watch(languageProvider),
         mode = ref.watch(themeModeProvider),
         skinId = ref.watch(headerSkinProvider);
+    final widgetColor = ref.watch(widgetThemeColorProvider);
+    final widgetColorLabel = widgetColor == null
+        ? l.widgetThemeFollowApp
+        : themeColorOptions(l)
+                .where((option) =>
+                    BeeHsvColorPicker.hex(option.color) ==
+                    BeeHsvColorPicker.hex(widgetColor))
+                .firstOrNull
+                ?.label ??
+            BeeHsvColorPicker.hex(widgetColor);
     final paid = ref.watch(premiumSkinsProvider);
     final paidSkin = paid.selectedSkin;
     final currentSkin = activeSkinId(skinId, paid);
@@ -131,6 +142,18 @@ class _AppearanceSettingsPageState
                       (v) => ref.read(themeModeProvider.notifier).state = v)),
               entry('Palette', l.personalizeTitle, l.personalizeSubtitle,
                   () => open(const PersonalizePage())),
+              BeeMenuRow(
+                title: l.widgetThemeColor,
+                subtitle: widgetColorLabel,
+                leading: const BeeLineIcon('Grid2x2'),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  ThemeColorDot(widgetColor ??
+                      ref.watch(displaySkinPrimaryColorProvider)),
+                  const SizedBox(width: 8),
+                  const BeeLineIcon('ChevronRight', size: 16),
+                ]),
+                onTap: () => open(const PersonalizePage.widgets()),
+              ),
               if (ref.watch(headerSkinsEnabledProvider))
                 entry(
                     'Image',

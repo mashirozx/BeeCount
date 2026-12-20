@@ -2519,6 +2519,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoryIncomeProvidentFund => '주택공적금-주택공적금 인출-주택공적금 이자';
 
   @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
+
+  @override
   String get personalizeTitle => '테마 색상';
 
   @override
