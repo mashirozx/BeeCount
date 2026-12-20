@@ -58,4 +58,6 @@
 ### Android 记账入口与个性化
 
 - 社区典藏皮肤按免费皮肤处理，选择和编辑不读取 GitHub 身份；解绑不再撤换皮肤。保留荣誉等级、徽章及付费合集原有规则。
+- 月度记账 2×2 由 `BeeCountMonthlyEntryWidgetProvider` 单独注册，复用 `glanceSmall` 的账期和共享缓存；`MonthlyEntryView` 渲染收支及菜单开合四个状态，桌面切换仅更新本实例，保留 HyperOS 位图路径。
 - `TransactionEditorPage` 新增支出、收入或转账时传入 `RecordingAssistantInput`。文字与快捷提问通过账本绑定、单次消费的 `AIChatEntry` 交给现有会话，午餐仅预填。图片使用首页 `ImageBillingHelper`，不是聊天附件。编辑与复制不更改布局。
+- 月度记账左上角使用首页 `Sparkles.svg`，在单帧离屏绘制前解码；修改图标时同步生成 Android 选择器预览。
