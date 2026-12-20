@@ -1270,6 +1270,24 @@ abstract class AppLocalizations {
   /// **'Home screen icon widget settings'**
   String get desktopIconSettings;
 
+  /// No description provided for @widgetIconSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get widgetIconSizeLabel;
+
+  /// No description provided for @widgetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get widgetPin;
+
+  /// No description provided for @widgetPinManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your launcher cannot add this widget directly. Touch and hold the home screen, then open Widgets and select Bumble Count.'**
+  String get widgetPinManual;
+
   /// No description provided for @widgetDynamic.
   ///
   /// In en, this message translates to:

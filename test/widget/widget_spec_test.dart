@@ -11,6 +11,22 @@ import 'package:beecount/services/platform/app_link_service.dart';
 import 'package:beecount/widget/widget_spec.dart';
 
 void main() {
+  test('Android 添加入口与各规格一一对应，不误用月度别名', () {
+    final receivers =
+        WidgetSpec.catalog.map((spec) => spec.androidPinProvider).toSet();
+    expect(receivers, hasLength(14));
+    expect(WidgetSpec.glanceSmall.androidPinProvider,
+        endsWith('GlanceSmallWidgetProvider'));
+    expect(WidgetSpec.netWorthLarge.androidPinProvider,
+        endsWith('NetWorthLargeWidgetProvider'));
+    expect(WidgetSpec.netWorthMedium.androidPinProvider,
+        endsWith('NetWorthMediumWidgetProvider'));
+    expect(WidgetSpec.glanceSmall.androidExtraClassNames.single,
+        endsWith('MonthlyEntryWidgetProvider'));
+    for (final spec in WidgetSpec.catalog) {
+      expect(spec.androidAllClassNames, contains(spec.androidPinProvider));
+    }
+  });
   test('desktop card URLs select the existing transaction and analytics tabs',
       () {
     for (final (page, tab) in [

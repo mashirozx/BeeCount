@@ -123,7 +123,7 @@ void main() {
       for (final english in [false, true]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-              'all fifteen Android previews $width scale=$scale en=$english ${brightness.name}',
+              'all sixteen Android previews $width scale=$scale en=$english ${brightness.name}',
               (t) async {
             t.view.devicePixelRatio = 3;
             t.view.physicalSize = Size(width * 3, 900 * 3);
@@ -160,6 +160,13 @@ void main() {
                   in find.byType(BeeMaintenanceWidgetCard).evaluate()) {
                 final card = element.widget as BeeMaintenanceWidgetCard;
                 final preview = find.byWidget(card.preview);
+                expect(card.action, isNotNull);
+                if (card.fullWidthPreview) {
+                  expect(card.previewSize, const Size.square(63));
+                  expect(card.footer, isNotNull);
+                  expect(t.getSize(preview).height, 126);
+                  continue;
+                }
                 final frame = find
                     .ancestor(of: preview, matching: find.byType(FittedBox))
                     .first;
@@ -184,7 +191,7 @@ void main() {
               await t.drag(find.byType(ListView), const Offset(0, -600));
               await t.pumpAndSettle();
             }
-            expect(cards, hasLength(WidgetSpec.catalog.length + 1));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 2));
             expect(
                 cards.values,
                 containsAll([

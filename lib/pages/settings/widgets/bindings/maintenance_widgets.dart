@@ -8,8 +8,10 @@ import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/glass_launcher_settings.dart';
 import '../glass_launcher_settings_page.dart';
 import '../../../../widget/widget_spec.dart';
+import 'package:flutter/services.dart';
 import '../../../../widget/desktop_widget_style.dart';
 import '../widget_style_page.dart';
+import '../../../shared/dialogs/app_dialogs.dart';
 import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
@@ -87,29 +89,26 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
                     SizedBox(height: 10.0.scaled(context, ref)),
 
                     if (android) ...[
-                      BeeMaintenanceCard(
-                          child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${l10n.desktopIconTitle} · 1 × 1',
-                              style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 5),
-                          Text(l10n.desktopIconDesc,
-                              style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(height: 12),
-                          GlassLauncherPreview(icon),
-                          configure(l10n.desktopIconSettings,
+                      BeeMaintenanceWidgetCard(
+                          title: l10n.desktopIconTitle,
+                          subtitle: l10n.desktopIconDesc,
+                          sizeLabel: l10n.widgetIconSizeLabel,
+                          previewSize: Size.square(icon.size.toDouble()),
+                          fullWidthPreview: true,
+                          preview: GlassLauncherPreview(icon),
+                          footer: configure(l10n.desktopIconSettings,
                               const DesktopWidgetSettingsPage()),
-                        ],
-                      )),
+                          action: const _PinButton(
+                              'com.tntlikely.beecount.GlassLauncherWidgetProvider')),
                       const SizedBox(height: 12),
                       BeeMaintenanceWidgetCard(
                           title: l10n.monthlyEntryTitle,
                           subtitle: l10n.monthlyEntryDesc,
                           sizeLabel: l10n.widgetSizeSmall,
                           previewSize: WidgetSpec.glanceSmall.logicalSize,
-                          preview: monthlyPreview(l10n, dark, primaryColor)),
+                          preview: monthlyPreview(l10n, dark, primaryColor),
+                          action: _PinButton(WidgetSpec
+                              .glanceSmall.androidExtraClassNames.single)),
                       const SizedBox(height: 12),
                     ],
                     for (final spec in WidgetSpec.catalog) ...[
@@ -212,6 +211,7 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
     final size = spec.canvasSize(android: android);
     return BeeMaintenanceWidgetCard(
         title: title,
+        action: android ? _PinButton(spec.androidPinProvider) : null,
         subtitle: subtitle,
         sizeLabel: sizeLabel,
         previewSize: size,
@@ -263,4 +263,70 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
           title: l10n.aboutWidget,
           message: l10n.widgetDescription,
           icon: const BeeLineIcon('Info', size: 22));
+}
+
+class _PinButton extends StatelessWidget {
+  const _PinButton(this.receiver);
+  final String receiver;
+  static const channel = MethodChannel('beecount/desktopWidgets');
+  Future<void> request(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    try {
+      // A true result means the launcher accepted the request, not that the user confirmed.
+      if (await channel.invokeMethod<bool>('pin', receiver) == true) return;
+    } on PlatformException {
+      // OEM policy or unsupported launcher.
+    } on MissingPluginException {
+      // No pinning bridge.
+    }
+    if (context.mounted) {
+      await AppDialog.info<void>(context,
+          title: l.howToAddWidget, message: l.widgetPinManual);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final dark = BeeTokens.isDark(context);
+    return Semantics(
+        button: true,
+        child: InkWell(
+            onTap: () => request(context),
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: color.withValues(alpha: .17),
+                              borderRadius: BorderRadius.circular(8)),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    BeeLineIcon('Plus', size: 12, color: color),
+                                    const SizedBox(width: 3),
+                                    Text(AppLocalizations.of(context).widgetPin,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color.lerp(
+                                                color,
+                                                dark
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                                dark ? .48 : .62)))
+                                  ])))
+                    ]))));
+  }
 }
