@@ -31,3 +31,7 @@ BeeCount 是本地优先（Local-First）应用，UI 始终以本地 SQLite 与�
 ## Delivery Workflow
 
 处理 BeeCount 项目开发任务时，先读取 [开发流程](.agents/skills/beecount-delivery/SKILL.md) 并按任务授权分流。用户指定单独阶段时从对应 Skill 开始，实质 UI 改动先出 HTML。
+
+## Fork Maintenance
+
+维护 `mashirozx/BeeCount`、同步上游或接续 rebase 前，先读 [Fork 维护](.agents/skills/beecount-fork-maintain/SKILL.md)。后续 Fork 方案和维护记录统一更新到该 Skill 目录。同步须先 fetch 并检查上游 CI，发现新增工作流、任务或触发器立即提醒用户，确认后再继续。每次拉取上游后、重放前，汇总新增的第三方接口调用，仅排除自建 BeeCloud API。冲突优先保留 Fork 实现；只有上游已实现等价功能或两者确实无法兼容时，才可提议舍弃，并且两种情况都须事先取得用户明确同意。不得静默跳过等价或变空的提交。
