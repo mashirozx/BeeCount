@@ -1,3 +1,4 @@
+import '../../config/fork_config.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
@@ -252,14 +253,14 @@ class UpdateDialogs {
       ),
     );
 
-    if (result == true) {
+    if (result == true && context.mounted) {
       await launchGitHubReleases(context);
     }
   }
 
   /// 启动GitHub Releases页面
   static Future<void> launchGitHubReleases(BuildContext context) async {
-    const url = 'https://github.com/TNT-Likely/BeeCount/releases';
+    const url = ForkConfig.releases;
     try {
       if (await canLaunchUrl(Uri.parse(url))) {
         await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -274,7 +275,8 @@ class UpdateDialogs {
         await AppDialog.info(
           context,
           title: AppLocalizations.of(context).updateCannotOpenLinkTitle,
-          message: AppLocalizations.of(context).updateManualVisit,
+          message: AppLocalizations.of(context).updateManualVisit
+              .replaceFirst(RegExp(r'https://\S+'), url),
         );
       }
     }

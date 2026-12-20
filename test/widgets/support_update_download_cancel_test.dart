@@ -76,6 +76,7 @@ void main() {
                               context,
                               'http://127.0.0.1:${server.port}/qa-synthetic-update',
                               'r102-unit',
+                              expectedSha256: '0' * 64,
                               onProgress: (p, s) => progress.add((p, s)));
                         }, _LocalHttp());
                       },

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// App 版本名的归一化与 SemVer 优先级比较。
@@ -25,9 +26,45 @@ String resolveInstalledVersionName(PackageInfo package) {
 Future<String> installedAppVersionName() async =>
     resolveInstalledVersionName(await PackageInfo.fromPlatform());
 
+final _timestamp = RegExp(
+  r'^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})\.(\d{2})\.(\d{2})$',
+);
+
+// The fixed-width Shanghai timestamp sorts chronologically. Reject dates
+// that DateTime would silently roll over, such as 2026.02.29.
+bool isForkVersion(String value) {
+  final m = _timestamp.firstMatch(value);
+  if (m == null) return false;
+  final parts = [for (int i = 1; i <= 6; i++) int.parse(m[i]!)];
+  final [y, month, day, h, min, s] = parts;
+  final date = DateTime.utc(y, month, day, h, min, s);
+  return y >= 1970 &&
+      listEquals(parts, [
+        date.year,
+        date.month,
+        date.day,
+        date.hour,
+        date.minute,
+        date.second
+      ]);
+}
+
+/// Never compare a release timestamp with a semantic version, or parse a
+/// timestamp's zero-padded time as a SemVer prerelease.
+int? compareForkVersions(String candidate, String installed) =>
+    isForkVersion(candidate) && isForkVersion(installed)
+        ? candidate.compareTo(installed)
+        : null;
+
+bool isNewerForkVersion(String candidate, String installed) =>
+    (compareForkVersions(candidate, installed) ?? 0) > 0;
+
 /// SemVer precedence, with the existing v/dev- prefixes and short numeric
 /// legacy versions retained. Invalid names never become update candidates.
 int? compareAppVersionNames(String candidate, String installed) {
+  if (_timestamp.hasMatch(candidate) || _timestamp.hasMatch(installed)) {
+    return compareForkVersions(candidate, installed);
+  }
   ({List<int> core, List<String> pre})? parse(String raw) {
     final match = RegExp(
       r'^(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?(?:\.(0|[1-9][0-9]*))?'

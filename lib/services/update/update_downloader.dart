@@ -1,3 +1,5 @@
+import 'update_cache.dart';
+import '../../config/fork_config.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +49,7 @@ class UpdateDownloader {
     BuildContext context,
     String url,
     String fileName, {
+    required String expectedSha256,
     Function(double progress, String status)? onProgress,
   }) async {
     try {
@@ -149,7 +152,7 @@ class UpdateDownloader {
             'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
             'Cache-Control': 'no-cache',
             'Pragma': 'no-cache',
-            'Referer': 'https://github.com/TNT-Likely/BeeCount/releases',
+            'Referer': ForkConfig.releases,
           },
         ),
         onReceiveProgress: (received, total) {
@@ -190,6 +193,11 @@ class UpdateDownloader {
         await UpdateNotifications.cancelDownloadNotification();
         onProgress?.call(0.0, ''); // 立即清除进度状态
         return UpdateResult.userCancelled();
+      }
+
+      if (!await UpdateCache.matchesDigest(file, expectedSha256)) {
+        await file.delete();
+        throw const FormatException('APK SHA-256');
       }
 
       // 下载完成，强制关闭下载对话框
