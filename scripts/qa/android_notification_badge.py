@@ -80,6 +80,7 @@ def _patch_android_gradle(source):
     build.write_text(
         build.read_text()
         .replace('applicationId = "com.tntlikely.beecount"', 'applicationId = "com.tntlikely.beecount.qa"')
+        .replace('applicationId = "eu.mashiro.beecount"', 'applicationId = "com.tntlikely.beecount.qa"')
         .replace('"@string/app_name_test"', '"BeeCount QA"')
     )
 
