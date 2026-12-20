@@ -1234,6 +1234,24 @@ abstract class AppLocalizations {
   /// **'Share of spending'**
   String get widgetSpendingShare;
 
+  /// No description provided for @transactionDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction'**
+  String get transactionDeleteAction;
+
+  /// No description provided for @transactionDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone'**
+  String get transactionDeleteHint;
+
+  /// No description provided for @transactionDeleteUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction has changed or is read-only.'**
+  String get transactionDeleteUnavailable;
+
   /// No description provided for @widgetAddExpense.
   ///
   /// In en, this message translates to:
