@@ -269,7 +269,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiConsentTitle => 'Before enabling AI features';
 
   @override
-  String get aiConsentBody => 'AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; BeeCount itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. Enabling means you consent to the data sharing above.';
+  String get aiConsentBody => 'AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; Bumble Count itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. Enabling means you consent to the data sharing above.';
 
   @override
   String get aiConsentAgree => 'Agree & enable';
@@ -281,7 +281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutChangelog => 'Changelog';
 
   @override
-  String get appTitle => 'Bee Accounting';
+  String get appTitle => 'Bumble Count';
 
   @override
   String get tabHome => 'Home';
@@ -394,7 +394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceRecordingPermissionDeniedTitle => 'Microphone Permission Required';
 
   @override
-  String get voiceRecordingPermissionDeniedMessage => 'Voice billing requires microphone permission. Please allow BeeCount to access the microphone in System Settings.';
+  String get voiceRecordingPermissionDeniedMessage => 'Voice billing requires microphone permission. Please allow Bumble Count to access the microphone in System Settings.';
 
   @override
   String voiceRecordingStartFailed(String error) {
@@ -539,7 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSelectDate => 'Select date';
 
   @override
-  String get homeAppTitle => 'Bee Accounting';
+  String get homeAppTitle => 'Bumble Count';
 
   @override
   String get homeSearch => 'Search';
@@ -839,7 +839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyticsToday => 'Today';
 
   @override
-  String get splashAppName => 'Bee Accounting';
+  String get splashAppName => 'Bumble Count';
 
   @override
   String get splashSlogan => 'Record Every Drop';
@@ -1373,7 +1373,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteConfirmMessage => 'Are you sure you want to delete this record?';
 
   @override
-  String get mineSlogan => 'Bee Accounting, Every Penny Counts';
+  String get mineSlogan => 'Bumble Count, Every Penny Counts';
 
   @override
   String get mineDisplayNameEditTitle => 'Set nickname';
@@ -1648,7 +1648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mineShareApp => 'Share App';
 
   @override
-  String get mineShareWithFriends => 'Share BeeCount with friends';
+  String get mineShareWithFriends => 'Share Bumble Count with friends';
 
   @override
   String get mineCopyPromoText => 'Copy Promo Text';
@@ -1660,7 +1660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mineShareGenerating => 'Generating share poster...';
 
   @override
-  String get sharePosterAppName => 'BeeCount';
+  String get sharePosterAppName => 'Bumble Count';
 
   @override
   String get sharePosterSlogan => 'Smart Accounting, Beautiful Life';
@@ -1737,7 +1737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePosterSaveSuccess => 'Saved to gallery';
 
   @override
-  String get shareGuidanceCopyText => 'Track my expenses with BeeCount - open source, free & ad-free! 🐝 Download: https://github.com/TNT-Likely/BeeCount';
+  String get shareGuidanceCopyText => 'Track my expenses with Bumble Count - open source, free & ad-free! 🐝 Download: https://github.com/TNT-Likely/BeeCount';
 
   @override
   String get shareGuidanceCopied => 'Text copied';
@@ -2316,7 +2316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoryShareSubject => 'BeeCount Category Configuration';
+  String get categoryShareSubject => 'Bumble Count Category Configuration';
 
   @override
   String get categoryShareFailed => 'Share failed';
@@ -2897,10 +2897,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderDescription => 'Tip: When recording reminder is enabled, the system will send notifications at the specified time daily to remind you to record income and expenses.';
 
   @override
-  String get reminderIOSInstructions => '🍎 iOS notification settings:\n• Settings > Notifications > Bee Accounting\n• Enable \"Allow Notifications\"\n• Set notification style: Banner or Alert\n• Enable sound and vibration\n\n⚠️ Important Note:\n• iOS local notifications depend on app process\n• Do not force quit app from task manager\n• Notifications work when app is in background or foreground\n• Force quitting will disable notifications\n\n💡 Usage Tips:\n• Simply press Home button to exit app\n• iOS will manage background apps automatically\n• Keep app in background to receive reminders';
+  String get reminderIOSInstructions => '🍎 iOS notification settings:\n• Settings > Notifications > Bumble Count\n• Enable \"Allow Notifications\"\n• Set notification style: Banner or Alert\n• Enable sound and vibration\n\n⚠️ Important Note:\n• iOS local notifications depend on app process\n• Do not force quit app from task manager\n• Notifications work when app is in background or foreground\n• Force quitting will disable notifications\n\n💡 Usage Tips:\n• Simply press Home button to exit app\n• iOS will manage background apps automatically\n• Keep app in background to receive reminders';
 
   @override
-  String get reminderAndroidInstructions => 'If notifications don\'t work properly, check:\n• App is allowed to send notifications\n• Disable battery optimization/power saving for app\n• Allow app to run in background and auto-start\n• Android 12+ needs exact alarm permission\n\n📱 Xiaomi phone special settings:\n• Settings > App Management > Bee Accounting > Notification Management\n• Tap \"Recording Reminder\" channel\n• Set importance to \"Urgent\" or \"High\"\n• Enable \"Banner notifications\", \"Sound\", \"Vibration\"\n• Security Center > App Management > Permissions > Auto-start\n\n🔒 Lock background methods:\n• Find Bee Accounting in recent tasks\n• Pull down app card to show lock icon\n• Tap lock icon to prevent cleanup';
+  String get reminderAndroidInstructions => 'If notifications don\'t work properly, check:\n• App is allowed to send notifications\n• Disable battery optimization/power saving for app\n• Allow app to run in background and auto-start\n• Android 12+ needs exact alarm permission\n\n📱 Xiaomi phone special settings:\n• Settings > App Management > Bumble Count > Notification Management\n• Tap \"Recording Reminder\" channel\n• Set importance to \"Urgent\" or \"High\"\n• Enable \"Banner notifications\", \"Sound\", \"Vibration\"\n• Security Center > App Management > Permissions > Auto-start\n\n🔒 Lock background methods:\n• Find Bumble Count in recent tasks\n• Pull down app card to show lock icon\n• Tap lock icon to prevent cleanup';
 
   @override
   String get categoryDetailLoadFailed => 'Load failed';
@@ -3241,7 +3241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportCsvHeaderAttachments => 'Attachments';
 
   @override
-  String get exportShareText => 'BeeCount Export File';
+  String get exportShareText => 'Bumble Count Export File';
 
   @override
   String get exportSuccessTitle => 'Export Successful';
@@ -3638,7 +3638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateNotificationGuideStep1 => 'Go to System Settings > App Management';
 
   @override
-  String get updateNotificationGuideStep2 => 'Find \\\"BeeCount\\\" app';
+  String get updateNotificationGuideStep2 => 'Find \\\"Bumble Count\\\" app';
 
   @override
   String get updateNotificationGuideStep3 => 'Enable notification permissions';
@@ -4479,7 +4479,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateCorruptedFileMessage => 'The previously downloaded installation package is incomplete or corrupted. Delete and re-download?';
 
   @override
-  String get welcomeTitle => 'Welcome to BeeCount';
+  String get welcomeTitle => 'Welcome to Bumble Count';
 
   @override
   String get welcomeDescription => 'An accounting app that truly respects your privacy';
@@ -4509,7 +4509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeCloudSyncTitle => 'Optional Cloud Sync';
 
   @override
-  String get welcomeCloudSyncDescription => 'BeeCount supports multiple sync methods - your data, your control';
+  String get welcomeCloudSyncDescription => 'Bumble Count supports multiple sync methods - your data, your control';
 
   @override
   String get welcomeCloudSyncFeature1 => 'Completely offline usage, no cloud needed';
@@ -4593,7 +4593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iosWidgetStep2 => 'Tap the \"+\" button in upper left corner';
 
   @override
-  String get iosWidgetStep3 => 'Search and select \"BeeCount\"';
+  String get iosWidgetStep3 => 'Search and select \"Bumble Count\"';
 
   @override
   String get iosWidgetStep4 => 'Choose a size and add the widget to your Home Screen';
@@ -4605,7 +4605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get androidWidgetStep2 => 'Select \"Widgets\"';
 
   @override
-  String get androidWidgetStep3 => 'Find and long press \"BeeCount\" widget';
+  String get androidWidgetStep3 => 'Find and long press \"Bumble Count\" widget';
 
   @override
   String get androidWidgetStep4 => 'Drag to suitable position on home screen';
@@ -4614,7 +4614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutWidget => 'About Widget';
 
   @override
-  String get widgetDescription => 'Widgets show your latest ledger snapshot. When BeeCount follows the system, the widget can switch its language and appearance on the Home Screen.';
+  String get widgetDescription => 'Widgets show your latest ledger snapshot. When Bumble Count follows the system, the widget can switch its language and appearance on the Home Screen.';
 
   @override
   String get widgetQuickEntryTitle => 'Quick Entry';
@@ -4623,7 +4623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetQuickEntryDesc => 'On the medium Overview widget, tap the left side to add an expense or the right side to add income. Tap Quick Add to enter an expense. For a transfer, use beecount://new?type=transfer in Shortcuts.';
 
   @override
-  String get appName => 'BeeCount';
+  String get appName => 'Bumble Count';
 
   @override
   String get monthSuffix => '';
@@ -4707,10 +4707,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iosAutoShortcutStep2 => 'Add \"Take Screenshot\" action';
 
   @override
-  String get iosAutoShortcutStep3 => 'Search and add \"BeeCount - Auto Billing\" action';
+  String get iosAutoShortcutStep3 => 'Search and add \"Bumble Count - Auto Billing\" action';
 
   @override
-  String get iosAutoShortcutStep4 => 'Set the screenshot parameter of \"BeeCount\" to the previous \"Screenshot\"';
+  String get iosAutoShortcutStep4 => 'Set the screenshot parameter of \"Bumble Count\" to the previous \"Screenshot\"';
 
   @override
   String get iosAutoShortcutStep5 => '(Optional) Go to Settings > Accessibility > Touch > Back Tap, bind this shortcut';
@@ -5141,10 +5141,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareBillingDesc => 'Share a payment screenshot from Alipay/WeChat to bill it';
 
   @override
-  String get shareBillingGuide => 'When you see a payment screenshot in Alipay, WeChat, Photos, etc., tap \"Share\" and choose \"BeeCount\" to auto-recognize the amount, merchant, and time and create a transaction — no need to save the screenshot first.';
+  String get shareBillingGuide => 'When you see a payment screenshot in Alipay, WeChat, Photos, etc., tap \"Share\" and choose \"Bumble Count\" to auto-recognize the amount, merchant, and time and create a transaction — no need to save the screenshot first.';
 
   @override
-  String get shareBillingActionHint => 'Recognized automatically in the background after sharing — no need to open BeeCount';
+  String get shareBillingActionHint => 'Recognized automatically in the background after sharing — no need to open Bumble Count';
 
   @override
   String get automation => 'Automation';
@@ -5385,7 +5385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logShareSaveFailed => 'Couldn’t save the file. You can try again.';
 
   @override
-  String get logShareSubject => 'BeeCount logs';
+  String get logShareSubject => 'Bumble Count logs';
 
   @override
   String get configImportExportTitle => 'Config Import/Export';
@@ -5406,7 +5406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configExportSubtitle => 'Export current config to YAML file';
 
   @override
-  String get configExportShareSubject => 'BeeCount Config File';
+  String get configExportShareSubject => 'Bumble Count Config File';
 
   @override
   String get configExportSuccess => 'Config exported successfully';
@@ -6127,7 +6127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get donationDescription => 'Description';
 
   @override
-  String get donationDescriptionDetail => 'Thank you for using BeeCount! If this app helps you, feel free to buy the developer a coffee as encouragement. Your support is my motivation to keep improving.';
+  String get donationDescriptionDetail => 'Thank you for using Bumble Count! If this app helps you, feel free to buy the developer a coffee as encouragement. Your support is my motivation to keep improving.';
 
   @override
   String get donationNoFeatures => 'Note: Donations will not unlock any features. All features remain completely free.';
@@ -6497,7 +6497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tagShareSubject => 'BeeCount Tags Configuration';
+  String get tagShareSubject => 'Bumble Count Tags Configuration';
 
   @override
   String get tagShareFailed => 'Share failed';
@@ -7166,7 +7166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockBiometricDesc => 'Use Face ID or fingerprint to unlock';
 
   @override
-  String get appLockBiometricReason => 'Verify identity to unlock Bee Accounting';
+  String get appLockBiometricReason => 'Verify identity to unlock Bumble Count';
 
   @override
   String get appLockTimeout => 'Auto-lock Timeout';
@@ -7636,11 +7636,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedInviteWarning => '⚠️ Don\'t post invite codes to public groups / social. Anyone with the code can join. Revoke and regenerate from Members if leaked.';
 
   @override
-  String get sharedInviteInstruction => 'Send the code or short link to the other person. After they install BeeCount, they can tap the link or enter the code from \"Me → Join shared ledger\".';
+  String get sharedInviteInstruction => 'Send the code or short link to the other person. After they install Bumble Count, they can tap the link or enter the code from \"Me → Join shared ledger\".';
 
   @override
   String sharedInviteShareText(String ledger, String code, String url) {
-    return 'I\'m inviting you to BeeCount shared ledger \"$ledger\".\n\nCode: $code\nLink: $url\n\nTap the link, or open BeeCount → Me → Join shared ledger and enter this code.';
+    return 'I\'m inviting you to Bumble Count shared ledger \"$ledger\".\n\nCode: $code\nLink: $url\n\nTap the link, or open Bumble Count → Me → Join shared ledger and enter this code.';
   }
 
   @override
@@ -8539,7 +8539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annualReportNotAchieved => 'Not Achieved';
 
   @override
-  String get annualReportDownloadHint => 'Scan to download BeeCount and start bookkeeping';
+  String get annualReportDownloadHint => 'Scan to download Bumble Count and start bookkeeping';
 
   @override
   String get attachmentKeepOriginal => 'Keep Original Attachments';
@@ -8789,7 +8789,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharePosterAppText => 'BeeCount - Simple Ledger';
+  String get sharePosterAppText => 'Bumble Count - Simple Ledger';
 
   @override
   String get sharePosterDefaultLedgerName => 'Default Ledger';
@@ -8915,7 +8915,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get logExportTitle => '=== BeeCount log export ===';
+  String get logExportTitle => '=== Bumble Count log export ===';
 
   @override
   String logExportTime(String time) {
@@ -9085,10 +9085,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get v4HomeMonthShare => 'Share monthly summary';
 
   @override
-  String get v4HomeBrandShow => 'Show BeeCount branding';
+  String get v4HomeBrandShow => 'Show Bumble Count branding';
 
   @override
-  String get v4HomeBrandHide => 'Hide BeeCount branding';
+  String get v4HomeBrandHide => 'Hide Bumble Count branding';
 
   @override
   String get v4HomeMonthExpense => 'Monthly expenses';
@@ -10303,10 +10303,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudVersionRequireCloudTitle => 'BeeCount Cloud Upgrade Required';
 
   @override
-  String get cloudVersionRecommendAppTitle => 'Update BeeCount App';
+  String get cloudVersionRecommendAppTitle => 'Update Bumble Count App';
 
   @override
-  String get cloudVersionRequireAppTitle => 'BeeCount App Update Required';
+  String get cloudVersionRequireAppTitle => 'Bumble Count App Update Required';
 
   @override
   String get cloudVersionHomePauseCloudTitle => 'Sync Paused · Upgrade Cloud';
@@ -10326,12 +10326,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cloudVersionRecommendAppDesc(String target) {
-    return 'Your Cloud server is running a newer version. Update BeeCount App to v$target+ for the best matched experience.';
+    return 'Your Cloud server is running a newer version. Update Bumble Count App to v$target+ for the best matched experience.';
   }
 
   @override
   String cloudVersionRequireAppDesc(String server, String target) {
-    return 'Cloud v$server requires BeeCount App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
+    return 'Cloud v$server requires Bumble Count App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
   }
 
   @override
@@ -10346,7 +10346,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cloudVersionHomeRecommendAppDesc(String server, String target) {
-    return 'Cloud is now v$server. Update BeeCount App to v$target+ to stay matched.';
+    return 'Cloud is now v$server. Update Bumble Count App to v$target+ to stay matched.';
   }
 
   @override
@@ -10438,12 +10438,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cloudTestVersionRecommendApp(String version, String target) {
-    return 'Connected to BeeCount Cloud v$version. This server recommends BeeCount App v$target+.';
+    return 'Connected to BeeCount Cloud v$version. This server recommends Bumble Count App v$target+.';
   }
 
   @override
   String cloudTestVersionRequireApp(String version, String target) {
-    return 'Reached BeeCount Cloud v$version, which requires BeeCount App v$target+. Please update the app before syncing.';
+    return 'Reached BeeCount Cloud v$version, which requires Bumble Count App v$target+. Please update the app before syncing.';
   }
 
   @override

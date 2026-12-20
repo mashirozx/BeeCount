@@ -5385,7 +5385,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get logShareSaveFailed => 'Couldn’t save the file. You can try again.';
 
   @override
-  String get logShareSubject => 'BeeCount logs';
+  String get logShareSubject => 'Bumble Count logs';
 
   @override
   String get configImportExportTitle => '설정 가져오기/내보내기';
@@ -8539,7 +8539,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get annualReportNotAchieved => 'Not Achieved';
 
   @override
-  String get annualReportDownloadHint => 'Scan to download BeeCount and start bookkeeping';
+  String get annualReportDownloadHint => 'Scan to download Bumble Count and start bookkeeping';
 
   @override
   String get attachmentKeepOriginal => 'Keep Original Attachments';
@@ -8789,7 +8789,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get sharePosterAppText => 'BeeCount - Simple Ledger';
+  String get sharePosterAppText => 'Bumble Count - Simple Ledger';
 
   @override
   String get sharePosterDefaultLedgerName => 'Default Ledger';
@@ -8915,7 +8915,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get logExportTitle => '=== BeeCount log export ===';
+  String get logExportTitle => '=== Bumble Count log export ===';
 
   @override
   String logExportTime(String time) {
@@ -9085,10 +9085,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get v4HomeMonthShare => 'Share monthly summary';
 
   @override
-  String get v4HomeBrandShow => 'Show BeeCount branding';
+  String get v4HomeBrandShow => 'Show Bumble Count branding';
 
   @override
-  String get v4HomeBrandHide => 'Hide BeeCount branding';
+  String get v4HomeBrandHide => 'Hide Bumble Count branding';
 
   @override
   String get v4HomeMonthExpense => 'Monthly expenses';
@@ -10303,10 +10303,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudVersionRequireCloudTitle => 'BeeCount Cloud Upgrade Required';
 
   @override
-  String get cloudVersionRecommendAppTitle => 'Update BeeCount App';
+  String get cloudVersionRecommendAppTitle => 'Update Bumble Count App';
 
   @override
-  String get cloudVersionRequireAppTitle => 'BeeCount App Update Required';
+  String get cloudVersionRequireAppTitle => 'Bumble Count App Update Required';
 
   @override
   String get cloudVersionHomePauseCloudTitle => 'Sync Paused · Upgrade Cloud';
@@ -10326,12 +10326,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String cloudVersionRecommendAppDesc(String target) {
-    return 'Your Cloud server is running a newer version. Update BeeCount App to v$target+ for the best matched experience.';
+    return 'Your Cloud server is running a newer version. Update Bumble Count App to v$target+ for the best matched experience.';
   }
 
   @override
   String cloudVersionRequireAppDesc(String server, String target) {
-    return 'Cloud v$server requires BeeCount App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
+    return 'Cloud v$server requires Bumble Count App v$target+. Cloud sync is paused while local bookkeeping continues normally.';
   }
 
   @override
@@ -10346,7 +10346,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String cloudVersionHomeRecommendAppDesc(String server, String target) {
-    return 'Cloud is now v$server. Update BeeCount App to v$target+ to stay matched.';
+    return 'Cloud is now v$server. Update Bumble Count App to v$target+ to stay matched.';
   }
 
   @override
@@ -10438,12 +10438,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String cloudTestVersionRecommendApp(String version, String target) {
-    return 'Connected to BeeCount Cloud v$version. This server recommends BeeCount App v$target+.';
+    return 'Connected to BeeCount Cloud v$version. This server recommends Bumble Count App v$target+.';
   }
 
   @override
   String cloudTestVersionRequireApp(String version, String target) {
-    return 'Reached BeeCount Cloud v$version, which requires BeeCount App v$target+. Please update the app before syncing.';
+    return 'Reached BeeCount Cloud v$version, which requires Bumble Count App v$target+. Please update the app before syncing.';
   }
 
   @override

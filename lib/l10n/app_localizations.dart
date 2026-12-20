@@ -547,7 +547,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; BeeCount itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. Enabling means you consent to the data sharing above.'**
+  /// **'AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; Bumble Count itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. Enabling means you consent to the data sharing above.'**
   String get aiConsentBody;
 
   /// No description provided for @aiConsentAgree.
@@ -571,7 +571,7 @@ abstract class AppLocalizations {
   /// The application title
   ///
   /// In en, this message translates to:
-  /// **'Bee Accounting'**
+  /// **'Bumble Count'**
   String get appTitle;
 
   /// No description provided for @tabHome.
@@ -793,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceRecordingPermissionDeniedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Voice billing requires microphone permission. Please allow BeeCount to access the microphone in System Settings.'**
+  /// **'Voice billing requires microphone permission. Please allow Bumble Count to access the microphone in System Settings.'**
   String get voiceRecordingPermissionDeniedMessage;
 
   /// No description provided for @voiceRecordingStartFailed.
@@ -1063,7 +1063,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bee Accounting'**
+  /// **'Bumble Count'**
   String get homeAppTitle;
 
   /// No description provided for @homeSearch.
@@ -1603,7 +1603,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashAppName.
   ///
   /// In en, this message translates to:
-  /// **'Bee Accounting'**
+  /// **'Bumble Count'**
   String get splashAppName;
 
   /// No description provided for @splashSlogan.
@@ -2587,7 +2587,7 @@ abstract class AppLocalizations {
   /// No description provided for @mineSlogan.
   ///
   /// In en, this message translates to:
-  /// **'Bee Accounting, Every Penny Counts'**
+  /// **'Bumble Count, Every Penny Counts'**
   String get mineSlogan;
 
   /// No description provided for @mineDisplayNameEditTitle.
@@ -3109,7 +3109,7 @@ abstract class AppLocalizations {
   /// No description provided for @mineShareWithFriends.
   ///
   /// In en, this message translates to:
-  /// **'Share BeeCount with friends'**
+  /// **'Share Bumble Count with friends'**
   String get mineShareWithFriends;
 
   /// No description provided for @mineCopyPromoText.
@@ -3133,7 +3133,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharePosterAppName.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount'**
+  /// **'Bumble Count'**
   String get sharePosterAppName;
 
   /// No description provided for @sharePosterSlogan.
@@ -3283,7 +3283,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareGuidanceCopyText.
   ///
   /// In en, this message translates to:
-  /// **'Track my expenses with BeeCount - open source, free & ad-free! 🐝 Download: https://github.com/TNT-Likely/BeeCount'**
+  /// **'Track my expenses with Bumble Count - open source, free & ad-free! 🐝 Download: https://github.com/TNT-Likely/BeeCount'**
   String get shareGuidanceCopyText;
 
   /// No description provided for @shareGuidanceCopied.
@@ -4369,7 +4369,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount Category Configuration'**
+  /// **'Bumble Count Category Configuration'**
   String get categoryShareSubject;
 
   /// No description provided for @categoryShareFailed.
@@ -5479,13 +5479,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderIOSInstructions.
   ///
   /// In en, this message translates to:
-  /// **'🍎 iOS notification settings:\n• Settings > Notifications > Bee Accounting\n• Enable \"Allow Notifications\"\n• Set notification style: Banner or Alert\n• Enable sound and vibration\n\n⚠️ Important Note:\n• iOS local notifications depend on app process\n• Do not force quit app from task manager\n• Notifications work when app is in background or foreground\n• Force quitting will disable notifications\n\n💡 Usage Tips:\n• Simply press Home button to exit app\n• iOS will manage background apps automatically\n• Keep app in background to receive reminders'**
+  /// **'🍎 iOS notification settings:\n• Settings > Notifications > Bumble Count\n• Enable \"Allow Notifications\"\n• Set notification style: Banner or Alert\n• Enable sound and vibration\n\n⚠️ Important Note:\n• iOS local notifications depend on app process\n• Do not force quit app from task manager\n• Notifications work when app is in background or foreground\n• Force quitting will disable notifications\n\n💡 Usage Tips:\n• Simply press Home button to exit app\n• iOS will manage background apps automatically\n• Keep app in background to receive reminders'**
   String get reminderIOSInstructions;
 
   /// No description provided for @reminderAndroidInstructions.
   ///
   /// In en, this message translates to:
-  /// **'If notifications don\'t work properly, check:\n• App is allowed to send notifications\n• Disable battery optimization/power saving for app\n• Allow app to run in background and auto-start\n• Android 12+ needs exact alarm permission\n\n📱 Xiaomi phone special settings:\n• Settings > App Management > Bee Accounting > Notification Management\n• Tap \"Recording Reminder\" channel\n• Set importance to \"Urgent\" or \"High\"\n• Enable \"Banner notifications\", \"Sound\", \"Vibration\"\n• Security Center > App Management > Permissions > Auto-start\n\n🔒 Lock background methods:\n• Find Bee Accounting in recent tasks\n• Pull down app card to show lock icon\n• Tap lock icon to prevent cleanup'**
+  /// **'If notifications don\'t work properly, check:\n• App is allowed to send notifications\n• Disable battery optimization/power saving for app\n• Allow app to run in background and auto-start\n• Android 12+ needs exact alarm permission\n\n📱 Xiaomi phone special settings:\n• Settings > App Management > Bumble Count > Notification Management\n• Tap \"Recording Reminder\" channel\n• Set importance to \"Urgent\" or \"High\"\n• Enable \"Banner notifications\", \"Sound\", \"Vibration\"\n• Security Center > App Management > Permissions > Auto-start\n\n🔒 Lock background methods:\n• Find Bumble Count in recent tasks\n• Pull down app card to show lock icon\n• Tap lock icon to prevent cleanup'**
   String get reminderAndroidInstructions;
 
   /// No description provided for @categoryDetailLoadFailed.
@@ -6103,7 +6103,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportShareText.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount Export File'**
+  /// **'Bumble Count Export File'**
   String get exportShareText;
 
   /// No description provided for @exportSuccessTitle.
@@ -6829,7 +6829,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateNotificationGuideStep2.
   ///
   /// In en, this message translates to:
-  /// **'Find \\\"BeeCount\\\" app'**
+  /// **'Find \\\"Bumble Count\\\" app'**
   String get updateNotificationGuideStep2;
 
   /// No description provided for @updateNotificationGuideStep3.
@@ -8467,7 +8467,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to BeeCount'**
+  /// **'Welcome to Bumble Count'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeDescription.
@@ -8527,7 +8527,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCloudSyncDescription.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount supports multiple sync methods - your data, your control'**
+  /// **'Bumble Count supports multiple sync methods - your data, your control'**
   String get welcomeCloudSyncDescription;
 
   /// No description provided for @welcomeCloudSyncFeature1.
@@ -8695,7 +8695,7 @@ abstract class AppLocalizations {
   /// No description provided for @iosWidgetStep3.
   ///
   /// In en, this message translates to:
-  /// **'Search and select \"BeeCount\"'**
+  /// **'Search and select \"Bumble Count\"'**
   String get iosWidgetStep3;
 
   /// No description provided for @iosWidgetStep4.
@@ -8719,7 +8719,7 @@ abstract class AppLocalizations {
   /// No description provided for @androidWidgetStep3.
   ///
   /// In en, this message translates to:
-  /// **'Find and long press \"BeeCount\" widget'**
+  /// **'Find and long press \"Bumble Count\" widget'**
   String get androidWidgetStep3;
 
   /// No description provided for @androidWidgetStep4.
@@ -8737,7 +8737,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetDescription.
   ///
   /// In en, this message translates to:
-  /// **'Widgets show your latest ledger snapshot. When BeeCount follows the system, the widget can switch its language and appearance on the Home Screen.'**
+  /// **'Widgets show your latest ledger snapshot. When Bumble Count follows the system, the widget can switch its language and appearance on the Home Screen.'**
   String get widgetDescription;
 
   /// No description provided for @widgetQuickEntryTitle.
@@ -8755,7 +8755,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount'**
+  /// **'Bumble Count'**
   String get appName;
 
   /// No description provided for @monthSuffix.
@@ -8923,13 +8923,13 @@ abstract class AppLocalizations {
   /// No description provided for @iosAutoShortcutStep3.
   ///
   /// In en, this message translates to:
-  /// **'Search and add \"BeeCount - Auto Billing\" action'**
+  /// **'Search and add \"Bumble Count - Auto Billing\" action'**
   String get iosAutoShortcutStep3;
 
   /// No description provided for @iosAutoShortcutStep4.
   ///
   /// In en, this message translates to:
-  /// **'Set the screenshot parameter of \"BeeCount\" to the previous \"Screenshot\"'**
+  /// **'Set the screenshot parameter of \"Bumble Count\" to the previous \"Screenshot\"'**
   String get iosAutoShortcutStep4;
 
   /// No description provided for @iosAutoShortcutStep5.
@@ -9739,13 +9739,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareBillingGuide.
   ///
   /// In en, this message translates to:
-  /// **'When you see a payment screenshot in Alipay, WeChat, Photos, etc., tap \"Share\" and choose \"BeeCount\" to auto-recognize the amount, merchant, and time and create a transaction — no need to save the screenshot first.'**
+  /// **'When you see a payment screenshot in Alipay, WeChat, Photos, etc., tap \"Share\" and choose \"Bumble Count\" to auto-recognize the amount, merchant, and time and create a transaction — no need to save the screenshot first.'**
   String get shareBillingGuide;
 
   /// No description provided for @shareBillingActionHint.
   ///
   /// In en, this message translates to:
-  /// **'Recognized automatically in the background after sharing — no need to open BeeCount'**
+  /// **'Recognized automatically in the background after sharing — no need to open Bumble Count'**
   String get shareBillingActionHint;
 
   /// No description provided for @automation.
@@ -10207,7 +10207,7 @@ abstract class AppLocalizations {
   /// No description provided for @logShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount logs'**
+  /// **'Bumble Count logs'**
   String get logShareSubject;
 
   /// No description provided for @configImportExportTitle.
@@ -10249,7 +10249,7 @@ abstract class AppLocalizations {
   /// No description provided for @configExportShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount Config File'**
+  /// **'Bumble Count Config File'**
   String get configExportShareSubject;
 
   /// No description provided for @configExportSuccess.
@@ -11599,7 +11599,7 @@ abstract class AppLocalizations {
   /// No description provided for @donationDescriptionDetail.
   ///
   /// In en, this message translates to:
-  /// **'Thank you for using BeeCount! If this app helps you, feel free to buy the developer a coffee as encouragement. Your support is my motivation to keep improving.'**
+  /// **'Thank you for using Bumble Count! If this app helps you, feel free to buy the developer a coffee as encouragement. Your support is my motivation to keep improving.'**
   String get donationDescriptionDetail;
 
   /// No description provided for @donationNoFeatures.
@@ -12319,7 +12319,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount Tags Configuration'**
+  /// **'Bumble Count Tags Configuration'**
   String get tagShareSubject;
 
   /// No description provided for @tagShareFailed.
@@ -13585,7 +13585,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockBiometricReason.
   ///
   /// In en, this message translates to:
-  /// **'Verify identity to unlock Bee Accounting'**
+  /// **'Verify identity to unlock Bumble Count'**
   String get appLockBiometricReason;
 
   /// No description provided for @appLockTimeout.
@@ -14425,13 +14425,13 @@ abstract class AppLocalizations {
   /// No description provided for @sharedInviteInstruction.
   ///
   /// In en, this message translates to:
-  /// **'Send the code or short link to the other person. After they install BeeCount, they can tap the link or enter the code from \"Me → Join shared ledger\".'**
+  /// **'Send the code or short link to the other person. After they install Bumble Count, they can tap the link or enter the code from \"Me → Join shared ledger\".'**
   String get sharedInviteInstruction;
 
   /// No description provided for @sharedInviteShareText.
   ///
   /// In en, this message translates to:
-  /// **'I\'m inviting you to BeeCount shared ledger \"{ledger}\".\n\nCode: {code}\nLink: {url}\n\nTap the link, or open BeeCount → Me → Join shared ledger and enter this code.'**
+  /// **'I\'m inviting you to Bumble Count shared ledger \"{ledger}\".\n\nCode: {code}\nLink: {url}\n\nTap the link, or open Bumble Count → Me → Join shared ledger and enter this code.'**
   String sharedInviteShareText(String ledger, String code, String url);
 
   /// No description provided for @sharedMembersPageTitle.
@@ -16087,7 +16087,7 @@ abstract class AppLocalizations {
   /// No description provided for @annualReportDownloadHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan to download BeeCount and start bookkeeping'**
+  /// **'Scan to download Bumble Count and start bookkeeping'**
   String get annualReportDownloadHint;
 
   /// No description provided for @attachmentKeepOriginal.
@@ -16471,7 +16471,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharePosterAppText.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount - Simple Ledger'**
+  /// **'Bumble Count - Simple Ledger'**
   String get sharePosterAppText;
 
   /// No description provided for @sharePosterDefaultLedgerName.
@@ -16687,7 +16687,7 @@ abstract class AppLocalizations {
   /// No description provided for @logExportTitle.
   ///
   /// In en, this message translates to:
-  /// **'=== BeeCount log export ==='**
+  /// **'=== Bumble Count log export ==='**
   String get logExportTitle;
 
   /// No description provided for @logExportTime.
@@ -17011,13 +17011,13 @@ abstract class AppLocalizations {
   /// No description provided for @v4HomeBrandShow.
   ///
   /// In en, this message translates to:
-  /// **'Show BeeCount branding'**
+  /// **'Show Bumble Count branding'**
   String get v4HomeBrandShow;
 
   /// No description provided for @v4HomeBrandHide.
   ///
   /// In en, this message translates to:
-  /// **'Hide BeeCount branding'**
+  /// **'Hide Bumble Count branding'**
   String get v4HomeBrandHide;
 
   /// No description provided for @v4HomeMonthExpense.
@@ -19147,13 +19147,13 @@ abstract class AppLocalizations {
   /// No description provided for @cloudVersionRecommendAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'Update BeeCount App'**
+  /// **'Update Bumble Count App'**
   String get cloudVersionRecommendAppTitle;
 
   /// No description provided for @cloudVersionRequireAppTitle.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount App Update Required'**
+  /// **'Bumble Count App Update Required'**
   String get cloudVersionRequireAppTitle;
 
   /// No description provided for @cloudVersionHomePauseCloudTitle.
@@ -19183,13 +19183,13 @@ abstract class AppLocalizations {
   /// No description provided for @cloudVersionRecommendAppDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your Cloud server is running a newer version. Update BeeCount App to v{target}+ for the best matched experience.'**
+  /// **'Your Cloud server is running a newer version. Update Bumble Count App to v{target}+ for the best matched experience.'**
   String cloudVersionRecommendAppDesc(String target);
 
   /// No description provided for @cloudVersionRequireAppDesc.
   ///
   /// In en, this message translates to:
-  /// **'Cloud v{server} requires BeeCount App v{target}+. Cloud sync is paused while local bookkeeping continues normally.'**
+  /// **'Cloud v{server} requires Bumble Count App v{target}+. Cloud sync is paused while local bookkeeping continues normally.'**
   String cloudVersionRequireAppDesc(String server, String target);
 
   /// No description provided for @cloudVersionHomeRecommendCloudDesc.
@@ -19207,7 +19207,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudVersionHomeRecommendAppDesc.
   ///
   /// In en, this message translates to:
-  /// **'Cloud is now v{server}. Update BeeCount App to v{target}+ to stay matched.'**
+  /// **'Cloud is now v{server}. Update Bumble Count App to v{target}+ to stay matched.'**
   String cloudVersionHomeRecommendAppDesc(String server, String target);
 
   /// No description provided for @cloudVersionHomePauseAppDesc.
@@ -19351,13 +19351,13 @@ abstract class AppLocalizations {
   /// No description provided for @cloudTestVersionRecommendApp.
   ///
   /// In en, this message translates to:
-  /// **'Connected to BeeCount Cloud v{version}. This server recommends BeeCount App v{target}+.'**
+  /// **'Connected to BeeCount Cloud v{version}. This server recommends Bumble Count App v{target}+.'**
   String cloudTestVersionRecommendApp(String version, String target);
 
   /// No description provided for @cloudTestVersionRequireApp.
   ///
   /// In en, this message translates to:
-  /// **'Reached BeeCount Cloud v{version}, which requires BeeCount App v{target}+. Please update the app before syncing.'**
+  /// **'Reached BeeCount Cloud v{version}, which requires Bumble Count App v{target}+. Please update the app before syncing.'**
   String cloudTestVersionRequireApp(String version, String target);
 
   /// No description provided for @accountsEmptyTitle.
