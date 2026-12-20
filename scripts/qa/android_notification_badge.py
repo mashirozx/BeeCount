@@ -92,7 +92,7 @@ def prepare_avd(root):
     qa.write_json(root / 'manifest.json', m)
     source = qa.snapshot(root, m)
     build = source / 'android/app/build.gradle'
-    build.write_text(build.read_text().replace('applicationId = "com.tntlikely.beecount"',
+    build.write_text(build.read_text().replace('applicationId = "eu.mashiro.beecount"',
         'applicationId = "com.tntlikely.beecount.qa"').replace('"@string/app_name_test"', '"BeeCount QA"'))
     env = environment(root)
     avd_env = dict(env, JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home')
