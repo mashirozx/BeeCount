@@ -7,6 +7,7 @@ import '../data/repositories/base_repository.dart';
 import '../services/system/logger_service.dart';
 import '../skins/premium_skins.dart';
 import '../widget/widget_manager.dart';
+import '../widget/desktop_widget_style.dart';
 import '../providers.dart';
 
 final widgetManagerProvider = Provider<WidgetManager>((ref) => WidgetManager());
@@ -20,21 +21,24 @@ typedef _WidgetSettings = ({
   Color lightColor,
   Color darkColor,
   bool redForIncome,
+  WidgetMaterial material,
 });
 
 final _widgetSettings = Provider<_WidgetSettings>((ref) {
+  final override = ref.watch(widgetThemeColorProvider);
   final color = ref.watch(primaryColorProvider);
   final skin = ref.watch(headerSkinsEnabledProvider)
       ? ref.watch(premiumSkinsProvider).selectedSkin
       : null;
   return (
+    material: ref.watch(widgetMaterialProvider),
     repository: ref.watch(repositoryProvider),
     ledgerId: ref.watch(currentLedgerIdProvider),
     baseCurrency: ref.watch(baseCurrencyProvider),
     locale: ref.watch(languageProvider),
     theme: ref.watch(themeModeProvider),
-    lightColor: skin?.colors(Brightness.light).accent ?? color,
-    darkColor: skin?.colors(Brightness.dark).accent ?? color,
+    lightColor: override ?? skin?.colors(Brightness.light).accent ?? color,
+    darkColor: override ?? skin?.colors(Brightness.dark).accent ?? color,
     redForIncome: ref.watch(incomeExpenseColorSchemeProvider),
   );
 });
@@ -81,5 +85,6 @@ Future<void> _update(WidgetManager manager, _WidgetSettings settings,
       themeMode: settings.theme,
       redForIncome: settings.redForIncome,
       baseCurrency: settings.baseCurrency,
+      material: settings.material,
       warmUpAllSpecs: warmUp,
     );

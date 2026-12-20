@@ -99,6 +99,11 @@ void main() {
     expect(find.byType(BeeDialog), findsNothing);
   }
 
+  testWidgets('个性化设置不再显示小部件主题色', (t) async {
+    await mount(t);
+    expect(find.text(l(t).widgetThemeColor), findsNothing);
+  });
+
   testWidgets('原设置与新增材质入口保持四组、紧凑间距和即时偏好', (t) async {
     await mount(t);
     expect(t.getSize(find.byType(BeeSurface).first).height, lessThan(360),

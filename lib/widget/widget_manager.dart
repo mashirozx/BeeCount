@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../services/system/logger_service.dart';
 import 'views/monthly_entry_view.dart';
 import 'widget_appearance.dart';
+import 'desktop_widget_style.dart';
 import 'widget_render_content.dart';
 import 'widget_data_service.dart';
 import 'widget_spec.dart';
@@ -107,6 +108,7 @@ class WidgetManager {
     bool redForIncome = true,
     String baseCurrency = 'CNY',
     bool warmUpAllSpecs = false,
+    WidgetMaterial material = defaultWidgetMaterial,
   }) {
     _warmUpPending |= warmUpAllSpecs;
     _pending = (warmUp) => _update(
@@ -125,6 +127,7 @@ class WidgetManager {
           darkThemeColor ?? themeColor,
           redForIncome,
           warmUp,
+          Platform.isAndroid ? material : defaultWidgetMaterial,
         );
     return _updating ??= Future.microtask(_drainUpdates);
   }
@@ -147,8 +150,14 @@ class WidgetManager {
     }
   }
 
-  Future<void> _update(WidgetGatherBatch batch, WidgetAppearance appearance,
-      Color lightColor, Color darkColor, bool redForIncome, bool warmUp) async {
+  Future<void> _update(
+      WidgetGatherBatch batch,
+      WidgetAppearance appearance,
+      Color lightColor,
+      Color darkColor,
+      bool redForIncome,
+      bool warmUp,
+      WidgetMaterial material) async {
     final installed = await _resolveSpecsToRender();
     final specs = warmUp ? orderCatalogForWarmUp(installed) : installed;
     if (specs.isEmpty) return;
@@ -183,12 +192,16 @@ class WidgetManager {
           Future<bool> cache(String key, WidgetRenderContent face) =>
               cacheWidgetAppearance(
                 imageKey: key,
-                fingerprint: face.fingerprint,
+                fingerprint:
+                    '${face.fingerprint}:${material.opacity}:${material.frost}',
                 appearance: appearance,
                 render: (fileKey, variant) {
                   final dark = variant.brightness == Brightness.dark;
                   return _renderView(
-                    face.build(lookupAppLocalizations(variant.locale), dark),
+                    WidgetMaterialScope(
+                        material: material,
+                        child: face.build(
+                            lookupAppLocalizations(variant.locale), dark)),
                     key: fileKey,
                     logicalSize: size,
                     themeColor: dark ? darkColor : lightColor,

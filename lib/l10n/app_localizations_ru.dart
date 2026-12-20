@@ -725,6 +725,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get desktopIconSettings => 'Home screen icon widget settings';
 
   @override
+  String get widgetMaterialHint => 'Applies to all widgets except the icon. Frost uses texture and light, not wallpaper blur.';
+
+  @override
   String get monthlyEntryExpense => 'Add expense';
 
   @override
@@ -2772,6 +2775,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get categoryIncomeProvidentFund => 'Жилфонд-Снятие-Проценты';
+
+  @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
 
   @override
   String get personalizeTitle => 'Цвет темы';
@@ -4844,6 +4856,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get welcomeCloudSyncFeature3 => 'Или выберите iCloud / WebDAV / Supabase / S3';
+
+  @override
+  String get desktopWidgetSettings => 'Home screen widget settings';
 
   @override
   String get desktopIconGroup => 'Home screen icon settings';

@@ -1088,47 +1088,64 @@ void main() {
         isIOS ? findsNothing : findsOneWidget,
       );
 
+      final settings = find.text(l.desktopWidgetSettings);
+      if (!isIOS) {
+        await reveal(t, settings);
+        final galleryTitle = find.text(l.widgetGalleryTitle);
+        expect(galleryTitle, findsOneWidget);
+        expect(
+            t.getTopLeft(settings).dy, lessThan(t.getTopLeft(galleryTitle).dy));
+      } else {
+        expect(settings, findsNothing);
+      }
+
+      Future<void> rewindGallery() async {
+        t
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .jumpTo(0);
+        await t.pump();
+      }
+
+      Future<void> tapGalleryControl(String key) async {
+        await rewindGallery();
+        final control = find.byKey(ValueKey(key));
+        await reveal(t, control);
+        await t.tap(control);
+        await flush(t, cycles: 3);
+      }
+
       // 舞台底色切换（壁纸底 <-> 纯白底）
-      await reveal(t, find.byKey(const ValueKey('widget-stage-toggle')));
-      await t.tap(find.byKey(const ValueKey('widget-stage-white')));
-      await flush(t, cycles: 2);
-      expect(
-        t
-            .widget<BeeMaintenanceWidgetCard>(
-                find.byKey(const ValueKey('widget-card-glance')))
-            .whiteStage,
-        isTrue,
-      );
-      await t.tap(find.byKey(const ValueKey('widget-stage-wallpaper')));
-      await flush(t, cycles: 2);
-      expect(
-        t
-            .widget<BeeMaintenanceWidgetCard>(
-                find.byKey(const ValueKey('widget-card-glance')))
-            .whiteStage,
-        isFalse,
-      );
+      await tapGalleryControl('widget-filter-flow');
+      final stageCard = find.byKey(
+          ValueKey(isIOS ? 'widget-card-glance' : 'widget-card-monthly-entry'));
+      await tapGalleryControl('widget-stage-white');
+      await reveal(t, stageCard);
+      expect(t.widget<BeeMaintenanceWidgetCard>(stageCard).whiteStage, isTrue);
+      await tapGalleryControl('widget-stage-wallpaper');
+      await reveal(t, stageCard);
+      expect(t.widget<BeeMaintenanceWidgetCard>(stageCard).whiteStage, isFalse);
 
       // 分类筛选（收支明细 / 资产预算 / 快捷与习惯 -> 全部）
-      await reveal(t, find.byKey(const ValueKey('widget-filter-asset')));
-      await t.tap(find.byKey(const ValueKey('widget-filter-asset')));
-      await flush(t, cycles: 3);
-      expect(find.byKey(const ValueKey('widget-card-netWorth')), findsOneWidget);
+      await tapGalleryControl('widget-filter-asset');
+      final netWorth = find.byKey(const ValueKey('widget-card-netWorth'));
+      await reveal(t, netWorth);
+      expect(netWorth, findsOneWidget);
       expect(find.byKey(const ValueKey('widget-card-glance')), findsNothing);
-      expect(find.byKey(const ValueKey('widget-card-quickAdd')), findsNothing);
+      final quickAdd = find.byKey(const ValueKey('widget-card-quickAdd'));
+      expect(quickAdd, findsNothing);
 
-      await t.tap(find.byKey(const ValueKey('widget-filter-flow')));
-      await flush(t, cycles: 3);
-      expect(find.byKey(const ValueKey('widget-card-glance')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget-card-netWorth')), findsNothing);
+      await tapGalleryControl('widget-filter-flow');
+      await reveal(t, stageCard);
+      expect(stageCard, findsOneWidget);
+      expect(netWorth, findsNothing);
 
-      await t.tap(find.byKey(const ValueKey('widget-filter-habit')));
-      await flush(t, cycles: 3);
-      expect(find.byKey(const ValueKey('widget-card-quickAdd')), findsOneWidget);
-      expect(find.byKey(const ValueKey('widget-card-glance')), findsNothing);
+      await tapGalleryControl('widget-filter-habit');
+      await reveal(t, quickAdd);
+      expect(quickAdd, findsOneWidget);
+      expect(stageCard, findsNothing);
 
-      await t.tap(find.byKey(const ValueKey('widget-filter-all')));
-      await flush(t, cycles: 3);
+      await tapGalleryControl('widget-filter-all');
 
       // 遍历 8 类聚合卡片并逐一切换每个尺寸选项，验证全部 14 个规格与 8 种视图
       const orderedTypes = [
@@ -1147,7 +1164,8 @@ void main() {
         final configure = find.text(l.commonConfigure);
         await reveal(t, configure);
         expect(configure, findsOneWidget);
-        final monthlyFinder = find.byKey(const ValueKey('widget-card-monthly-entry'));
+        final monthlyFinder =
+            find.byKey(const ValueKey('widget-card-monthly-entry'));
         await reveal(t, monthlyFinder);
         final monthly = t.widget<BeeMaintenanceWidgetCard>(monthlyFinder);
         cards['${monthly.title}|${monthly.sizeLabel}'] = monthly.previewSize;

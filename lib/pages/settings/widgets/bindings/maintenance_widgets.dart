@@ -8,7 +8,8 @@ import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/glass_launcher_settings.dart';
 import '../glass_launcher_settings_page.dart';
 import '../../../../widget/widget_spec.dart';
-import '../../../../widget/views/monthly_entry_view.dart';
+import '../../../../widget/desktop_widget_style.dart';
+import '../widget_style_page.dart';
 import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
@@ -74,13 +75,19 @@ class _MaintenanceWidgetsControlsState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final primaryColor = ref.watch(displaySkinPrimaryColorProvider);
     final redForIncome = ref.watch(incomeExpenseColorSchemeProvider);
     final dark = BeeTokens.isDark(context);
     final platform = ref.watch(maintenancePlatformProvider);
     final android = platform == TargetPlatform.android;
     final visibleTypes = _visibleTypes;
 
+    final primaryColor = android
+        ? widgetPreviewAccent(ref)
+        : ref.watch(displaySkinPrimaryColorProvider);
+    final icon = android
+        ? ref.watch(glassLauncherSettingsProvider).valueOrNull ??
+            const GlassLauncherSettings()
+        : const GlassLauncherSettings();
     Widget configure(String label, Widget page, {String? status}) => Semantics(
         label: label,
         child: InkWell(
@@ -97,103 +104,113 @@ class _MaintenanceWidgetsControlsState
                   const SizedBox(width: 8),
                   const BeeLineIcon('ChevronRight', size: 16)
                 ]))));
-    return V4PageScaffold(
-      body: Column(
-        children: [
-          BeePageHeader(
-            title: l10n.widgetManagement,
-            subtitle: l10n.widgetManagementDesc,
-            leading: const BackButton(),
-          ),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.0.scaled(context, ref),
-                vertical: 8.0.scaled(context, ref),
-              ),
-              children: [
-                // 置顶可折叠添加指引（默认展开）
-                _buildAddGuideSection(context, l10n, platform),
-                SizedBox(height: 14.0.scaled(context, ref)),
-
-                // 画廊标题与舞台底色切换
-                _buildGalleryHeader(context, l10n),
-                SizedBox(height: 8.0.scaled(context, ref)),
-
-                // 分类筛选标签
-                _buildCategoryFilters(l10n, android: android),
-                SizedBox(height: 10.0.scaled(context, ref)),
-
-                if (android && (_category == _WidgetCategoryFilter.all ||
-                    _category == _WidgetCategoryFilter.habit)) ...[
-                  BeeMaintenanceCard(
-                      child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${l10n.desktopIconTitle} · 1 × 1',
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 5),
-                      Text(l10n.desktopIconDesc,
-                          style: Theme.of(context).textTheme.bodySmall),
-                      const SizedBox(height: 12),
-                      GlassLauncherPreview(ref
-                              .watch(glassLauncherSettingsProvider)
-                              .valueOrNull ??
-                          const GlassLauncherSettings()),
-                      configure(l10n.desktopIconSettings,
-                          const DesktopWidgetSettingsPage()),
-                    ],
-                  )),
-                  const SizedBox(height: 12),
-                ],
-                if (android && (_category == _WidgetCategoryFilter.all ||
-                    _category == _WidgetCategoryFilter.flow)) ...[
-                  BeeMaintenanceWidgetCard(
-                      key: const ValueKey('widget-card-monthly-entry'),
-                      title: l10n.monthlyEntryTitle,
-                      subtitle: l10n.monthlyEntryDesc,
-                      sizeLabel: l10n.widgetSizeSmall,
-                      previewSize: WidgetSpec.glanceSmall.logicalSize,
-                      preview: MonthlyEntryView(
-                          l: l10n,
-                          month: DateTime(2026, 12),
-                          amount: 3268.5,
-                          todayAmount: 128.5,
-                          currency:
-                              l10n.localeName.startsWith('zh') ? 'CNY' : 'USD',
-                          income: false,
-                          open: false,
-                          dark: dark,
-                          color: primaryColor)),
-                  const SizedBox(height: 12),
-                ],
-                // 按 8 类聚合的组件卡片（支持卡内切尺寸）
-                for (var i = 0; i < visibleTypes.length; i++) ...[
-                  _galleryCard(
-                    l10n,
-                    visibleTypes[i],
-                    android: android,
-                    color: primaryColor,
-                    dark: dark,
-                    redForIncome: redForIncome,
-                  ),
-                  if (i != visibleTypes.length - 1)
-                    SizedBox(height: 12.0.scaled(context, ref)),
-                ],
-                SizedBox(height: 16.0.scaled(context, ref)),
-
-                // 快捷记账说明
-                _buildQuickEntrySection(l10n),
-                SizedBox(height: 12.0.scaled(context, ref)),
-
-                // 说明文字
-                _buildDescriptionSection(l10n),
-                SizedBox(height: 12.0.scaled(context, ref)),
-              ],
+    return WidgetMaterialScope(
+      material:
+          android ? ref.watch(widgetMaterialProvider) : defaultWidgetMaterial,
+      child: V4PageScaffold(
+        body: Column(
+          children: [
+            BeePageHeader(
+              title: l10n.widgetManagement,
+              subtitle: l10n.widgetManagementDesc,
+              leading: const BackButton(),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.0.scaled(context, ref),
+                  vertical: 8.0.scaled(context, ref),
+                ),
+                children: [
+                  // 置顶可折叠添加指引（默认展开）
+                  _buildAddGuideSection(context, l10n, platform),
+                  SizedBox(height: 14.0.scaled(context, ref)),
+
+                  if (android) ...[
+                    BeeMaintenanceCard(
+                      padding: EdgeInsets.zero,
+                      child: BeeMenuRow(
+                        title: l10n.desktopWidgetSettings,
+                        leading:
+                            const BeeLineIcon('SlidersHorizontal', size: 21),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const WidgetStylePage()),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // 画廊标题与舞台底色切换
+                  _buildGalleryHeader(context, l10n),
+                  SizedBox(height: 8.0.scaled(context, ref)),
+
+                  // 分类筛选标签
+                  _buildCategoryFilters(l10n, android: android),
+                  SizedBox(height: 10.0.scaled(context, ref)),
+
+                  if (android &&
+                      (_category == _WidgetCategoryFilter.all ||
+                          _category == _WidgetCategoryFilter.habit)) ...[
+                    BeeMaintenanceCard(
+                        child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${l10n.desktopIconTitle} · 1 × 1',
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 5),
+                        Text(l10n.desktopIconDesc,
+                            style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: 12),
+                        GlassLauncherPreview(icon),
+                        configure(l10n.desktopIconSettings,
+                            const DesktopWidgetSettingsPage()),
+                      ],
+                    )),
+                    const SizedBox(height: 12),
+                  ],
+                  if (android &&
+                      (_category == _WidgetCategoryFilter.all ||
+                          _category == _WidgetCategoryFilter.flow)) ...[
+                    BeeMaintenanceWidgetCard(
+                        key: const ValueKey('widget-card-monthly-entry'),
+                        whiteStage: _whiteStage,
+                        title: l10n.monthlyEntryTitle,
+                        subtitle: l10n.monthlyEntryDesc,
+                        sizeLabel: l10n.widgetSizeSmall,
+                        previewSize: WidgetSpec.glanceSmall.logicalSize,
+                        preview: monthlyPreview(l10n, dark, primaryColor)),
+                    const SizedBox(height: 12),
+                  ],
+                  // 按 8 类聚合的组件卡片（支持卡内切尺寸）
+                  for (var i = 0; i < visibleTypes.length; i++) ...[
+                    _galleryCard(
+                      l10n,
+                      visibleTypes[i],
+                      android: android,
+                      color: primaryColor,
+                      dark: dark,
+                      redForIncome: redForIncome,
+                    ),
+                    if (i != visibleTypes.length - 1)
+                      SizedBox(height: 12.0.scaled(context, ref)),
+                  ],
+                  SizedBox(height: 16.0.scaled(context, ref)),
+
+                  // 快捷记账说明
+                  _buildQuickEntrySection(l10n),
+                  SizedBox(height: 12.0.scaled(context, ref)),
+
+                  // 说明文字
+                  _buildDescriptionSection(l10n),
+                  SizedBox(height: 12.0.scaled(context, ref)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

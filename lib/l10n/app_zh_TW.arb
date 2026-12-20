@@ -2514,7 +2514,7 @@
     "widgetPreview": "小組件預覽",
     "widgetPreviewDesc": "小組件會自動顯示當前帳本的實際數據，主題色跟隨應用設置",
     "widgetGalleryTitle": "組件庫",
-    "widgetGalleryDesc": "以下為示例效果，實際將顯示目前帳本的真實資料，主題色跟隨 App 設定",
+    "widgetGalleryDesc": "以下為範例效果，加入主畫面後將顯示目前帳本的資料。",
     "widgetGalleryGlanceTitle": "收支速覽",
     "widgetGalleryGlanceDesc": "今日和本月收支一目了然",
     "widgetGalleryNetWorthDesc": "總資產、總負債與淨值趨勢",
@@ -5237,5 +5237,10 @@
     "desktopIconSave": "儲存設定",
     "desktopIconLabel": "嗡嗡帳",
     "desktopIconSaveFailed": "儲存或更新失敗，請重試",
-    "desktopIconSettings": "桌面圖示小工具設定"
+    "desktopIconSettings": "桌面圖示小工具設定",
+    "widgetThemeColor": "小組件主題色",
+    "widgetThemeFollowApp": "跟隨應用",
+    "widgetThemeFollowAppHint": "使用應用或皮膚的主題色",
+    "desktopWidgetSettings": "桌面小工具設定",
+    "widgetMaterialHint": "適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。"
 }
