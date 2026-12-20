@@ -19591,13 +19591,13 @@ abstract class AppLocalizations {
   /// No description provided for @githubBenefitRewardsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Community honors & skins'**
+  /// **'Community honors'**
   String get githubBenefitRewardsTitle;
 
   /// No description provided for @githubBenefitRewardsValue.
   ///
   /// In en, this message translates to:
-  /// **'Halo · Skins · Poster seal'**
+  /// **'Halo · Badge · Poster seal'**
   String get githubBenefitRewardsValue;
 
   /// No description provided for @githubStarredMain.
@@ -19765,7 +19765,7 @@ abstract class AppLocalizations {
   /// No description provided for @githubUnbindMessage.
   ///
   /// In en, this message translates to:
-  /// **'This removes the locally saved token and resets any active community skins or honor decorations.'**
+  /// **'Unlinking removes the saved token and resets honor decorations. Your skin stays the same.'**
   String get githubUnbindMessage;
 
   /// No description provided for @githubUnbindConfirm.
@@ -19891,7 +19891,7 @@ abstract class AppLocalizations {
   /// No description provided for @githubHonorTiersSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Earned through code contributions and project support; unlocks matching halos, badges, poster chops, and skins.'**
+  /// **'Code contributions and project support unlock halos, badges and poster seals. Community skins are available to everyone.'**
   String get githubHonorTiersSubtitle;
 
   /// No description provided for @githubHonorTierCurrentHighest.
@@ -19963,19 +19963,19 @@ abstract class AppLocalizations {
   /// No description provided for @githubHonorRewardCode.
   ///
   /// In en, this message translates to:
-  /// **'Celadon/Indigo halo · Woodblock Lamp skin · Contributor chop'**
+  /// **'Celadon/Indigo halo · Contributor chop'**
   String get githubHonorRewardCode;
 
   /// No description provided for @githubHonorRewardDonation.
   ///
   /// In en, this message translates to:
-  /// **'Amber gold halo · Honey Jar skin · Supporter chop'**
+  /// **'Amber gold halo · Supporter chop'**
   String get githubHonorRewardDonation;
 
   /// No description provided for @githubHonorRewardCoCreator.
   ///
   /// In en, this message translates to:
-  /// **'Double crown halo · All 3 collector skins · Vermilion Co-Creator chop'**
+  /// **'Double crown halo · Vermilion Co-Creator chop'**
   String get githubHonorRewardCoCreator;
 
   /// No description provided for @v4InsightsCustomRangeTitle.

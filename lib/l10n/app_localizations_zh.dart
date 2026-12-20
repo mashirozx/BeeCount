@@ -10483,10 +10483,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubBenefitDonationValue => '自动匹配支持者名单';
 
   @override
-  String get githubBenefitRewardsTitle => '社区荣誉与典藏皮肤';
+  String get githubBenefitRewardsTitle => '社区荣誉';
 
   @override
-  String get githubBenefitRewardsValue => '光环 · 皮肤 · 落款印';
+  String get githubBenefitRewardsValue => '光环 · 徽章 · 落款印';
 
   @override
   String get githubStarredMain => '已 Star 主仓库';
@@ -10576,7 +10576,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubUnbindTitle => '解除 GitHub 关联';
 
   @override
-  String get githubUnbindMessage => '解绑后将清除本机保存的 Token，已启用的社区典藏皮肤与荣誉装饰将自动恢复默认。';
+  String get githubUnbindMessage => '解绑后将清除本机保存的 Token 并重置荣誉装饰，当前皮肤不变。';
 
   @override
   String get githubUnbindConfirm => '确认解绑';
@@ -10647,7 +10647,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubHonorTiersTitle => '社区荣誉等级体系';
 
   @override
-  String get githubHonorTiersSubtitle => '按代码贡献与项目支持双轨累计；达成后自动解锁对应头像光环、徽章、落款印与典藏皮肤。';
+  String get githubHonorTiersSubtitle => '代码贡献与项目支持可解锁对应的头像光环、徽章和落款印。典藏皮肤向所有人开放。';
 
   @override
   String get githubHonorTierCurrentHighest => '当前 · 最高等级';
@@ -10683,13 +10683,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get githubHonorRewardStargazer => '星点虚线环 · 社区星友徽章';
 
   @override
-  String get githubHonorRewardCode => '青瓷/靛青环 · 解锁「青灯刻木」皮肤 · 筑巢落款印';
+  String get githubHonorRewardCode => '青瓷/靛青环 · 筑巢落款印';
 
   @override
-  String get githubHonorRewardDonation => '琥珀金环 · 解锁「松间采蜜」皮肤 · 暖蜜落款印';
+  String get githubHonorRewardDonation => '琥珀金环 · 暖蜜落款印';
 
   @override
-  String get githubHonorRewardCoCreator => '双层金青皇冠环 · 解锁全部 3 套典藏皮肤 · 共创朱砂落款印';
+  String get githubHonorRewardCoCreator => '双层金青皇冠环 · 共创朱砂落款印';
 
   @override
   String get v4InsightsCustomRangeTitle => '自定义时间';
@@ -21380,10 +21380,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get githubBenefitDonationValue => '自動比對支持者名單';
 
   @override
-  String get githubBenefitRewardsTitle => '社群榮譽與典藏皮膚';
+  String get githubBenefitRewardsTitle => '社群榮譽';
 
   @override
-  String get githubBenefitRewardsValue => '光環 · 皮膚 · 落款印';
+  String get githubBenefitRewardsValue => '光環 · 徽章 · 落款印';
 
   @override
   String get githubStarredMain => '已 Star 主倉庫';
@@ -21473,7 +21473,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get githubUnbindTitle => '解除 GitHub 連結';
 
   @override
-  String get githubUnbindMessage => '解除後將清除本機儲存的 Token，已啟用的社群典藏皮膚與榮譽裝飾將自動恢復預設。';
+  String get githubUnbindMessage => '解除綁定後將清除本機儲存的 Token 並重設榮譽裝飾，目前的皮膚不變。';
 
   @override
   String get githubUnbindConfirm => '確認解除';
@@ -21544,7 +21544,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get githubHonorTiersTitle => '社群榮譽等級體系';
 
   @override
-  String get githubHonorTiersSubtitle => '依程式碼貢獻與專案支持雙軌累計；達成後自動解鎖對應頭像光環、徽章、落款印與典藏皮膚。';
+  String get githubHonorTiersSubtitle => '程式碼貢獻與專案支持可解鎖對應的頭像光環、徽章和落款印。典藏皮膚開放給所有人使用。';
 
   @override
   String get githubHonorTierCurrentHighest => '目前 · 最高等級';
@@ -21580,13 +21580,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get githubHonorRewardStargazer => '星點虛線環 · 社群星友徽章';
 
   @override
-  String get githubHonorRewardCode => '青瓷/靛青環 · 解鎖「青燈刻木」皮膚 · 築巢落款印';
+  String get githubHonorRewardCode => '青瓷/靛青環 · 築巢落款印';
 
   @override
-  String get githubHonorRewardDonation => '琥珀金環 · 解鎖「松間採蜜」皮膚 · 暖蜜落款印';
+  String get githubHonorRewardDonation => '琥珀金環 · 暖蜜落款印';
 
   @override
-  String get githubHonorRewardCoCreator => '雙層金青皇冠環 · 解鎖全部 3 套典藏皮膚 · 共創硃砂落款印';
+  String get githubHonorRewardCoCreator => '雙層金青皇冠環 · 共創硃砂落款印';
 
   @override
   String get v4InsightsCustomRangeTitle => '自訂時間';
