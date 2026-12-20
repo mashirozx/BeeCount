@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""生成 Android 13+ 的镂空主题图标。
+"""从已抠图的玻璃前景生成小组件素材，保留 Android 13+ 的镂空主题图标。
 
 运行 python3 scripts/gen_adaptive_icons.py 后执行 dart run flutter_launcher_icons。
+原始前景 assets/icon/glass_master.png 不由脚本覆盖。
 """
 
 from pathlib import Path
@@ -138,10 +139,16 @@ def gen_preview(mono):
 
 def main():
     # 全彩启动器直接使用 launcher_yellow.png，不对原图预裁圆角。
+    with Image.open(OUT_DIR / "glass_master.png") as fg:
+        glass = fg.crop(fg.getchannel("A").getbbox()).resize((320, 320), Image.LANCZOS)
+        glass.save(OUT_DIR / "glass_widget.png", optimize=True)
+        native = ROOT / "android/app/src/main/res/drawable-nodpi"
+        native.mkdir(exist_ok=True)
+        glass.save(native / "glass_widget.png", optimize=True)
     mono = gen_monochrome()
     mono.save(OUT_DIR / "adaptive_monochrome.png")
     gen_preview(mono).save(OUT_DIR / "preview_themed.png")
-    print("✓ adaptive_monochrome / preview_themed →", OUT_DIR)
+    print("✓ glass_widget / adaptive_monochrome / preview_themed →", OUT_DIR)
 
 
 if __name__ == "__main__":

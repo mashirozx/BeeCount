@@ -46,4 +46,6 @@
     <string name="widget_monthly_income">收入</string>
     <string name="widget_monthly_add_expense">记支出</string>
     <string name="widget_monthly_add_income">记收入</string>
+    <string name="widget_glass_name">桌面图标</string>
+    <string name="widget_glass_description">轻点液态玻璃图标，打开嗡嗡账</string>
 </resources>

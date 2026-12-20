@@ -647,6 +647,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transactionDeleteUnavailable => '账目已变更或无操作权限。';
 
   @override
+  String get desktopIconSettings => '桌面图标小组件配置';
+
+  @override
   String get monthlyEntryExpense => '记支出';
 
   @override
@@ -4528,6 +4531,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get welcomeCloudSyncFeature3 => 'iCloud / WebDAV / Supabase / S3 任选';
+
+  @override
+  String get desktopIconGroup => '桌面图标配置';
+
+  @override
+  String get desktopIconTitle => '桌面图标';
+
+  @override
+  String get desktopIconDesc => '轻点液态玻璃图标，打开嗡嗡账';
+
+  @override
+  String get desktopIconSize => '图标大小';
+
+  @override
+  String get desktopIconShowLabel => '显示应用名称';
+
+  @override
+  String get desktopIconTextSize => '文字大小';
+
+  @override
+  String get desktopIconOffset => '顶部偏移';
+
+  @override
+  String get desktopIconShadow => '文字阴影强度';
+
+  @override
+  String get desktopShadowOff => '无';
+
+  @override
+  String get desktopShadowLow => '弱';
+
+  @override
+  String get desktopShadowMedium => '中';
+
+  @override
+  String get desktopShadowHigh => '强';
+
+  @override
+  String get desktopIconGap => '图标与文字间距';
+
+  @override
+  String get desktopIconHint => '设置适用于所有 1 × 1 桌面图标。空间不足时，图标会自动缩小。';
+
+  @override
+  String get desktopIconReset => '恢复默认';
+
+  @override
+  String get desktopIconSave => '保存配置';
+
+  @override
+  String get desktopIconLabel => '嗡嗡账';
+
+  @override
+  String get desktopIconSaveFailed => '保存或刷新失败，请重试';
 
   @override
   String get widgetManagement => '桌面小组件';
@@ -11733,6 +11790,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get transactionDeleteUnavailable => '帳目已變更或無操作權限。';
 
   @override
+  String get desktopIconSettings => '桌面圖示小工具設定';
+
+  @override
   String get monthlyEntryExpense => '記支出';
 
   @override
@@ -15614,6 +15674,60 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get welcomeCloudSyncFeature3 => 'iCloud / WebDAV / Supabase / S3 任選';
+
+  @override
+  String get desktopIconGroup => '桌面圖示設定';
+
+  @override
+  String get desktopIconTitle => '桌面圖示';
+
+  @override
+  String get desktopIconDesc => '輕點液態玻璃圖示，開啟嗡嗡帳';
+
+  @override
+  String get desktopIconSize => '圖示大小';
+
+  @override
+  String get desktopIconShowLabel => '顯示應用程式名稱';
+
+  @override
+  String get desktopIconTextSize => '文字大小';
+
+  @override
+  String get desktopIconOffset => '頂部偏移';
+
+  @override
+  String get desktopIconShadow => '文字陰影強度';
+
+  @override
+  String get desktopShadowOff => '無';
+
+  @override
+  String get desktopShadowLow => '弱';
+
+  @override
+  String get desktopShadowMedium => '中';
+
+  @override
+  String get desktopShadowHigh => '強';
+
+  @override
+  String get desktopIconGap => '圖示與文字間距';
+
+  @override
+  String get desktopIconHint => '設定適用於所有 1 × 1 桌面圖示。空間不足時，圖示會自動縮小。';
+
+  @override
+  String get desktopIconReset => '還原預設值';
+
+  @override
+  String get desktopIconSave => '儲存設定';
+
+  @override
+  String get desktopIconLabel => '嗡嗡帳';
+
+  @override
+  String get desktopIconSaveFailed => '儲存或更新失敗，請重試';
 
   @override
   String get widgetManagement => '桌面小組件';
