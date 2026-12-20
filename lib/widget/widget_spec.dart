@@ -73,6 +73,19 @@ class WidgetSpec {
         ...androidExtraClassNames,
       ];
 
+  /// A pin request must select the size-specific receiver, not the shared
+  /// rendering family (and never the monthly alias for the overview).
+  String get androidPinProvider => switch ((type, size)) {
+        (HWType.netWorth, HWSize.medium) ||
+        (HWType.quickAdd, HWSize.medium) ||
+        (HWType.budget, HWSize.medium) =>
+          androidExtraClassNames.first,
+        (HWType.netWorth, HWSize.large) ||
+        (HWType.recent, HWSize.large) =>
+          androidExtraClassNames.last,
+        _ => androidClassName!,
+      };
+
   const WidgetSpec._({
     required this.type,
     required this.size,

@@ -1007,6 +1007,7 @@ void main() {
       for (var step = 0; step < 32; step++) {
         for (final card in t.widgetList<BeeMaintenanceWidgetCard>(
             find.byType(BeeMaintenanceWidgetCard))) {
+          expect(card.action != null, platform == TargetPlatform.android);
           cards['${card.title}|${card.sizeLabel}'] = card.previewSize;
           viewTypes.add(card.preview.runtimeType.toString());
         }
@@ -1023,6 +1024,7 @@ void main() {
             ...canvases,
             if (platform == TargetPlatform.android)
               WidgetSpec.glanceSmall.logicalSize,
+            if (platform == TargetPlatform.android) const Size.square(63),
           ]));
       expect(
           viewTypes,
