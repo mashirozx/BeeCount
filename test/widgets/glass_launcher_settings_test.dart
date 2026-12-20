@@ -64,6 +64,7 @@ void main() {
         expect(label, expected);
       }
       expect(l.androidWidgetStep3, contains(expected));
+      expect(l.widgetPinManual, contains(expected));
     });
     testWidgets('桌面图标预览、隐藏、保存与重置 $locale', (t) async {
       t.platformDispatcher.localesTestValue = [locale];

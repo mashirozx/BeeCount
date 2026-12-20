@@ -289,17 +289,31 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
       required this.title,
       required this.subtitle,
       required this.sizeLabel,
+      this.action,
+      this.fullWidthPreview = false,
       required this.previewSize,
       required this.preview});
   final String title, subtitle, sizeLabel;
+  final Widget? action;
+  final bool fullWidthPreview;
   final Size previewSize;
   final Widget preview;
   @override
   Widget build(BuildContext context) => BeeMaintenanceCard(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        Row(children: [
+          Expanded(
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600))),
+          if (action != null) ...[
+            const SizedBox(width: 6),
+            Flexible(
+                flex: 1,
+                child: Align(alignment: Alignment.centerRight, child: action!))
+          ]
+        ]),
         const SizedBox(height: 5),
         Text(subtitle,
             style: TextStyle(
@@ -312,24 +326,28 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
                     '$sizeLabel · ${previewSize.width.toInt()}×${previewSize.height.toInt()}',
                 color: Theme.of(context).hintColor)),
         const SizedBox(height: 14),
-        Center(child: LayoutBuilder(builder: (context, constraints) {
-          final maxWidth = previewSize == const Size(155, 155) ? 190.0 : 400.0;
-          final width = constraints.maxWidth.clamp(0.0, maxWidth);
-          return SizedBox(
-              width: width,
-              height: width * previewSize.height / previewSize.width,
-              child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: SizedBox(
-                          width: previewSize.width,
-                          height: previewSize.height,
-                          child: MediaQuery(
-                              data: MediaQuery.of(context)
-                                  .copyWith(textScaler: TextScaler.noScaling),
-                              child: preview)))));
-        })),
+        if (fullWidthPreview)
+          preview
+        else
+          Center(child: LayoutBuilder(builder: (context, constraints) {
+            final maxWidth =
+                previewSize == const Size(155, 155) ? 190.0 : 400.0;
+            final width = constraints.maxWidth.clamp(0.0, maxWidth);
+            return SizedBox(
+                width: width,
+                height: width * previewSize.height / previewSize.width,
+                child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: SizedBox(
+                            width: previewSize.width,
+                            height: previewSize.height,
+                            child: MediaQuery(
+                                data: MediaQuery.of(context)
+                                    .copyWith(textScaler: TextScaler.noScaling),
+                                child: preview)))));
+          })),
       ]));
 }
 
