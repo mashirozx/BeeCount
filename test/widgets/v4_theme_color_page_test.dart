@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:beecount/data/db.dart';
+import 'package:beecount/widget/widget_manager.dart';
+import 'package:beecount/widget/desktop_widget_style.dart';
+import 'package:beecount/pages/settings/widgets/widget_style_page.dart';
 import 'package:beecount/data/repositories/local/local_repository.dart';
 import 'package:beecount/l10n/app_localizations.dart';
 import 'package:beecount/pages/settings/personalize_page.dart';
@@ -15,7 +18,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _WidgetRenderer implements WidgetManager {
+  final updates = <(Color, Color)>[];
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #updateAllWidgetsLocalized) {
+      updates.add((
+        invocation.positionalArguments[2] as Color,
+        invocation.namedArguments[#darkThemeColor] as Color
+      ));
+      return Future<void>.value();
+    }
+    return super.noSuchMethod(invocation);
+  }
+}
+
 void main() {
+  late _WidgetRenderer renderer;
   final legacy = (jsonDecode(
           File('test/fixtures/v4-theme-colors-legacy.json').readAsStringSync())
       as Map)['options'] as List;
@@ -32,7 +51,9 @@ void main() {
     db = BeeDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement(
         "INSERT INTO ledgers(id,name,currency) VALUES(1,'主题验收','CNY')");
+    renderer = _WidgetRenderer();
     container = ProviderContainer(overrides: [
+      widgetManagerProvider.overrideWithValue(renderer),
       headerSkinsEnabledProvider.overrideWith((_) => true),
       databaseProvider.overrideWithValue(db),
       repositoryProvider.overrideWithValue(LocalRepository(db))
@@ -45,7 +66,8 @@ void main() {
     container.dispose();
     await db.close();
   });
-  Future<void> mount(WidgetTester t, {bool compact = false}) async {
+  Future<void> mount(WidgetTester t,
+      {bool compact = false, bool widgets = false}) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = compact ? const Size(320, 568) : const Size(398, 844);
     addTearDown(t.view.resetDevicePixelRatio);
@@ -64,7 +86,9 @@ void main() {
                     data: MediaQuery.of(c).copyWith(
                         textScaler: TextScaler.linear(compact ? 1.4 : 1)),
                     child: child!),
-                home: const PersonalizePage()))));
+                home: widgets
+                    ? const PersonalizePage.widgets()
+                    : const PersonalizePage()))));
     await t.pumpAndSettle();
   }
 
@@ -80,6 +104,100 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('材质独立保存，重启恢复', (t) async {
+    await t.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+            theme: beeTheme(),
+            locale: const Locale('zh', 'TW'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const WidgetStylePage())));
+    await t.pumpAndSettle();
+    final text = AppLocalizations.of(t.element(find.byType(WidgetStylePage)));
+    expect(container.read(widgetMaterialProvider), defaultWidgetMaterial);
+    final alpha = find.byKey(const ValueKey('material-transparency'));
+    await t.tap(alpha);
+    await t.pumpAndSettle();
+    expect(container.read(widgetMaterialProvider).opacity, closeTo(.55, .01));
+    await t.tap(find.byKey(const ValueKey('material-blur')));
+    await t.pumpAndSettle();
+    expect(container.read(widgetMaterialProvider).frost, 8);
+    await t.tap(find.text(text.widgetThemeColor));
+    await t.pumpAndSettle();
+    final restored = ProviderContainer();
+    addTearDown(restored.dispose);
+    await restored.read(primaryColorInitProvider.future);
+    expect(restored.read(widgetMaterialProvider),
+        container.read(widgetMaterialProvider));
+    await t.tap(find.text(text.personalizeThemeGreen));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text(text.appearanceCardMaterialReset));
+    await t.pumpAndSettle();
+    await t.tap(find.text(text.appearanceCardMaterialReset));
+    await t.pumpAndSettle();
+    expect(container.read(widgetMaterialProvider), defaultWidgetMaterial);
+    expect(container.read(widgetThemeColorProvider), isNotNull);
+  });
+
+  testWidgets('小部件预设、恢复跟随与深浅色刷新独立于应用和固定皮肤', (t) async {
+    listenForAppWidgetUpdates(container);
+    container.read(appInitStateProvider.notifier).state = AppInitState.ready;
+    await mount(t, widgets: true);
+    expect(container.read(widgetThemeColorProvider), isNull);
+    final initial = container.read(primaryColorProvider);
+    expect(renderer.updates.last, (initial, initial));
+    final choices = themeColorOptions(l(t));
+    expect(choices, hasLength(27));
+    for (final choice in choices) {
+      await t.ensureVisible(find.text(choice.label));
+      await t.pumpAndSettle();
+      await t.tap(find.text(choice.label));
+      await t.pumpAndSettle();
+      expect(renderer.updates.last, (choice.color, choice.color));
+      expect(container.read(primaryColorProvider), initial);
+      expect(container.read(userChosenPrimaryProvider), initial);
+      expect(BeeHsvColorPicker.hex(Color(prefs.getInt('widgetThemeColor')!)),
+          BeeHsvColorPicker.hex(choice.color));
+    }
+    final restored = ProviderContainer();
+    addTearDown(restored.dispose);
+    await restored.read(primaryColorInitProvider.future);
+    expect(BeeHsvColorPicker.hex(restored.read(widgetThemeColorProvider)!),
+        BeeHsvColorPicker.hex(choices.last.color));
+    final fixed = kVisibleHeaderSkins.firstWhere((s) => s.hasFixedPalette);
+    applyHeaderSkinWith(container.read, fixed.id);
+    await t.pumpAndSettle();
+    final bound = container.read(primaryColorProvider);
+    expect(renderer.updates.last, (choices.last.color, choices.last.color));
+    await custom(t);
+    await t.tap(find.byType(CloseButton));
+    await t.pumpAndSettle();
+    expect(container.read(widgetThemeColorProvider), choices.last.color);
+    await custom(t);
+    await t.tap(find.text(l(t).personalizeSelectColor));
+    await t.pumpAndSettle();
+    expect(prefs.getInt('widgetThemeColor'), 0xff2196f3);
+    expect(container.read(primaryColorProvider), bound);
+    final follow = find.text(l(t).widgetThemeFollowApp);
+    t.widget<ListView>(find.byType(ListView)).controller!.jumpTo(0);
+    await t.pumpAndSettle();
+    await t.tap(follow);
+    await t.pumpAndSettle();
+    expect(prefs.containsKey('widgetThemeColor'), isFalse);
+    expect(renderer.updates.last, (bound, bound));
+  });
+  testWidgets('小部件颜色选择器适配窄屏英文深色大字', (t) async {
+    await mount(t, compact: true, widgets: true);
+    expect(find.text(l(t).widgetThemeFollowApp), findsOneWidget);
+    await custom(t);
+    await t.tap(find.text(l(t).personalizeSelectColor));
+    await t.pumpAndSettle();
+    expect(prefs.getInt('widgetThemeColor'), 0xff2196f3);
+    expect(t.takeException(), isNull);
+  });
   test('HSV预览使用实际RGB字节，边界值与透明色的RGB正确', () {
     expect(BeeHsvColorPicker.hex(Colors.blue), '#2196F3');
     expect(BeeHsvColorPicker.hex(Colors.red), '#F44336');

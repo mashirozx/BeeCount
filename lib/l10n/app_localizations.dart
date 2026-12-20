@@ -1374,6 +1374,12 @@ abstract class AppLocalizations {
   /// **'Home screen icon widget settings'**
   String get desktopIconSettings;
 
+  /// No description provided for @widgetMaterialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all widgets except the icon. Frost uses texture and light, not wallpaper blur.'**
+  String get widgetMaterialHint;
+
   /// No description provided for @monthlyEntryExpense.
   ///
   /// In en, this message translates to:
@@ -5027,6 +5033,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provident Fund-Provident Fund Withdrawal-Provident Fund Interest'**
   String get categoryIncomeProvidentFund;
+
+  /// No description provided for @widgetThemeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget theme color'**
+  String get widgetThemeColor;
+
+  /// No description provided for @widgetThemeFollowApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow app'**
+  String get widgetThemeFollowApp;
+
+  /// No description provided for @widgetThemeFollowAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app or skin color'**
+  String get widgetThemeFollowAppHint;
 
   /// No description provided for @personalizeTitle.
   ///
@@ -8832,6 +8856,12 @@ abstract class AppLocalizations {
   /// **'Or pick iCloud / WebDAV / Supabase / S3'**
   String get welcomeCloudSyncFeature3;
 
+  /// No description provided for @desktopWidgetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widget settings'**
+  String get desktopWidgetSettings;
+
   /// No description provided for @desktopIconGroup.
   ///
   /// In en, this message translates to:
@@ -8973,7 +9003,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetGalleryDesc.
   ///
   /// In en, this message translates to:
-  /// **'Previews use sample data — the real widget shows your current ledger and follows your theme color.'**
+  /// **'Previews use sample data. Widgets show your current ledger.'**
   String get widgetGalleryDesc;
 
   /// No description provided for @widgetGalleryGlanceTitle.

@@ -13,7 +13,9 @@ import 'header_skin_page.dart';
 final headerStyleProvider = StateProvider<String>((ref) => 'primary');
 
 class PersonalizePage extends ConsumerStatefulWidget {
-  const PersonalizePage({super.key});
+  const PersonalizePage({super.key}) : forWidgets = false;
+  const PersonalizePage.widgets({super.key}) : forWidgets = true;
+  final bool forWidgets;
   @override
   ConsumerState<PersonalizePage> createState() => _PersonalizePageState();
 }
@@ -27,7 +29,12 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
   }
 
   void select(Color color, {bool remember = true}) {
-    if (headerSkinById(ref.read(effectiveHeaderSkinProvider))?.hasFixedPalette ??
+    if (widget.forWidgets) {
+      ref.read(widgetThemeColorProvider.notifier).state = color;
+      return;
+    }
+    if (headerSkinById(ref.read(effectiveHeaderSkinProvider))
+            ?.hasFixedPalette ??
         false) {
       return;
     }
@@ -52,18 +59,46 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context),
-        primary = ref.watch(primaryColorProvider),
-        skin = headerSkinById(ref.watch(effectiveHeaderSkinProvider));
-    final locked = skin?.hasFixedPalette ?? false;
+    final l = AppLocalizations.of(context);
+    final primary = widget.forWidgets
+        ? ref.watch(displaySkinPrimaryColorProvider)
+        : ref.watch(primaryColorProvider);
+    final selected =
+        widget.forWidgets ? ref.watch(widgetThemeColorProvider) : primary;
+    final skin = headerSkinById(ref.watch(effectiveHeaderSkinProvider));
+    final locked = !widget.forWidgets && (skin?.hasFixedPalette ?? false);
+    final options = themeColorOptions(l);
     return V4PageScaffold(
         body: Column(children: [
-      BeePageHeader(title: l.personalizeTitle, leading: const BackButton()),
+      BeePageHeader(
+          title: widget.forWidgets ? l.widgetThemeColor : l.personalizeTitle,
+          leading: const BackButton()),
       Expanded(
           child: ListView(
               controller: scroll,
               padding: const EdgeInsets.all(17),
               children: [
+            if (widget.forWidgets) ...[
+              BeeSurface(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: BeeMenuRow(
+                  title: l.widgetThemeFollowApp,
+                  subtitle: l.widgetThemeFollowAppHint,
+                  leading: const BeeLineIcon('SunMoon'),
+                  selected: selected == null,
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    ThemeColorDot(primary),
+                    if (selected == null) ...[
+                      const SizedBox(width: 8),
+                      const BeeLineIcon('Check', size: 18)
+                    ],
+                  ]),
+                  onTap: () =>
+                      ref.read(widgetThemeColorProvider.notifier).state = null,
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (locked) ...[
               BeeSurface(
                   child: Column(
@@ -88,17 +123,18 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
             BeeSurface(
                 child: BeeColorPalette<String>(
                     items: [
-                  for (final option in themeColorOptions(l))
+                  for (final option in options)
                     BeeColorOption(
                         value: BeeHsvColorPicker.hex(option.color),
                         color: option.color,
                         label: option.label)
                 ],
-                    value: BeeHsvColorPicker.hex(primary),
+                    value:
+                        selected == null ? '' : BeeHsvColorPicker.hex(selected),
                     showLabels: true,
                     onChanged: locked
                         ? null
-                        : (hex) => select(themeColorOptions(l)
+                        : (hex) => select(options
                             .firstWhere((option) =>
                                 BeeHsvColorPicker.hex(option.color) == hex)
                             .color))),
@@ -111,10 +147,26 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: BeeMenuRow(
                             title: l.personalizeCustomColor,
-                            subtitle: BeeHsvColorPicker.hex(primary),
+                            subtitle:
+                                BeeHsvColorPicker.hex(selected ?? primary),
                             leading: const BeeLineIcon('Palette'),
                             onTap: locked ? null : custom)))),
           ])),
     ]));
   }
+}
+
+class ThemeColorDot extends StatelessWidget {
+  const ThemeColorDot(this.color, {super.key});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color,
+            border: Border.all(color: Theme.of(context).dividerColor)),
+      );
 }

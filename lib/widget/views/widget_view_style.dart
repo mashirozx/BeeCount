@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/data/category_service.dart' show CategoryService;
 import '../../theme.dart' show BeeTheme;
+import '../desktop_widget_style.dart';
 
 const Color kWidgetHoney = BeeTheme.honeyGold;
 const Color kWidgetExpenseRed = Color(0xFFC94035);
@@ -92,25 +93,32 @@ class WidgetCardSurface extends StatelessWidget {
         : height > 250
             ? const EdgeInsets.symmetric(horizontal: 17, vertical: 16)
             : const EdgeInsets.symmetric(horizontal: 15, vertical: 13);
+    final material = WidgetMaterialScope.of(context);
+    final surface = widgetCardBackground(dark);
     return Container(
       width: width,
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: widgetCardBackground(dark),
+        color: surface.withValues(alpha: material.opacity),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: widgetCardBorder(dark), width: 1),
       ),
-      padding: padding ?? inset,
-      child: DefaultTextStyle(
-        style: TextStyle(
-          fontFamily: DefaultTextStyle.of(context).style.fontFamily,
-          color: widgetTextPrimary(dark),
-          fontSize: 13,
-          height: 1.15,
-        ),
-        child: child,
-      ),
+      child: CustomPaint(
+          painter: material.frost > 0
+              ? WidgetFrostPainter(surface, material.frost)
+              : null,
+          child: Padding(
+              padding: padding ?? inset,
+              child: DefaultTextStyle(
+                style: TextStyle(
+                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                  color: widgetTextPrimary(dark),
+                  fontSize: 13,
+                  height: 1.15,
+                ),
+                child: child,
+              ))),
     );
   }
 }

@@ -13061,4 +13061,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get desktopIconSaveFailed => 'Could not save or refresh. Try again.';
+
+  @override
+  String get widgetMaterialHint => 'Applies to all widgets except the icon. Frost uses texture and light, not wallpaper blur.';
+
+  @override
+  String get widgetThemeColor => 'Widget theme color';
+
+  @override
+  String get widgetThemeFollowApp => 'Follow app';
+
+  @override
+  String get widgetThemeFollowAppHint => 'Use the app or skin color';
+
+  @override
+  String get desktopWidgetSettings => 'Home screen widget settings';
 }
