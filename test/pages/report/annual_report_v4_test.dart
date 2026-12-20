@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Widget host(Widget child) => MaterialApp(
     locale: const Locale('en'),
@@ -185,6 +186,8 @@ void main() {
   });
   testWidgets('cancelling generation never pops the annual report underneath',
       (tester) async {
+    // Poster generation reads the local community stamp preference.
+    SharedPreferences.setMockInitialValues({});
     const data = AnnualReportData(
         year: 2025,
         totalDays: 1,
@@ -211,6 +214,8 @@ void main() {
                 ))))));
     await tester.tap(find.text('Open report'));
     await tester.pumpAndSettle();
+    expect(find.image(const AssetImage('assets/icon/bee_light.png')),
+        findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('annual-generate-poster')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

@@ -40,6 +40,14 @@ void main() {
         await t.pump();
         await t.pump(const Duration(milliseconds: 350));
         expect(find.text('正在识别账单'), findsOneWidget);
+        final mark = t.widget<BeeBrandMark>(find.byType(BeeBrandMark));
+        expect(mark.background, Colors.transparent);
+        expect(mark.size, 68);
+        expect(
+            find.image(AssetImage(dark
+                ? 'assets/icon/bee_dark.png'
+                : 'assets/icon/bee_light.png')),
+            findsOneWidget);
         expect(
             t
                 .widget<LinearProgressIndicator>(
