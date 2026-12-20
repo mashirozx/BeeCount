@@ -81,6 +81,40 @@ class DeliveryChecksTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'images from the private report ZIP'):
                 checks.check_prs(self.record, [(APP_PR, 'screens/before.png', 'missing.png')])
 
+    def test_fork_handoff_checks_local_evidence_without_a_pr(self):
+        record = {'pr_urls': [], 'runs': [{'id': 'fixture', 'root': str(self.root / 'run')}],
+                  'report': self.record['report']}
+        record['report']['source_shas'] = {'mashirozx/BeeCount': APP_SHA}
+        with patch.object(checks, 'read_pr') as github, patch.object(checks, 'check_run') as run:
+            checks.check_fork_handoff(record, 'fixture', APP_SHA)
+            run.assert_called_once_with(record, 'fixture')
+            github.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'checkout HEAD'):
+                checks.check_fork_handoff(record, 'fixture', 'b' * 40)
+            record['requires_design_review'] = True
+            with self.assertRaisesRegex(ValueError, 'design'):
+                checks.check_fork_handoff(record, 'fixture', APP_SHA)
+            record['requires_design_review'] = False
+            self.archive.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                checks.check_fork_handoff(record, 'fixture', APP_SHA)
+
+    def test_fork_handoff_does_not_accept_an_upstream_report(self):
+        with self.assertRaisesRegex(ValueError, 'Fork report'):
+            checks.check_fork_handoff(self.record, 'fixture', APP_SHA)
+
+    def test_android_fork_uses_the_same_live_app_and_sha_checks(self):
+        self.record['runs'] = [{'id': 'fixture'}]
+        self.record['report']['source_shas'] = {'mashirozx/BeeCount': APP_SHA}
+        manifest = {'app_sha': APP_SHA}
+        with patch.object(checks, 'load_identity', return_value=(self.root, manifest)), \
+                patch.object(checks, 'check_app') as app:
+            checks.check_run(self.record, 'fixture')
+            app.assert_called_once_with(manifest)
+            manifest['app_sha'] = 'b' * 40
+            with self.assertRaisesRegex(ValueError, 'App source differs'):
+                checks.check_run(self.record, 'fixture')
+
     def test_handoff_checks_the_selected_run_and_its_versions(self):
         self.record['runs'] = [{'id': 'fixture'}]
         manifest = {'app_sha': APP_SHA, 'cloud_sha': CLOUD_SHA}

@@ -1,9 +1,20 @@
 ---
 name: beecount-delivery
-description: BeeCount 功能开发的默认入口。按任务授权从设计、实现、隔离 QA 串联到 PR 证据、合并和验收回收，支持从任何阶段接续。
+description: BeeCount 功能开发的默认入口。按任务授权从设计、实现、隔离 QA 到 Fork 主分支直推或其他仓库的 PR 交付，支持从任何阶段接续。
 ---
 
 # BeeCount 开发流程
+
+先核对仓库身份。**`mashirozx/BeeCount` 优先执行下方 Fork 路径**；其他仓库按通用路径处理。跨仓任务逐仓判断。
+
+## Fork 路径
+
+- 先读 [Fork 维护](../beecount-fork-maintain/SKILL.md)。保留通用步骤 2、3 的设计确认、快速回归和隔离验收；不执行通用 PR 步骤。不自动开 PR、上传附件、合并或等待 PR 校验。
+- 每次新增功能，在交付前按[本地外部接口报告](../beecount-fork-maintain/references/maintenance.md#本地外部接口报告)核对并更新 `.docs/beecount-external-requests.html`。不仅检查新 URL，也检查已有接口的新触发入口、默认值及数据变化。报告不随代码或验收 ZIP 发布。
+- 需要设计时用 `pr_lifecycle.py start ROUND --require-design`，不传 `--expect-pr` 或 `--compare-pr`，实施前仍运行 `check-design`。按轮次登记本地报告及最终实测 SHA，使用 `pr_lifecycle.py check-fork-handoff ROUND --run RUN_ID` 核对本地交接。沿用脚本名称不代表需要 PR。
+- 用户授权推送时按[主分支直推](../beecount-fork-maintain/references/maintenance.md#主分支直推)归并同一需求的提交并以显式租约更新 `origin/main`，不要在最终验收后再改变待推送的版本。交付提交、测试结果、本地证据和复核入口。用户明确结束验收后按轮次[回收](../beecount-qa-cleanup/SKILL.md)，不依赖 PR 事件。
+
+## 通用路径（其他仓库）
 
 1. 用户授权开工的功能和修复默认交付实现、隔离验收、所有相关 PR 和运行中的验收环境。开工授权覆盖创建 PR 及发布脱敏验收证据。用户指定仅方案确认、设计或验收等独立阶段时，按该阶段目标交付。合并和发版分别取得授权。
 2. 新页面、布局重组、入口移动或关键交互变化先用 [HTML 设计](../beecount-ui-design/SKILL.md) 出稿。交付实测基线和可操作的设计稿，取得用户对当前版本的确认后再实现界面。已有确认的设计或用户明确跳过审稿时可以继续。内部逻辑、CI、单点文案及细微样式调整可直接实现。
