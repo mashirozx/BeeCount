@@ -123,7 +123,7 @@ void main() {
       for (final english in [false, true]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-              'all fourteen real previews $width scale=$scale en=$english ${brightness.name}',
+              'all fifteen Android previews $width scale=$scale en=$english ${brightness.name}',
               (t) async {
             t.view.devicePixelRatio = 3;
             t.view.physicalSize = Size(width * 3, 900 * 3);
@@ -184,7 +184,7 @@ void main() {
               await t.drag(find.byType(ListView), const Offset(0, -600));
               await t.pumpAndSettle();
             }
-            expect(cards, hasLength(WidgetSpec.catalog.length));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 1));
             expect(
                 cards.values,
                 containsAll([

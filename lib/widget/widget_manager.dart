@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../data/repositories/base_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../services/system/logger_service.dart';
+import 'views/monthly_entry_view.dart';
 import 'widget_appearance.dart';
 import 'widget_render_content.dart';
 import 'widget_data_service.dart';
@@ -85,6 +86,7 @@ class WidgetManager {
   factory WidgetManager() => _instance;
   WidgetManager._internal();
 
+  late final _monthlySparkles = MonthlyEntryView.loadSparkles();
   Future<void>? _updating;
   Future<void> Function(bool warmUp)? _pending;
   bool _warmUpPending = false;
@@ -178,21 +180,57 @@ class WidgetManager {
             appVersion: version,
             today: today,
           );
-          changed |= await cacheWidgetAppearance(
-            imageKey: spec.imageKey,
-            fingerprint: content.fingerprint,
-            appearance: appearance,
-            render: (fileKey, variant) {
-              final dark = variant.brightness == Brightness.dark;
-              return _renderView(
-                content.build(lookupAppLocalizations(variant.locale), dark),
-                key: fileKey,
-                logicalSize: size,
-                themeColor: dark ? darkColor : lightColor,
-                dark: dark,
+          Future<bool> cache(String key, WidgetRenderContent face) =>
+              cacheWidgetAppearance(
+                imageKey: key,
+                fingerprint: face.fingerprint,
+                appearance: appearance,
+                render: (fileKey, variant) {
+                  final dark = variant.brightness == Brightness.dark;
+                  return _renderView(
+                    face.build(lookupAppLocalizations(variant.locale), dark),
+                    key: fileKey,
+                    logicalSize: size,
+                    themeColor: dark ? darkColor : lightColor,
+                    dark: dark,
+                  );
+                },
               );
-            },
-          );
+          changed |= await cache(spec.imageKey, content);
+          if (Platform.isAndroid && spec == WidgetSpec.glanceSmall) {
+            final data = await batch.glance();
+            final currency = await batch.ledgerCurrency();
+            final month = data.periodStart ?? today;
+            final sparkles = await _monthlySparkles;
+            for (final income in [false, true]) {
+              for (final open in [false, true]) {
+                if (_pending != null) break;
+                final key =
+                    'monthly_${income ? 'income' : 'expense'}${open ? '_open' : ''}';
+                changed |= await cache(
+                    key,
+                    WidgetRenderContent(
+                      'monthly-v2:${content.fingerprint}:${month.year}-${month.month}',
+                      (l, dark) => MonthlyEntryView(
+                        sparkles: sparkles,
+                        l: l,
+                        month: month,
+                        currency: currency,
+                        income: income,
+                        open: open,
+                        todayAmount: income
+                            ? data.todayIncomeTotal
+                            : data.todayExpenseTotal,
+                        amount: income
+                            ? data.monthIncomeTotal
+                            : data.monthExpenseTotal,
+                        color: dark ? darkColor : lightColor,
+                        dark: dark,
+                      ),
+                    ));
+              }
+            }
+          }
         } catch (e, st) {
           logger.error(_tag, '更新 ${spec.imageKey} 失败', e, st);
         }

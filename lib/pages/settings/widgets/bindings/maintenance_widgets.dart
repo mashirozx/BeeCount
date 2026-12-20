@@ -6,6 +6,7 @@ import '../../../../providers.dart';
 import '../../../../styles/tokens.dart';
 import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/widget_spec.dart';
+import '../../../../widget/views/monthly_entry_view.dart';
 import '../../../../widget/widget_preview.dart';
 import 'package:beecount_business_ui/maintenance.dart';
 import 'package:beecount_ui/beecount_ui.dart';
@@ -43,6 +44,25 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
                 _buildGalleryHeader(context, ref, l10n),
                 SizedBox(height: 10.0.scaled(context, ref)),
 
+                if (android) ...[
+                  BeeMaintenanceWidgetCard(
+                      title: l10n.monthlyEntryTitle,
+                      subtitle: l10n.monthlyEntryDesc,
+                      sizeLabel: l10n.widgetSizeSmall,
+                      previewSize: WidgetSpec.glanceSmall.logicalSize,
+                      preview: MonthlyEntryView(
+                          l: l10n,
+                          month: DateTime(2026, 12),
+                          amount: 3268.5,
+                          todayAmount: 128.5,
+                          currency:
+                              l10n.localeName.startsWith('zh') ? 'CNY' : 'USD',
+                          income: false,
+                          open: false,
+                          dark: dark,
+                          color: primaryColor)),
+                  const SizedBox(height: 12),
+                ],
                 for (final spec in WidgetSpec.catalog) ...[
                   _galleryCard(l10n, spec,
                       android: android,
