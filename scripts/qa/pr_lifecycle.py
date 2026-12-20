@@ -341,6 +341,9 @@ def main():
                            metavar=('PR_URL', 'BEFORE_FILE', 'AFTER_FILE'))
         if action == 'check-handoff':
             check.add_argument('--run', required=True, metavar='RUN_ID')
+    fork = actions.add_parser('check-fork-handoff', help='Verify local Fork evidence and running App without a PR')
+    fork.add_argument('round')
+    fork.add_argument('--run', required=True, metavar='RUN_ID')
     keep = actions.add_parser('keep')
     keep.add_argument('round')
     keep.add_argument('state', choices=('on', 'off'))
@@ -357,13 +360,18 @@ def main():
             print(save(directory, args.record))
         elif args.action == 'find':
             print(json.dumps(find(directory, args.pr_url)))
-        elif args.action in ('status', 'check-design', 'check-pr', 'check-handoff'):
+        elif args.action in ('status', 'check-design', 'check-pr', 'check-handoff', 'check-fork-handoff'):
             record, _ = read_record(directory / (checked_id(args.round) + '.json'))
             if args.action == 'status':
                 print(json.dumps(record, ensure_ascii=False, indent=2))
             elif args.action == 'check-design':
                 check_design(record)
                 print(f'{args.round}: design review requirement satisfied')
+            elif args.action == 'check-fork-handoff':
+                from qa_delivery_checks import check_fork_handoff
+                head = subprocess.check_output(['git', '-C', args.repo, 'rev-parse', 'HEAD'], text=True).strip()
+                check_fork_handoff(record, checked_id(args.run), head)
+                print(f'{args.round}: local Fork handoff passed at {head}')
             else:
                 from qa_delivery_checks import check_prs, check_run
                 check_prs(record, args.compare)
