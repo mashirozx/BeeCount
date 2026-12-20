@@ -16,6 +16,7 @@ import 'annual/bindings/annual_poster_projection.dart';
 import '../../data/db.dart';
 import '../../services/export/share_poster_types.dart';
 import '../../services/export/share_poster_service.dart';
+import '../shared/branding/bee_artwork.dart';
 import '../shared/widgets/community_honor_widgets.dart';
 
 /// 年度账单数据
@@ -436,7 +437,7 @@ class _AnnualReportPageState extends ConsumerState<AnnualReportPage> {
 
     try {
       // Precache logo image
-      await precacheImage(const AssetImage('assets/logo2.png'), context);
+      await precacheImage(BeeIcon.reportLogo, context);
 
       // Create poster widget
       final community = ref.read(githubCommunityProvider);

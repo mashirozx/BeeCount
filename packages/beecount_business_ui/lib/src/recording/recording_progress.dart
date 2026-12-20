@@ -13,10 +13,12 @@ class RecordingProgressCard extends StatelessWidget {
     required this.contextLabel,
     this.contextIcon = const BeeLineIcon('Image', size: 12),
     this.waitHint,
+    this.markBackground,
   });
   final String title, description, contextLabel;
   final Widget mark, contextIcon;
   final String? waitHint;
+  final Color? markBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,11 @@ class RecordingProgressCard extends StatelessWidget {
             child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  BeeBrandMark(mark: mark, size: 68, corner: 22),
+                  BeeBrandMark(
+                      mark: mark,
+                      size: 68,
+                      corner: 22,
+                      background: markBackground),
                   const SizedBox(height: 19),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     IconTheme(

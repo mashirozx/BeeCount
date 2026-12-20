@@ -3,6 +3,7 @@ import 'package:beecount_business_ui/beecount_business_ui.dart';
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../config/fork_config.dart';
 import '../../../l10n/app_localizations.dart';
 import '../branding/bee_artwork.dart';
 
@@ -69,6 +70,9 @@ class _RecordingProgressDialogState extends State<RecordingProgressDialog> {
                         ].join(' · '),
                         contextIcon: BeeLineIcon(widget.voice ? 'Mic' : 'Image',
                             size: 12),
+                        markBackground: ForkConfig.isAndroid && !widget.voice
+                            ? Colors.transparent
+                            : null,
                         mark: BeeIcon(
                             color: Theme.of(context).colorScheme.primary,
                             size: 40),
