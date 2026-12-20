@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../data/db.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../annual_report_page.dart';
+import '../../../shared/branding/bee_artwork.dart';
 import '../../../../services/data/category_service.dart';
 import '../../../../utils/currencies.dart';
 import '../../../../utils/month_range.dart';
@@ -104,7 +105,7 @@ List<Widget> annualReportSections(BuildContext context, AnnualReportData data,
               income: money(data.totalIncome),
               savingsLabel: l.annualReportNetSavings,
               savings: money(data.netSavings, sign: true),
-              brand: Image.asset('assets/logo2.png', width: 32, height: 32),
+              brand: Image(image: BeeIcon.reportLogo, width: 32, height: 32),
               facts: [
                 (
                   label: l.annualReportTotalDays,
