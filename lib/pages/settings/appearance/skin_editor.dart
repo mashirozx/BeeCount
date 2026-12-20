@@ -3,13 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../providers/github_community_provider.dart';
+import '../../../providers/artwork_settings_provider.dart';
 import '../../../providers/theme_providers.dart';
 import '../../../skins/premium_skins.dart';
 import '../../../styles/header_skins.dart';
-import '../github_community_page.dart';
-import '../support/bindings/support_platform.dart';
-import '../../../providers/artwork_settings_provider.dart';
 import '../../shared/appearance/skin_animation_scope.dart';
 import 'bindings/skin_choices.dart';
 import 'skin_store_actions.dart';
@@ -110,11 +107,6 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
   bool _canEdit(PremiumSkins runtime, String current) {
     if (widget.editingActive && current != widget.skinId) return false;
     if (pack != null) return runtime.ownsPack(pack!.id);
-    if (free?.isCommunityHonor == true) {
-      return ref
-          .read(githubCommunityProvider)
-          .isCommunitySkinUnlocked(widget.skinId);
-    }
     return widget.skinId == kHeaderSkinNone || free != null;
   }
 
@@ -206,10 +198,6 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
     final enabled = ref.watch(headerSkinsEnabledProvider);
     final current = activeSkinId(freeId, runtime);
     final collection = pack;
-    final community = ref.watch(githubCommunityProvider);
-    final platform = ref.watch(supportPlatformProvider);
-    final communityLocked = free?.isCommunityHonor == true &&
-        !community.isCommunitySkinUnlocked(widget.skinId);
     final locked = collection != null && !runtime.ownsPack(collection.id);
     final base = Theme.of(context);
     final skin = paid;
@@ -268,41 +256,22 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: FilledButton(
-                    key: ValueKey(locked
-                        ? 'official-buy-pack'
-                        : (communityLocked
-                            ? 'community-skin-locked'
-                            : 'official-apply')),
+                    key: ValueKey(
+                        locked ? 'official-buy-pack' : 'official-apply'),
                     onPressed: !enabled || _working
                         ? null
                         : locked
                             ? runtime.canPurchasePack(collection)
                                 ? () => _buy(runtime)
                                 : null
-                            : communityLocked
-                                ? (platform.isIOS
-                                    ? null
-                                    : () {
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const GitHubCommunityPage(),
-                                          ),
-                                        );
-                                      })
-                                : _canEdit(runtime, current)
-                                    ? () => _save(runtime)
-                                    : null,
+                            : _canEdit(runtime, current)
+                                ? () => _save(runtime)
+                                : null,
                     child: Text(locked
                         ? skinPurchaseLabel(context, runtime, collection)
-                        : communityLocked
-                            ? (platform.isIOS
-                                ? l.githubSkinLockedHintIOS
-                                : l.githubSkinUnlockAction)
-                            : widget.editingActive
-                                ? skinText(context, '保存设置', 'Save settings')
-                                : skinText(context, '应用皮肤', 'Apply skin')),
+                        : widget.editingActive
+                            ? skinText(context, '保存设置', 'Save settings')
+                            : skinText(context, '应用皮肤', 'Apply skin')),
                   ),
                 ),
               ]),

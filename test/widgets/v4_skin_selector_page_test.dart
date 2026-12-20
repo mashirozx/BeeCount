@@ -249,6 +249,19 @@ void main() {
     expect(prefs.getString('headerSkin'), id);
   }
 
+  testWidgets('未绑定 GitHub 也可应用和编辑全部社区典藏皮肤', (t) async {
+    await mount(t);
+    for (final skin in kVisibleHeaderSkins.where((s) => s.isCommunityHonor)) {
+      await tapVisible(t, tile(skin.id));
+      await applyPreview(t, skin.id);
+      await tapVisible(t, tile(skin.id));
+      expect(
+          t.widget<SkinEditor>(find.byType(SkinEditor)).editingActive, isTrue);
+      await tapVisible(t, find.byKey(const ValueKey('official-apply')));
+      expect(prefs.getString('headerSkin'), skin.id);
+    }
+  });
+
   testWidgets('保留两款静态和两款周年动态，名称、系列与固定色沿用原版', (t) async {
     await mount(t);
     final loc = l(t);

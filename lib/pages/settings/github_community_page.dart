@@ -751,7 +751,6 @@ class _GitHubCommunityPageState extends ConsumerState<GitHubCommunityPage> {
     final profile = state.profile!;
     final notifier = ref.read(githubCommunityProvider.notifier);
     final skinsEnabled = ref.watch(headerSkinsEnabledProvider);
-    final unlockedCount = profile.unlockedCommunitySkinIds.length;
 
     return BeeSurface(
       key: const ValueKey('github-rewards-card'),
@@ -772,14 +771,14 @@ class _GitHubCommunityPageState extends ConsumerState<GitHubCommunityPage> {
                     ),
                   ),
                 ),
-                if (skinsEnabled && unlockedCount > 0)
+                if (skinsEnabled)
                   TextButton(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const HeaderSkinPage(),
                       ),
                     ),
-                    child: Text(l.githubRewardsOpenSkins(unlockedCount)),
+                    child: Text(l.githubRewardsOpenSkins(kAllCommunitySkinIds.length)),
                   ),
               ],
             ),
