@@ -1270,6 +1270,24 @@ abstract class AppLocalizations {
   /// **'Home screen icon widget settings'**
   String get desktopIconSettings;
 
+  /// No description provided for @widgetDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic color'**
+  String get widgetDynamic;
+
+  /// No description provided for @widgetDynamicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Match the home screen wallpaper automatically'**
+  String get widgetDynamicHint;
+
+  /// No description provided for @widgetDynamicFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper colors unavailable. Using the app theme.'**
+  String get widgetDynamicFallback;
+
   /// No description provided for @widgetMaterialHint.
   ///
   /// In en, this message translates to:

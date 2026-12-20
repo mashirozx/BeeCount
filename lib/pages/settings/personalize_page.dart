@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/theme_providers.dart';
+import '../../widget/desktop_widget_style.dart';
 import '../shared/scaffold/widgets/page_scaffold.dart';
 import 'appearance/bindings/theme_color_options.dart';
 import 'appearance/widgets/theme_color_dialog.dart';
@@ -30,6 +31,7 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
 
   void select(Color color, {bool remember = true}) {
     if (widget.forWidgets) {
+      ref.read(widgetDynamicColorProvider.notifier).state = false;
       ref.read(widgetThemeColorProvider.notifier).state = color;
       return;
     }
@@ -63,6 +65,10 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
     final primary = widget.forWidgets
         ? ref.watch(displaySkinPrimaryColorProvider)
         : ref.watch(primaryColorProvider);
+    final dynamicAccent =
+        widget.forWidgets && ref.watch(widgetDynamicColorProvider);
+    final wallpaper =
+        widget.forWidgets ? ref.watch(wallpaperAccentProvider) : null;
     final selected =
         widget.forWidgets ? ref.watch(widgetThemeColorProvider) : primary;
     final skin = headerSkinById(ref.watch(effectiveHeaderSkinProvider));
@@ -81,21 +87,49 @@ class _PersonalizePageState extends ConsumerState<PersonalizePage> {
             if (widget.forWidgets) ...[
               BeeSurface(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: BeeMenuRow(
-                  title: l.widgetThemeFollowApp,
-                  subtitle: l.widgetThemeFollowAppHint,
-                  leading: const BeeLineIcon('SunMoon'),
-                  selected: selected == null,
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    ThemeColorDot(primary),
-                    if (selected == null) ...[
-                      const SizedBox(width: 8),
-                      const BeeLineIcon('Check', size: 18)
-                    ],
-                  ]),
-                  onTap: () =>
-                      ref.read(widgetThemeColorProvider.notifier).state = null,
-                ),
+                child: Column(children: [
+                  BeeMenuRow(
+                    divider: true,
+                    title: l.widgetThemeFollowApp,
+                    subtitle: l.widgetThemeFollowAppHint,
+                    leading: const BeeLineIcon('SunMoon'),
+                    selected: selected == null && !dynamicAccent,
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      ThemeColorDot(primary),
+                      if (selected == null && !dynamicAccent) ...[
+                        const SizedBox(width: 8),
+                        const BeeLineIcon('Check', size: 18)
+                      ],
+                    ]),
+                    onTap: () {
+                      ref.read(widgetDynamicColorProvider.notifier).state =
+                          false;
+                      ref.read(widgetThemeColorProvider.notifier).state = null;
+                    },
+                  ),
+                  BeeMenuRow(
+                      title: l.widgetDynamic,
+                      subtitle: dynamicAccent &&
+                              wallpaper?.valueOrNull == null &&
+                              wallpaper?.isLoading != true
+                          ? l.widgetDynamicFallback
+                          : l.widgetDynamicHint,
+                      leading: const BeeLineIcon('Images'),
+                      selected: dynamicAccent,
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        ThemeColorDot(wallpaper?.valueOrNull ?? primary),
+                        if (dynamicAccent) ...[
+                          const SizedBox(width: 8),
+                          const BeeLineIcon('Check', size: 18)
+                        ]
+                      ]),
+                      onTap: () {
+                        ref.read(widgetThemeColorProvider.notifier).state =
+                            null;
+                        ref.read(widgetDynamicColorProvider.notifier).state =
+                            true;
+                      })
+                ]),
               ),
               const SizedBox(height: 16),
             ],
