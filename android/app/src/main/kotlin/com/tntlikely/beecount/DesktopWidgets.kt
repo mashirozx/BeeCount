@@ -2,6 +2,7 @@ package com.tntlikely.beecount
 
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.os.Looper
 import androidx.core.graphics.ColorUtils
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
 import kotlin.math.min
 
 /** No wallpaper image or storage permission. Only the home wallpaper palette is used. */
@@ -21,6 +23,18 @@ internal object DesktopWidgets {
 
     fun attach(context: Context, messenger: BinaryMessenger) {
         val app = context.applicationContext
+        MethodChannel(messenger, "beecount/desktopWidgets").setMethodCallHandler { call, result ->
+            if (call.method != "pin") return@setMethodCallHandler result.notImplemented()
+            val name = call.arguments as? String
+            result.success(runCatching {
+                if (Build.VERSION.SDK_INT < 26 || name == null) return@runCatching false
+                val manager = AppWidgetManager.getInstance(app)
+                val provider = ComponentName(app, name)
+                manager.isRequestPinAppWidgetSupported &&
+                    manager.installedProviders.any { it.provider == provider } &&
+                    manager.requestPinAppWidget(provider, null, null)
+            }.getOrDefault(false))
+        }
         EventChannel(messenger, "beecount/widgetWallpaper").setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
                 preview = events

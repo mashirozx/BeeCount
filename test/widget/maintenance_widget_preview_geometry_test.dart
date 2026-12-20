@@ -152,8 +152,8 @@ void main() {
             await t.pumpAndSettle();
             final l10n = AppLocalizations.of(
                 t.element(find.byType(WidgetManagementPage)));
-            expect(find.byKey(const ValueKey('widget-add-guide')),
-                findsOneWidget);
+            expect(
+                find.byKey(const ValueKey('widget-add-guide')), findsOneWidget);
             expect(find.text(l10n.androidWidgetStep4), findsOneWidget);
             expect(find.text(l10n.widgetAndroidRomTip), findsOneWidget);
             expect(t.takeException(), isNull);
@@ -169,15 +169,31 @@ void main() {
               HWType.beeTrail,
             ];
             final cards = <String, Size>{};
-            final monthlyFinder = find.byKey(const ValueKey('widget-card-monthly-entry'));
+            final glassFinder =
+                find.byKey(const ValueKey('widget-card-glass-launcher'));
+            await t.scrollUntilVisible(glassFinder, 200,
+                scrollable: find.byType(Scrollable).first);
+            await t.pumpAndSettle();
+            final glass = t.widget<BeeMaintenanceWidgetCard>(glassFinder);
+            expect(glass.action, isNotNull);
+            expect(glass.fullWidthPreview, isTrue);
+            expect(glass.previewSize, const Size.square(63));
+            expect(glass.footer, isNotNull);
+            expect(t.getSize(find.byWidget(glass.preview)).height, 126);
+            cards['${glass.title}|${glass.sizeLabel}'] = glass.previewSize;
+            final monthlyFinder =
+                find.byKey(const ValueKey('widget-card-monthly-entry'));
             await t.scrollUntilVisible(monthlyFinder, 200,
                 scrollable: find.byType(Scrollable).first);
             final monthly = t.widget<BeeMaintenanceWidgetCard>(monthlyFinder);
+            expect(monthly.action, isNotNull);
             expect(monthly.previewSize, WidgetSpec.glanceSmall.logicalSize);
-            cards['${monthly.title}|${monthly.sizeLabel}'] = monthly.previewSize;
+            cards['${monthly.title}|${monthly.sizeLabel}'] =
+                monthly.previewSize;
             final seenTypes = <HWType>{};
             for (final type in orderedTypes) {
-              final cardFinder = find.byKey(ValueKey('widget-card-${type.name}'));
+              final cardFinder =
+                  find.byKey(ValueKey('widget-card-${type.name}'));
               if (cardFinder.evaluate().isEmpty) {
                 await t.scrollUntilVisible(
                   cardFinder,
@@ -205,6 +221,7 @@ void main() {
                   expect(card.selectedSizeIndex, idx);
                 }
                 cards['${card.title}|${card.sizeLabel}'] = card.previewSize;
+                expect(card.action, isNotNull);
                 final preview = find.byWidget(card.preview);
                 final frame = find
                     .ancestor(of: preview, matching: find.byType(FittedBox))
@@ -225,12 +242,13 @@ void main() {
               }
             }
             expect(seenTypes, hasLength(8));
-            expect(cards, hasLength(WidgetSpec.catalog.length + 1));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 2));
             expect(
                 cards.values,
                 unorderedEquals([
                   ...WidgetSpec.catalog.map((s) => s.canvasSize(android: true)),
                   WidgetSpec.glanceSmall.logicalSize,
+                  const Size.square(63),
                 ]));
             expect(
                 cards.values,
