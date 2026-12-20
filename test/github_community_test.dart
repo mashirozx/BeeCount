@@ -11,7 +11,6 @@ import 'package:beecount/services/github/github_community_models.dart';
 import 'package:beecount/services/github/github_community_service.dart';
 import 'package:beecount/services/github/github_token_store.dart';
 import 'package:beecount/services/update/update_checker.dart';
-import 'package:beecount/styles/header_skins.dart';
 import 'package:beecount_business_ui/share_posters.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -553,7 +552,7 @@ void main() {
   });
 
   group('UI widgets & state cleanup', () {
-    test('clearing token resets active community skin back to none', () async {
+    test('clearing token preserves the selected community skin', () async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -561,7 +560,7 @@ void main() {
       expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
 
       await container.read(githubCommunityProvider.notifier).clearToken();
-      expect(container.read(headerSkinProvider), kHeaderSkinNone);
+      expect(container.read(headerSkinProvider), kCommunitySkinStarlitHive);
     });
 
     testWidgets('GitHubCommunityPage renders bound TNT-Likely Co-Creator passport & Scheme A chop',
