@@ -52,9 +52,27 @@ import 'package:beecount/services/ai/agent_app_facade.dart';
 import 'package:beecount/services/ai/bill_card_info_builder.dart';
 import 'package:beecount/agent/permission/agent_authorization_gate.dart';
 
+/// Route-scoped, single-use handoff. Rebuilding the keyed chat (including a
+/// ledger switch and back) must never replay an already submitted prompt.
+class AIChatEntry {
+  AIChatEntry(
+      {required this.ledgerId,
+      required this.text,
+      this.readOnly = false,
+      this.review = false,
+      this.draft = false});
+  final int ledgerId;
+  final String text;
+  final bool readOnly, review, draft;
+  bool _claimed = false;
+  bool _sent = false;
+  bool get sent => _sent;
+}
+
 /// AI 对话页面
 class AIChatControls extends ConsumerStatefulWidget {
-  const AIChatControls({super.key, this.view = const {}});
+  const AIChatControls({super.key, this.entry, this.view = const {}});
+  final AIChatEntry? entry;
   final Map<String, Object?> view;
 
   @override
@@ -153,8 +171,37 @@ class _AIChatControlsState extends ConsumerState<AIChatControls>
   }
 
   Future<void> _initConversation() async {
-    final id = await _sessions.open(ref.read(currentLedgerIdProvider));
-    if (mounted) _displaySession(id);
+    final ledger = ref.read(currentLedgerIdProvider);
+    final entry = widget.entry;
+    final claim = entry != null && !entry._claimed;
+    if (claim) entry._claimed = true;
+    final id = await _sessions.open(ledger);
+    if (!mounted || ref.read(currentLedgerIdProvider) != ledger) return;
+    _displaySession(id);
+    if (!claim || entry.ledgerId != ledger) return;
+    await WidgetsBinding.instance.endOfFrame;
+    bool active() =>
+        mounted &&
+        _conversationId == id &&
+        !_switching &&
+        !_isLoading &&
+        ref.read(currentLedgerIdProvider) == ledger &&
+        ModalRoute.of(context)?.isCurrent == true;
+    if (!active()) return;
+    if (entry.draft) {
+      _draftEntry();
+      return;
+    }
+    final configured = await ref.read(aiChatTextModelConfiguredProvider.future);
+    if (!active()) return;
+    if (!configured) {
+      _inputController.text = entry.text;
+      await _configureModel();
+      return;
+    }
+    entry._sent = true;
+    await _sendMessageText(entry.text,
+        readOnly: entry.readOnly, review: entry.review);
   }
 
   void _displaySession(int id) {
