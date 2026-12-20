@@ -16,16 +16,18 @@ class TransactionEditUtils {
   ) =>
       _openTransaction(context, ref, transaction, asCopy: true);
 
-  static Future<void> editTransaction(
+  /// True only when the editor removed the original transaction.
+  static Future<bool> editTransaction(
     BuildContext context,
     WidgetRef ref,
     Transaction transaction,
     Category? category,
   ) async {
-    await _openTransaction(context, ref, transaction, asCopy: false);
+    return await _openTransaction(context, ref, transaction, asCopy: false) ==
+        true;
   }
 
-  static Future<void> _openTransaction(
+  static Future<bool?> _openTransaction(
     BuildContext context,
     WidgetRef ref,
     Transaction transaction, {
@@ -37,7 +39,7 @@ class TransactionEditUtils {
         asCopy ? await repo.getTransactionById(transaction.id) : transaction;
     transaction = source ?? transaction;
     final ledger = await repo.getLedgerById(transaction.ledgerId);
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     if (asCopy &&
         (source == null ||
             ledger == null ||
@@ -48,7 +50,7 @@ class TransactionEditUtils {
       showBeeToast(
           context, AppLocalizations.of(context).transactionCopyUnavailable,
           tone: BeeTone.warning);
-      return;
+      return null;
     }
     // Use the latest source after an asynchronous menu selection.
     if (asCopy) {
@@ -61,14 +63,14 @@ class TransactionEditUtils {
       final toAccount = transaction.toAccountId == null
           ? null
           : await repo.getAccount(transaction.toAccountId!);
-      if (!context.mounted) return;
+      if (!context.mounted) return null;
       if ((transaction.categoryId != null && category == null) ||
           (transaction.accountId != null && account == null) ||
           (transaction.toAccountId != null && toAccount == null)) {
         showBeeToast(
             context, AppLocalizations.of(context).transactionCopyUnavailable,
             tone: BeeTone.warning);
-        return;
+        return null;
       }
     }
     final tags = await repo.getTagsForTransaction(transaction.id);
@@ -104,12 +106,12 @@ class TransactionEditUtils {
                 accounts.map((a) => a.syncId)) ||
             overrides
                 .any((ov) => !tags.any((tag) => tag.syncId == ov.tagSyncId));
-        if (!context.mounted) return;
+        if (!context.mounted) return null;
         if (invalid) {
           showBeeToast(
               context, AppLocalizations.of(context).transactionCopyUnavailable,
               tone: BeeTone.warning);
-          return;
+          return null;
         }
       }
     }
@@ -127,7 +129,7 @@ class TransactionEditUtils {
         ? syntheticIdForSyncId(transaction.toAccountSyncIdOverride!)
         : transaction.toAccountId;
 
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     // The copy entry belongs to the current homepage ledger. Recheck after
     // loading references so an asynchronously changed selection cannot redirect
     // this new transaction to another ledger.
@@ -135,12 +137,12 @@ class TransactionEditUtils {
       showBeeToast(
           context, AppLocalizations.of(context).transactionCopyUnavailable,
           tone: BeeTone.warning);
-      return;
+      return null;
     }
 
     // 所有类型（收入/支出/转账）都使用交易编辑器页面
-    await Navigator.of(context).push(
-      MaterialPageRoute(
+    return Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) {
           final editor = asCopy
               ? TransactionEditorPage.copy(source: transaction, tagIds: tagIds)

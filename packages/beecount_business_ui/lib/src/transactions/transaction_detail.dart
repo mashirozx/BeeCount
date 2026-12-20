@@ -46,6 +46,8 @@ class BeeTransactionDetail extends StatelessWidget {
     this.onReceipt,
     this.onMove,
     this.moveLabel,
+    this.onDelete,
+    this.deleteLabel,
   });
   final String title,
       kindLabel,
@@ -67,7 +69,8 @@ class BeeTransactionDetail extends StatelessWidget {
   final List<BeeAttachment> attachments;
   final List<String> statusLabels;
   final VoidCallback? onCategory, onCopy, onEdit, onReceipt, onMove;
-  final String? moveLabel;
+  final String? moveLabel, deleteLabel;
+  final VoidCallback? onDelete;
   final ValueChanged<BeeTagData>? onTag;
   final ValueChanged<int>? onAttachment;
 
@@ -231,6 +234,23 @@ class BeeTransactionDetail extends StatelessWidget {
           kind: BeeButtonKind.secondary,
           onPressed: busy ? null : onMove,
         ),
+      ],
+      if (deleteLabel != null && onDelete != null) ...[
+        const SizedBox(height: 8),
+        Builder(builder: (context) {
+          final scheme = Theme.of(context).colorScheme;
+          return Theme(
+              data: Theme.of(context).copyWith(
+                  colorScheme: scheme.copyWith(
+                      errorContainer: scheme.error.withValues(alpha: .09),
+                      onErrorContainer: scheme.error)),
+              child: BeeButton(
+                  key: const ValueKey('transaction-detail-delete'),
+                  label: deleteLabel!,
+                  icon: const BeeLineIcon('Trash2', size: 18),
+                  kind: BeeButtonKind.danger,
+                  onPressed: busy ? null : onDelete));
+        }),
       ],
       const SizedBox(height: 8),
       BeeButton(
