@@ -1,3 +1,4 @@
+import '../../../../config/fork_config.dart';
 import '../../../report/share/bindings/share_card_controls.dart';
 import 'package:beecount_business_ui/support.dart';
 import 'package:beecount_business_ui/beecount_business_ui.dart'
@@ -32,12 +33,28 @@ class SupportAboutControls extends ConsumerStatefulWidget {
 
 class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
   String? version;
+  String? _availableVersion;
   bool versionFailed = false;
   bool _openingFeedback = false;
   @override
   void initState() {
     super.initState();
     _loadVersion();
+    final platform = ref.read(supportPlatformProvider);
+    if (ForkConfig.isAndroid && !platform.isIOS && !platform.isGooglePlay) {
+      if (ref.read(appUpdateEnabledProvider)) {
+        ref.read(appUpdateStateProvider.notifier).refreshIfEligible();
+      } else {
+        _refreshUpdateHint(platform);
+      }
+    }
+  }
+
+  // Only refresh the existing row. Offline or rate-limited checks must not
+  // block the page, request permissions, or open a download dialog.
+  Future<void> _refreshUpdateHint(SupportPlatform platform) async {
+    final latest = await platform.availableUpdate();
+    if (mounted && latest != null) setState(() => _availableVersion = latest);
   }
 
   Future<void> _loadVersion() async {
@@ -164,6 +181,8 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                         ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
                         : null),
             onTap: () => open(url));
+    final available =
+        ref.watch(appUpdateStateProvider).available?.version ?? _availableVersion;
     final loading = ref.watch(checkUpdateLoadingProvider),
         progress = ref.watch(updateProgressProvider),
         community = ref.watch(githubCommunityProvider);
@@ -215,7 +234,7 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
               socials: [
                 social(l.aboutWebsite, 'website', WebsiteUrls.home(locale)),
                 social('GitHub', 'github',
-                    'https://github.com/TNT-Likely/BeeCount',
+                    ForkConfig.isAndroid ? ForkConfig.github : 'https://github.com/TNT-Likely/BeeCount',
                     asset: 'assets/icons/social/github.svg'),
                 if (!simplified)
                   social(l.aboutTelegram, 'telegram', 'https://t.me/beecount',
@@ -302,9 +321,11 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                       ? l.mineCheckUpdateSubtitleDetecting
                       : progress.isActive
                           ? progress.status
-                          : (profile != null
-                              ? l.githubUpdateBoostedSubtitle
-                              : null),
+                          : available != null
+                              ? l.updateNewVersionTitle(available)
+                              : profile != null
+                                  ? l.githubUpdateBoostedSubtitle
+                                  : null,
                   leading: const BeeLineIcon('RefreshCw'),
                   trailing: loading || progress.isActive
                       ? SizedBox(
@@ -398,7 +419,7 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                 key: const ValueKey('support-changelog'),
                 onPressed: () => _page(HelpCenterPage(
                     title: l.aboutChangelog,
-                    initialUrl: WebsiteUrls.changelogEmbed(locale,
+                    initialUrl: ForkConfig.isAndroid ? ForkConfig.releases : WebsiteUrls.changelogEmbed(locale,
                         dark: Theme.of(context).brightness == Brightness.dark,
                         primaryHex: _hex(primary)))),
                 child: Text(l.aboutChangelog)),

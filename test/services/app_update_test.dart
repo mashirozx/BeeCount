@@ -13,7 +13,9 @@ import 'package:beecount/services/update/app_update_service.dart';
 import 'package:beecount/services/update/update_checker.dart';
 import 'package:beecount/utils/app_version.dart';
 import 'package:beecount_ui/beecount_ui.dart';
-import 'package:dio/dio.dart' as dio;
+import 'package:beecount/config/fork_config.dart';
+import 'package:beecount/services/update/update_result.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -21,47 +23,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _release = 'https://github.com/TNT-Likely/BeeCount/releases/download';
-
-/// 官网清单里每个安装包是 `{ "url", "size" }`；测试里用字符串简写。
-Map<String, dynamic> _manifestJson({
-  String version = '4.1.2',
-  Map<String, dynamic> apk = const {
-    'arm64-v8a': '$_release/4.1.2/beecount-4.1.2.apk',
-    'universal': '$_release/4.1.2/beecount-4.1.2-universal.apk',
-  },
-}) =>
+const _release = '${ForkConfig.releases}/download';
+final _digest = 'a' * 64;
+Map<String, dynamic> _manifestJson({String version = '2026.12.21-01.02.02'}) =>
     {
       'version': version,
-      'publishedAt': '2026-12-19T10:00:00Z',
-      'notes': {
-        'zh': '修复内置计算器问题',
-        'en': 'Fix calculator and ledger export',
-      },
-      'apk': {
-        for (final entry in apk.entries)
-          entry.key: entry.value is Map
-              ? entry.value
-              : {'url': entry.value, 'size': 25531292},
-      },
-      'minSupportedVersion': '0.0.0',
-      'force': false,
+      'sha256': _digest,
+      'notes': '修复内置计算器问题',
     };
 
-class _FakeClient extends AppUpdateClient {
-  _FakeClient({this.result})
-      : super(
-            dio: dio.Dio(), manifestUrl: 'https://latest.test/app-latest.json');
-
+class _FakeClient {
+  _FakeClient({this.result});
   AppUpdateManifest? result;
   bool throwError = false;
   int calls = 0;
-
-  @override
-  Future<AppUpdateManifest?> fetch() async {
+  Future<UpdateResult> call() async {
     calls++;
     if (throwError) throw Exception('offline');
-    return result;
+    final m = result;
+    if (m == null) return UpdateResult.checkFailed('offline');
+    return UpdateResult(
+        hasUpdate: true,
+        version: m.version,
+        downloadUrl: ForkConfig.apkUrl(m.version),
+        apkSha256: m.apkSha256,
+        releaseNotes: m.notes);
   }
 }
 
@@ -101,219 +87,90 @@ void main() {
     });
   });
 
-  group('AppUpdateManifest', () {
-    test('parses the published website manifest shape verbatim', () {
-      // Same structure as BeeCount-Website static/app-latest.json.
-      const published = '''
-{
-  "version": "4.1.1",
-  "publishedAt": "2026-12-04T13:00:10Z",
-  "notes": {
-    "zh": "洞察页新增自定义时间洞察",
-    "zh-TW": "洞察頁新增自訂時間洞察",
-    "en": "Custom time insights"
-  },
-  "apk": {
-    "arm64-v8a": {"url": "$_release/4.1.1/beecount-4.1.1.apk", "size": 25531292},
-    "armeabi-v7a": {"url": "$_release/4.1.1/beecount-4.1.1-armeabi-v7a.apk", "size": 26003074},
-    "x86_64": {"url": "$_release/4.1.1/beecount-4.1.1-x86_64.apk", "size": 25693671},
-    "universal": {"url": "$_release/4.1.1/beecount-4.1.1-universal.apk", "size": 55649061}
-  },
-  "minSupportedVersion": "0.0.0",
-  "force": false
-}
-''';
-      final manifest = AppUpdateManifest.tryParse(jsonDecode(published))!;
-      expect(manifest.version, '4.1.1');
-      expect(manifest.publishedAt, '2026-12-04T13:00:10Z');
-      expect(manifest.apkFor(['arm64-v8a', 'armeabi-v7a']).toString(),
-          '$_release/4.1.1/beecount-4.1.1.apk');
-      expect(manifest.apkFor(['x86_64', 'arm64-v8a']).toString(),
-          '$_release/4.1.1/beecount-4.1.1-x86_64.apk');
-      expect(manifest.apkFor(['riscv64']).toString(),
-          '$_release/4.1.1/beecount-4.1.1-universal.apk');
-      expect(manifest.noteFor('zh', 'TW'), '洞察頁新增自訂時間洞察');
-      expect(manifest.noteFor('zh'), '洞察页新增自定义时间洞察');
-      expect(manifest.noteFor('en'), 'Custom time insights');
-    });
-
-    test('ignores package entries that are not { url } objects', () {
-      expect(
-        AppUpdateManifest.tryParse({
-          ..._manifestJson(),
-          'apk': {'arm64-v8a': '$_release/4.1.2/beecount-4.1.2.apk'},
-        }),
-        isNull,
-      );
-      expect(
-        AppUpdateManifest.tryParse({
-          ..._manifestJson(),
-          'apk': {
-            'arm64-v8a': {'size': 25531292},
-          },
-        }),
-        isNull,
-      );
-    });
-
-    test('parses notes and picks the package by device ABI order', () {
-      final manifest = AppUpdateManifest.tryParse(_manifestJson(apk: {
-        'arm64-v8a': '$_release/4.1.2/beecount-4.1.2.apk',
-        'armeabi-v7a': '$_release/4.1.2/beecount-4.1.2-armeabi-v7a.apk',
-        'universal': '$_release/4.1.2/beecount-4.1.2-universal.apk',
-      }))!;
-      expect(manifest.version, '4.1.2');
-      expect(manifest.publishedAt, '2026-12-19T10:00:00Z');
-      expect(
-        manifest.apkFor(['arm64-v8a', 'armeabi-v7a']).toString(),
-        '$_release/4.1.2/beecount-4.1.2.apk',
-      );
-      expect(
-        manifest.apkFor(['armeabi-v7a', 'arm64-v8a']).toString(),
-        '$_release/4.1.2/beecount-4.1.2-armeabi-v7a.apk',
-      );
-      // x86_64 has no dedicated package: fall back to universal
-      expect(
-        manifest.apkFor(['x86_64']).toString(),
-        '$_release/4.1.2/beecount-4.1.2-universal.apk',
-      );
-    });
-
-    test('resolves Traditional Chinese, Simplified Chinese and other locales',
+  group('Fork release', () {
+    test(
+        'uses Shanghai timestamps even with leading zeroes, never mixed SemVer',
         () {
-      final manifest = AppUpdateManifest.tryParse({
-        ..._manifestJson(),
-        'notes': {'zh': '简中摘要', 'zh-TW': '繁中摘要', 'en': 'English summary'},
-      })!;
-      expect(manifest.noteFor('zh'), '简中摘要');
-      expect(manifest.noteFor('zh', 'CN'), '简中摘要');
-      expect(manifest.noteFor('zh', 'TW'), '繁中摘要');
-      expect(manifest.noteFor('zh', 'HK'), '繁中摘要');
-      expect(manifest.noteFor('en', 'US'), 'English summary');
-      // Korean and Russian fall back to English, then Chinese
-      expect(manifest.noteFor('ko'), 'English summary');
-      final zhOnly = AppUpdateManifest.tryParse({
-        ..._manifestJson(),
-        'notes': {'zh': '仅简中'},
-      })!;
-      expect(zhOnly.noteFor('zh', 'TW'), '仅简中');
-      expect(zhOnly.noteFor('en'), '仅简中');
       expect(
-        AppUpdateManifest.tryParse({..._manifestJson(), 'notes': {}})
-            ?.noteFor('zh'),
-        isNull,
-      );
-    });
-
-    test('rejects a missing or malformed version and a missing apk map', () {
-      expect(AppUpdateManifest.tryParse('not a map'), isNull);
-      expect(AppUpdateManifest.tryParse({..._manifestJson(), 'version': ''}),
+          compareAppVersionNames('2026.12.21-01.02.03', '2026.12.20-23.59.59'),
+          greaterThan(0));
+      expect(compareAppVersionNames('2026.12.21-13.22.33', '4.2.0'), isNull);
+      expect(
+          compareAppVersionNames('2026.02.29-13.22.33', '2026.02.28-12.22.33'),
           isNull);
-      expect(
-          AppUpdateManifest.tryParse({..._manifestJson(), 'version': 'latest'}),
-          isNull);
-      expect(AppUpdateManifest.tryParse({..._manifestJson(), 'version': 4}),
-          isNull);
-      expect(
-          AppUpdateManifest.tryParse({..._manifestJson(), 'apk': 'x'}), isNull);
     });
-
-    test('only trusts GitHub Release download URLs', () {
-      final manifest = AppUpdateManifest.tryParse(_manifestJson(apk: {
-        'arm64-v8a': '$_release/4.1.2/beecount-4.1.2.apk',
-        'armeabi-v7a': 'https://evil.example/beecount-4.1.2.apk',
-        'x86_64':
-            'http://github.com/TNT-Likely/BeeCount/releases/download/4.1.2/a.apk',
-        'universal':
-            'https://github.com.evil.example/TNT-Likely/BeeCount/releases/download/4.1.2/a.apk',
-        'other': 'https://github.com/Other/Other/releases/download/1.0.0/a.apk',
-        'user':
-            'https://x@github.com/TNT-Likely/BeeCount/releases/download/4.1.2/a.apk',
-      }))!;
-      expect(manifest.apks.keys, ['arm64-v8a']);
-      // Every entry untrusted -> no usable manifest
-      expect(
-        AppUpdateManifest.tryParse({
-          ..._manifestJson(),
-          'apk': {'arm64-v8a': 'https://evil.example/a.apk'},
-        }),
-        isNull,
-      );
-      // A build that overrides the manifest URL also owns its download host.
-      expect(
-        AppUpdateManifest.tryParse(
-          _manifestJson(apk: {'arm64-v8a': 'http://10.0.2.2:8765/a.apk'}),
-          trustDownloadHost: true,
-        )?.apks.keys,
-        ['arm64-v8a'],
-      );
-      expect(
-        AppUpdateManifest.tryParse(
-          _manifestJson(apk: {'arm64-v8a': 'file:///data/a.apk'}),
-          trustDownloadHost: true,
-        ),
-        isNull,
-      );
+    test(
+        'only accepts matching Fork APK with digest and restores verified cache',
+        () {
+      const v = '2026.12.21-01.02.02';
+      AppUpdateManifest? read(String url, String? digest) =>
+          AppUpdateManifest.fromRelease(UpdateResult(
+              hasUpdate: true,
+              version: v,
+              downloadUrl: url,
+              apkSha256: digest,
+              releaseNotes: '## 更新内容\n- 修复记账\n- 调整间距\n## 构建信息'));
+      final url = ForkConfig.apkUrl(v);
+      for (final bad in [
+        '$url.sha256',
+        url.replaceFirst('mashirozx', 'TNT-Likely'),
+        url.replaceFirst('https', 'http'),
+        url.replaceFirst(v, '4.1.2')
+      ]) {
+        expect(read(bad, _digest), isNull);
+      }
+      for (final digest in [null, '', 'abc', 'z' * 64]) {
+        expect(read(url, digest), isNull);
+      }
+      final release = read(url, _digest)!;
+      expect(release.summary, '修复记账');
+      expect(release.notes, contains('调整间距'));
+      final m =
+          AppUpdateManifest.tryParse(jsonDecode(jsonEncode(release.toJson())))!;
+      expect(m.apkSha256, _digest);
+      expect(m.apkFor(['x86_64']), isNull);
+      expect(m.apkFor(['arm64-v8a']).toString(), url);
+      for (final invalid in [
+        null,
+        {},
+        {'version': v, 'apk': {}},
+        {..._manifestJson(), 'version': '4.1.2'},
+        {..._manifestJson(), 'sha256': null}
+      ]) {
+        expect(AppUpdateManifest.tryParse(invalid), isNull);
+      }
     });
-
-    test('round-trips through JSON for the local cache', () {
-      final manifest = AppUpdateManifest.tryParse(_manifestJson())!;
-      final restored = AppUpdateManifest.tryParse(
-          jsonDecode(jsonEncode(manifest.toJson())))!;
-      expect(restored.version, manifest.version);
-      expect(restored.publishedAt, manifest.publishedAt);
-      expect(restored.notes, manifest.notes);
-      expect(restored.apks.toString(), manifest.apks.toString());
-    });
-  });
-
-  group('AppUpdateClient', () {
-    test('requests the manifest without identifiers and parses it', () async {
-      final httpClient = dio.Dio();
-      addTearDown(httpClient.close);
-      httpClient.interceptors.add(dio.InterceptorsWrapper(
-        onRequest: (request, handler) {
-          expect(request.uri.toString(), 'https://latest.test/app-latest.json');
-          expect(request.queryParameters, isEmpty);
-          expect(request.headers['accept'], 'application/json');
-          expect(request.headers['cache-control'], 'no-cache');
-          handler.resolve(dio.Response(
-            requestOptions: request,
-            statusCode: 200,
-            data: jsonEncode(_manifestJson()),
-          ));
-        },
-      ));
-      final client = AppUpdateClient(
-          dio: httpClient, manifestUrl: 'https://latest.test/app-latest.json');
-      final manifest = await client.fetch();
-      expect(manifest?.version, '4.1.2');
-      expect(
-        manifest?.apks['arm64-v8a'].toString(),
-        '$_release/4.1.2/beecount-4.1.2.apk',
-      );
-    });
-
-    test('throws on non-200 and returns null for an unusable manifest',
+    test(
+        'manual joins automatic check, bypasses cooldown and clears stale offer',
         () async {
-      final httpClient = dio.Dio();
-      addTearDown(httpClient.close);
-      var status = 404;
-      var body = jsonEncode(_manifestJson());
-      httpClient.interceptors.add(dio.InterceptorsWrapper(
-        onRequest: (request, handler) => handler.resolve(dio.Response(
-          requestOptions: request,
-          statusCode: status,
-          data: body,
-        )),
-      ));
-      final client = AppUpdateClient(
-          dio: httpClient, manifestUrl: 'https://latest.test/app-latest.json');
-      await expectLater(client.fetch(), throwsA(isA<dio.DioException>()));
-
-      status = 200;
-      body = jsonEncode({'version': '4.1.2'});
-      expect(await client.fetch(), isNull);
+      SharedPreferences.setMockInitialValues({});
+      var calls = 0;
+      final response = Completer<UpdateResult>();
+      final notifier = AppUpdateNotifier(
+          client: () {
+            calls++;
+            return calls == 1
+                ? response.future
+                : Future.value(UpdateResult.alreadyLatest('current'));
+          },
+          installedVersion: () async => '2026.12.21-01.02.01',
+          clock: () => now);
+      addTearDown(notifier.dispose);
+      final request = notifier.refreshIfEligible();
+      await Future<void>.delayed(Duration.zero);
+      final manual = notifier.checkNow();
+      await Future<void>.delayed(Duration.zero);
+      response.complete(await _FakeClient(
+          result: AppUpdateManifest.tryParse(_manifestJson()))());
+      await request;
+      expect((await manual).hasUpdate, isTrue);
+      expect(calls, 1);
+      expect(notifier.state.available?.apkSha256, _digest);
+      await notifier.refreshIfEligible();
+      expect(calls, 1);
+      await notifier.checkNow();
+      expect(calls, 2);
+      expect(notifier.state.available, isNull);
     });
   });
 
@@ -329,21 +186,25 @@ void main() {
       expect(store.shouldCheck(now.add(const Duration(hours: 6))), isTrue);
 
       final until = now.add(AppUpdateStore.snoozeFor);
-      await store.writeSnooze('4.1.2', until);
-      expect(store.readSnoozedUntil('4.1.2')?.isAtSameMomentAs(until), isTrue);
+      await store.writeSnooze('2026.12.21-01.02.02', until);
+      expect(
+          store
+              .readSnoozedUntil('2026.12.21-01.02.02')
+              ?.isAtSameMomentAs(until),
+          isTrue);
       // A leftover snooze never applies to another version or corrupt data.
-      expect(store.readSnoozedUntil('4.1.3'), isNull);
+      expect(store.readSnoozedUntil('2026.12.21-01.02.03'), isNull);
       await prefs.setString(AppUpdateStore.snoozeKey, '{broken');
-      expect(store.readSnoozedUntil('4.1.2'), isNull);
+      expect(store.readSnoozedUntil('2026.12.21-01.02.02'), isNull);
     });
   });
 
   group('AppUpdateNotifier', () {
     AppUpdateNotifier build(_FakeClient client, {DateTime Function()? clock}) =>
         AppUpdateNotifier(
-          client: client,
+          client: client.call,
           supportedAbis: () async => ['arm64-v8a'],
-          installedVersion: () async => '4.1.1',
+          installedVersion: () async => '2026.12.21-01.02.01',
           clock: clock ?? () => now,
         );
 
@@ -351,7 +212,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final client =
           _FakeClient(result: AppUpdateManifest.tryParse(_manifestJson()));
-      final notifier = AppUpdateNotifier(client: client, enabled: false);
+      final notifier = AppUpdateNotifier(client: client.call, enabled: false);
       addTearDown(notifier.dispose);
 
       await notifier.loadCached();
@@ -376,27 +237,27 @@ void main() {
       expect(client.calls, 1);
       final state = notifier.state;
       expect(state.loaded, isTrue);
-      expect(state.available?.version, '4.1.2');
+      expect(state.available?.version, '2026.12.21-01.02.02');
       expect(
         state.downloadUrl.toString(),
-        '$_release/4.1.2/beecount-4.1.2.apk',
+        '$_release/2026.12.21-01.02.02/beecount-2026.12.21-01.02.02.apk',
       );
-      final offer = state.offer(const Locale('zh'), current)!;
+      final offer = state.offer(current)!;
       expect(offer.notes, '修复内置计算器问题');
       expect(
-        state.offer(const Locale('en'), current)?.notes,
-        'Fix calculator and ledger export',
+        state.offer(current)?.manifest.apkSha256,
+        _digest,
       );
 
       final prefs = await SharedPreferences.getInstance();
       expect(
           jsonDecode(prefs.getString(AppUpdateStore.availableKey)!)['version'],
-          '4.1.2');
+          '2026.12.21-01.02.02');
 
       // Close the reminder: hidden for 7 days for this version only.
       await notifier.snooze();
       expect(notifier.state.shouldRemind(current), isFalse);
-      expect(notifier.state.available?.version, '4.1.2');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.02');
       expect(notifier.state.shouldRemind(current.add(const Duration(days: 6))),
           isFalse);
       expect(notifier.state.shouldRemind(current.add(const Duration(days: 7))),
@@ -407,15 +268,15 @@ void main() {
       addTearDown(restarted.dispose);
       await restarted.loadCached();
       expect(restarted.state.loaded, isTrue);
-      expect(restarted.state.available?.version, '4.1.2');
+      expect(restarted.state.available?.version, '2026.12.21-01.02.02');
       expect(restarted.state.shouldRemind(current), isFalse);
 
       // A newer release resets the snooze of the previous version.
-      client.result =
-          AppUpdateManifest.tryParse(_manifestJson(version: '4.1.3'));
+      client.result = AppUpdateManifest.tryParse(
+          _manifestJson(version: '2026.12.21-01.02.03'));
       current = current.add(const Duration(hours: 7));
       await notifier.refreshIfEligible();
-      expect(notifier.state.available?.version, '4.1.3');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.03');
       expect(notifier.state.shouldRemind(current), isTrue);
     });
 
@@ -432,26 +293,26 @@ void main() {
       expect(notifier.state.shouldRemind(now), isFalse);
 
       // A newer release replaces the snoozed one and is shown at once.
-      client.result =
-          AppUpdateManifest.tryParse(_manifestJson(version: '4.1.3'));
+      client.result = AppUpdateManifest.tryParse(
+          _manifestJson(version: '2026.12.21-01.02.03'));
       await notifier.refreshIfEligible(force: true);
-      expect(notifier.state.available?.version, '4.1.3');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.03');
       expect(notifier.state.shouldRemind(now), isTrue);
 
-      // The manifest rolls back to 4.1.2: its earlier snooze applies again...
+      // The manifest rolls back to 2026.12.21-01.02.02: its earlier snooze applies again...
       client.result = AppUpdateManifest.tryParse(_manifestJson());
       await notifier.refreshIfEligible(force: true);
-      expect(notifier.state.available?.version, '4.1.2');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.02');
       expect(notifier.state.shouldRemind(now), isFalse);
       // ...until the seven days are over.
       expect(notifier.state.shouldRemind(now.add(AppUpdateStore.snoozeFor)),
           isTrue);
 
       // Another version that was never snoozed is still shown.
-      client.result =
-          AppUpdateManifest.tryParse(_manifestJson(version: '4.1.4'));
+      client.result = AppUpdateManifest.tryParse(
+          _manifestJson(version: '2026.12.21-01.02.04'));
       await notifier.refreshIfEligible(force: true);
-      expect(notifier.state.available?.version, '4.1.4');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.04');
       expect(notifier.state.shouldRemind(now), isTrue);
     });
 
@@ -477,7 +338,7 @@ void main() {
       client.throwError = true;
       await notifier.refreshIfEligible();
       expect(client.calls, 2);
-      expect(notifier.state.available?.version, '4.1.2');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.02');
       await notifier.refreshIfEligible();
       expect(client.calls, 2);
 
@@ -486,22 +347,22 @@ void main() {
       client.throwError = false;
       client.result = null;
       await notifier.refreshIfEligible();
-      expect(notifier.state.available?.version, '4.1.2');
+      expect(notifier.state.available?.version, '2026.12.21-01.02.02');
     });
 
     test('clears the reminder once the installed version catches up', () async {
       SharedPreferences.setMockInitialValues({
-        AppUpdateStore.availableKey: jsonEncode(
-            AppUpdateManifest.tryParse(_manifestJson(version: '4.1.0'))!
-                .toJson()),
+        AppUpdateStore.availableKey: jsonEncode(AppUpdateManifest.tryParse(
+                _manifestJson(version: '2026.12.21-01.02.00'))!
+            .toJson()),
         AppUpdateStore.lastCheckKey: now.millisecondsSinceEpoch -
             const Duration(hours: 1).inMilliseconds,
       });
       final client = _FakeClient();
       final notifier = AppUpdateNotifier(
-        client: client,
+        client: client.call,
         supportedAbis: () async => ['arm64-v8a'],
-        installedVersion: () async => '4.1.1',
+        installedVersion: () async => '2026.12.21-01.02.01',
         clock: () => now,
       );
       addTearDown(notifier.dispose);
@@ -517,8 +378,8 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(AppUpdateStore.availableKey,
           jsonEncode(AppUpdateManifest.tryParse(_manifestJson())!.toJson()));
-      client.result =
-          AppUpdateManifest.tryParse(_manifestJson(version: '4.1.1'));
+      client.result = AppUpdateManifest.tryParse(
+          _manifestJson(version: '2026.12.21-01.02.01'));
       await notifier.refreshIfEligible(force: true);
       expect(notifier.state.available, isNull);
       expect(prefs.getString(AppUpdateStore.availableKey), isNull);
@@ -526,14 +387,12 @@ void main() {
 
     test('does not remind when no package matches the device', () async {
       SharedPreferences.setMockInitialValues({});
-      final client = _FakeClient(
-          result: AppUpdateManifest.tryParse(_manifestJson(
-        apk: {'armeabi-v7a': '$_release/4.1.2/beecount-4.1.2-armeabi-v7a.apk'},
-      )));
+      final client =
+          _FakeClient(result: AppUpdateManifest.tryParse(_manifestJson()));
       final notifier = AppUpdateNotifier(
-        client: client,
+        client: client.call,
         supportedAbis: () async => ['x86_64'],
-        installedVersion: () async => '4.1.1',
+        installedVersion: () async => '2026.12.21-01.02.01',
         clock: () => now,
       );
       addTearDown(notifier.dispose);
@@ -570,9 +429,9 @@ void main() {
     }
 
     AppUpdateNotifier updateNotifier(_FakeClient client) => AppUpdateNotifier(
-          client: client,
+          client: client.call,
           supportedAbis: () async => ['arm64-v8a'],
-          installedVersion: () async => '4.1.1',
+          installedVersion: () async => '2026.12.21-01.02.01',
           clock: () => now,
         );
 
@@ -614,7 +473,7 @@ void main() {
 
       final banner = find.byKey(const ValueKey('home-update-banner'));
       expect(banner, findsOneWidget);
-      expect(find.text('发现新版本 4.1.2'), findsOneWidget);
+      expect(find.text('发现新版本 2026.12.21-01.02.02'), findsOneWidget);
       expect(find.text('修复内置计算器问题'), findsOneWidget);
       expect(find.text('去更新'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-poll-banner-universal_exp')),
@@ -623,15 +482,15 @@ void main() {
       final summary = tester.widget<Text>(find.text('修复内置计算器问题'));
       expect(summary.maxLines, 1);
       expect(summary.overflow, TextOverflow.ellipsis);
-      final title = tester.widget<Text>(find.text('发现新版本 4.1.2'));
+      final title = tester.widget<Text>(find.text('发现新版本 2026.12.21-01.02.02'));
       expect(title.maxLines, isNull);
 
       await tester.tap(find.text('去更新'));
       await tester.pump();
-      expect(tapped?.manifest.version, '4.1.2');
+      expect(tapped?.manifest.version, '2026.12.21-01.02.02');
       expect(
         tapped?.downloadUrl.toString(),
-        '$_release/4.1.2/beecount-4.1.2.apk',
+        '$_release/2026.12.21-01.02.02/beecount-2026.12.21-01.02.02.apk',
       );
       expect(tapped?.notes, '修复内置计算器问题');
 
@@ -645,7 +504,7 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       final snooze = jsonDecode(prefs.getString(AppUpdateStore.snoozeKey)!);
-      expect(snooze['version'], '4.1.2');
+      expect(snooze['version'], '2026.12.21-01.02.02');
       expect(
         DateTime.fromMillisecondsSinceEpoch(snooze['until'] as int,
             isUtc: true),
@@ -669,7 +528,7 @@ void main() {
       final notifier = updateNotifier(_FakeClient(
         result: AppUpdateManifest.tryParse({
           ..._manifestJson(),
-          'notes': {'zh': summary},
+          'notes': summary,
         }),
       ));
       await notifier.refreshIfEligible();
@@ -702,9 +561,11 @@ void main() {
       expect(lines(paragraph(summary), summary), 1);
       expect(paragraph(summary).didExceedMaxLines, isTrue);
       // The title is not capped and keeps its full text.
-      final title = paragraph('发现新版本 4.1.2');
+      final title = paragraph('发现新版本 2026.12.21-01.02.02');
       expect(title.didExceedMaxLines, isFalse);
-      expect(tester.widget<Text>(find.text('发现新版本 4.1.2')).maxLines, isNull);
+      expect(
+          tester.widget<Text>(find.text('发现新版本 2026.12.21-01.02.02')).maxLines,
+          isNull);
       await tester.pump(const Duration(seconds: 3));
     });
 
@@ -740,7 +601,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const ValueKey('home-update-banner')), findsOneWidget);
-      expect(find.text('发现新版本 4.1.2'), findsOneWidget);
+      expect(find.text('发现新版本 2026.12.21-01.02.02'), findsOneWidget);
       expect(client.calls, 0);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('home-update-banner')), findsOneWidget);
@@ -749,9 +610,9 @@ void main() {
       // without waiting for a network check.
       SharedPreferences.setMockInitialValues({
         HomeReminderPolicy.budgetKey: true,
-        AppUpdateStore.availableKey: jsonEncode(
-            AppUpdateManifest.tryParse(_manifestJson(version: '4.1.0'))!
-                .toJson()),
+        AppUpdateStore.availableKey: jsonEncode(AppUpdateManifest.tryParse(
+                _manifestJson(version: '2026.12.21-01.02.00'))!
+            .toJson()),
       });
       final current = updateNotifier(_FakeClient());
       await current.loadCached();
@@ -779,9 +640,9 @@ void main() {
     testWidgets('MinePage marks About only while an update is available',
         (tester) async {
       for (final (locale, pill) in [
-        (const Locale('zh'), '新版本 4.1.2'),
-        (const Locale('zh', 'TW'), '新版本 4.1.2'),
-        (const Locale('en'), 'New 4.1.2'),
+        (const Locale('zh'), '新版本 2026.12.21-01.02.02'),
+        (const Locale('zh', 'TW'), '新版本 2026.12.21-01.02.02'),
+        (const Locale('en'), 'New 2026.12.21-01.02.02'),
       ]) {
         SharedPreferences.setMockInitialValues({});
         final notifier = updateNotifier(

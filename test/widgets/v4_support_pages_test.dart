@@ -32,6 +32,9 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 class _Platform extends SupportPlatform {
   bool ios = false, google = false;
   Completer<String>? versionGate;
+  Completer<String?>? latestGate;
+  @override
+  Future<String?> availableUpdate() async => latestGate?.future;
   Completer<Uri>? feedbackGate;
   final feedbackRequests = <(FeedbackKind, Locale)>[];
   final opened = <Uri>[];
@@ -334,6 +337,20 @@ void main() {
     }
   }
 
+  check('About loads without waiting for the silent Android release check',
+      (t) async {
+    platform.latestGate = Completer<String?>();
+    await host(t, const AboutPage());
+    await t.pumpAndSettle();
+    expect(find.text('dev-9.0.0 (QA)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('support-update')), findsOneWidget);
+    const latest = '2026.12.31-23.59.59';
+    platform.latestGate!.complete(latest);
+    await t.pumpAndSettle();
+    expect(find.text(l.updateNewVersionTitle(latest)), findsOneWidget);
+    expect(platform.updates, 0);
+    expect(platform.opened, isEmpty);
+  });
   check(
       'about version, story, social targets, developer debug and original products',
       (t) async {
@@ -358,7 +375,7 @@ void main() {
     }
     expect(platform.opened.map((u) => u.toString()), [
       'https://count.beejz.com/en',
-      'https://github.com/TNT-Likely/BeeCount',
+      'https://github.com/mashirozx/BeeCount',
       'https://t.me/beecount',
       'https://xhslink.com/m/8K1ekg7EFOq',
       'https://v.douyin.com/YG7tUweYYyQ/'
@@ -750,7 +767,8 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, const ValueKey('support-changelog'));
     expect(find.byType(HelpCenterPage), findsOneWidget);
-    expect(browser.controller!.loaded!.path, '/en/docs/changelog');
+    expect(browser.controller!.loaded.toString(),
+        'https://github.com/mashirozx/BeeCount/releases');
     expect(find.text(l.aboutChangelog), findsWidgets);
     await t.pageBack();
     await t.pumpAndSettle();
