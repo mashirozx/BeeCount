@@ -5242,5 +5242,8 @@
     "widgetThemeFollowApp": "跟隨應用",
     "widgetThemeFollowAppHint": "使用應用或皮膚的主題色",
     "desktopWidgetSettings": "桌面小工具設定",
-    "widgetMaterialHint": "適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。"
+    "widgetMaterialHint": "適用於桌面圖示以外的所有小工具。磨砂透過細微紋理與柔光模擬，不會模糊背景圖片。",
+    "widgetDynamic": "動態取色",
+    "widgetDynamicHint": "隨主畫面背景圖片自動更換主題色",
+    "widgetDynamicFallback": "暫時無法取得背景圖片顏色，使用應用程式主題色"
 }

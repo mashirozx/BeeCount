@@ -12381,4 +12381,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get desktopWidgetSettings => 'Home screen widget settings';
+
+  @override
+  String get widgetDynamic => 'Dynamic color';
+
+  @override
+  String get widgetDynamicHint => 'Match the home screen wallpaper automatically';
+
+  @override
+  String get widgetDynamicFallback => 'Wallpaper colors unavailable. Using the app theme.';
 }

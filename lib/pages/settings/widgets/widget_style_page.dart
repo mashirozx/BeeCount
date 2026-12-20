@@ -12,7 +12,9 @@ import '../appearance/bindings/theme_color_options.dart';
 import '../personalize_page.dart';
 
 Color widgetPreviewAccent(WidgetRef ref) {
-  final override = ref.watch(widgetThemeColorProvider);
+  final override = ref.watch(widgetDynamicColorProvider)
+      ? ref.watch(wallpaperAccentProvider).valueOrNull
+      : ref.watch(widgetThemeColorProvider);
   return override ?? ref.watch(displaySkinPrimaryColorProvider);
 }
 
@@ -48,16 +50,19 @@ class _WidgetStylePageState extends ConsumerState<WidgetStylePage> {
     final saved = ref.watch(widgetMaterialProvider);
     final value = draft ?? saved;
     final color = widgetPreviewAccent(ref);
+    final dynamicAccent = ref.watch(widgetDynamicColorProvider);
     final selected = ref.watch(widgetThemeColorProvider);
-    final label = selected == null
-        ? l.widgetThemeFollowApp
-        : themeColorOptions(l)
-                .where((o) =>
-                    BeeHsvColorPicker.hex(o.color) ==
-                    BeeHsvColorPicker.hex(selected))
-                .firstOrNull
-                ?.label ??
-            BeeHsvColorPicker.hex(selected);
+    final label = dynamicAccent
+        ? l.widgetDynamic
+        : selected == null
+            ? l.widgetThemeFollowApp
+            : themeColorOptions(l)
+                    .where((o) =>
+                        BeeHsvColorPicker.hex(o.color) ==
+                        BeeHsvColorPicker.hex(selected))
+                    .firstOrNull
+                    ?.label ??
+                BeeHsvColorPicker.hex(selected);
     return V4PageScaffold(
         body: Column(children: [
       BeePageHeader(
