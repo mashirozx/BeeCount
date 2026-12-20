@@ -35,4 +35,11 @@
     <!-- Notification channel fallback name (created by NotificationReceiver when missing) -->
     <string name="notification_channel_reminder">Recording Reminder</string>
     <string name="notification_channel_reminder_description">Daily Recording Reminder</string>
+    <string name="widget_monthly_name">Monthly entry</string>
+    <string name="widget_monthly_description">View monthly spending or income and add an entry</string>
+    <string name="widget_monthly_switch">Switch type</string>
+    <string name="widget_monthly_expense">Expense</string>
+    <string name="widget_monthly_income">Income</string>
+    <string name="widget_monthly_add_expense">Add expense</string>
+    <string name="widget_monthly_add_income">Add income</string>
 </resources>

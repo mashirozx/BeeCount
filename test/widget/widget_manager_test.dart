@@ -137,6 +137,16 @@ void main() {
       );
     });
 
+    test('月度记账只复用小号收支快照', () {
+      expect(
+          matchInstalledSpecs([
+            HomeWidgetInfo(
+                androidClassName: '.BeeCountMonthlyEntryWidgetProvider',
+                androidWidgetId: 7)
+          ]),
+          [WidgetSpec.glanceSmall]);
+    });
+
     test('glance 小号补全:Android 独立 provider 类名只命中 glanceSmall', () {
       expect(
         matchInstalledSpecs([

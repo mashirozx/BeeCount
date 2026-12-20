@@ -123,7 +123,7 @@ void main() {
       for (final english in [false, true]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-              'all fourteen real previews $width scale=$scale en=$english ${brightness.name}',
+              'all fifteen Android previews $width scale=$scale en=$english ${brightness.name}',
               (t) async {
             t.view.devicePixelRatio = 3;
             t.view.physicalSize = Size(width * 3, 900 * 3);
@@ -169,6 +169,12 @@ void main() {
               HWType.beeTrail,
             ];
             final cards = <String, Size>{};
+            final monthlyFinder = find.byKey(const ValueKey('widget-card-monthly-entry'));
+            await t.scrollUntilVisible(monthlyFinder, 200,
+                scrollable: find.byType(Scrollable).first);
+            final monthly = t.widget<BeeMaintenanceWidgetCard>(monthlyFinder);
+            expect(monthly.previewSize, WidgetSpec.glanceSmall.logicalSize);
+            cards['${monthly.title}|${monthly.sizeLabel}'] = monthly.previewSize;
             final seenTypes = <HWType>{};
             for (final type in orderedTypes) {
               final cardFinder = find.byKey(ValueKey('widget-card-${type.name}'));
@@ -219,11 +225,13 @@ void main() {
               }
             }
             expect(seenTypes, hasLength(8));
-            expect(cards, hasLength(WidgetSpec.catalog.length));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 1));
             expect(
                 cards.values,
-                unorderedEquals(WidgetSpec.catalog
-                    .map((s) => s.canvasSize(android: true))));
+                unorderedEquals([
+                  ...WidgetSpec.catalog.map((s) => s.canvasSize(android: true)),
+                  WidgetSpec.glanceSmall.logicalSize,
+                ]));
             expect(
                 cards.values,
                 containsAll([

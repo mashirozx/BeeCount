@@ -14,8 +14,10 @@ class GlanceWidgetData {
   final double todayIncomeTotal;
   final double monthExpenseTotal;
   final double monthIncomeTotal;
+  final DateTime? periodStart;
 
   const GlanceWidgetData({
+    this.periodStart,
     required this.todayExpenseTotal,
     required this.todayIncomeTotal,
     required this.monthExpenseTotal,
@@ -178,6 +180,7 @@ class WidgetDataService {
     );
 
     return GlanceWidgetData(
+      periodStart: range.start,
       todayExpenseTotal: _sumTotals(todayExpense),
       todayIncomeTotal: _sumTotals(todayIncome),
       monthExpenseTotal: _sumTotals(monthExpense),
