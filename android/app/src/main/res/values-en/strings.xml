@@ -44,4 +44,10 @@
     <string name="widget_monthly_add_income">Add income</string>
     <string name="widget_glass_name">Home screen icon</string>
     <string name="widget_glass_description">Tap the glass icon to open Bumble Count</string>
+    <string name="quick_billing_name">Quick Entry</string>
+    <string name="quick_billing_description">Open Home or record using photos, camera or voice</string>
+    <string name="quick_billing_home">Home</string>
+    <string name="quick_billing_image">Record from photos</string>
+    <string name="quick_billing_camera">Record with camera</string>
+    <string name="quick_billing_voice">Record by voice</string>
 </resources>

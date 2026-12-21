@@ -36,16 +36,43 @@ class WidgetGridTest {
         BeeCountRecentLargeWidgetProvider::class.java.name
     )
 
+    @Test fun quickBillingRequestsTwoColumnsAndOneRow() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val info = installedProviders(context).single {
+            it.provider.className == QuickBillingWidgetProvider::class.java.name
+        }
+        val density = context.resources.displayMetrics.density
+        assertEquals(110f, info.minWidth / density, 1f)
+        assertEquals(40f, info.minHeight / density, 1f)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            assertEquals(2, info.targetCellWidth)
+            assertEquals(1, info.targetCellHeight)
+        }
+    }
+
+    @Test fun forkProvidersUseTheirOwnGridMetadata() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val byClass = installedProviders(context).associateBy { it.provider.className }
+        val monthly = byClass.getValue(BeeCountMonthlyEntryWidgetProvider::class.java.name)
+        val glass = byClass.getValue(GlassLauncherWidgetProvider::class.java.name)
+        assertEquals(context.resources.getDimensionPixelSize(R.dimen.widget_small_min_height), monthly.minHeight)
+        assertEquals(40f, glass.minHeight / context.resources.displayMetrics.density, 1f)
+        assertTargetCells(monthly, 2, 2)
+        assertTargetCells(glass, 1, 1)
+    }
+
     @Test fun registeredProvidersUseDeclarativeMinHeightAndTargetCells() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val manager = AppWidgetManager.getInstance(context)
-        val providers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.getInstalledProvidersForPackage(context.packageName, Process.myUserHandle())
-        } else {
-            manager.installedProviders.filter { it.provider.packageName == context.packageName }
-        }
-        assertEquals(14, providers.size)
-        assertEquals(smallWidgets + mediumWidgets + largeWidgets, providers.map { it.provider.className }.toSet())
+        val allProviders = installedProviders(context)
+        assertEquals(17, allProviders.size)
+        val forkProviders = setOf(
+            BeeCountMonthlyEntryWidgetProvider::class.java.name,
+            GlassLauncherWidgetProvider::class.java.name,
+            QuickBillingWidgetProvider::class.java.name
+        )
+        assertEquals(smallWidgets + mediumWidgets + largeWidgets + forkProviders,
+            allProviders.map { it.provider.className }.toSet())
+        val providers = allProviders.filterNot { it.provider.className in forkProviders }
 
         val resources = context.resources
         val smallMinHeight = resources.getDimensionPixelSize(R.dimen.widget_small_min_height)
@@ -135,6 +162,15 @@ class WidgetGridTest {
         assertEquals("widget_recent_large", recentArtworkKey(0, tabletBreakpoint, true))
         assertEquals("widget_netWorth_medium", netWorthArtworkKey(0, 0, tabletBreakpoint, false))
         assertEquals("widget_recent_medium", recentArtworkKey(0, tabletBreakpoint, false))
+    }
+
+    private fun installedProviders(context: android.content.Context): List<AppWidgetProviderInfo> {
+        val manager = AppWidgetManager.getInstance(context)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.getInstalledProvidersForPackage(context.packageName, Process.myUserHandle())
+        } else {
+            manager.installedProviders.filter { it.provider.packageName == context.packageName }
+        }
     }
 
     private fun assertTargetCells(info: AppWidgetProviderInfo, width: Int, height: Int) {

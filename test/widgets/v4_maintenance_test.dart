@@ -1161,9 +1161,19 @@ void main() {
       final cards = <String, Size>{};
       final viewTypes = <String>{};
       if (!isIOS) {
-        final configure = find.text(l.commonConfigure);
-        await reveal(t, configure);
-        expect(configure, findsOneWidget);
+        for (final key in [
+          'widget-card-glass-launcher',
+          'widget-card-quick-billing'
+        ]) {
+          final finder = find.byKey(ValueKey(key));
+          await reveal(t, finder);
+          final card = t.widget<BeeMaintenanceWidgetCard>(finder);
+          final configure = find.descendant(
+              of: finder, matching: find.text(l.commonConfigure));
+          expect(configure, findsOneWidget);
+          expect(card.action, isNotNull);
+          cards['${card.title}|${card.sizeLabel}'] = card.previewSize;
+        }
         final monthlyFinder =
             find.byKey(const ValueKey('widget-card-monthly-entry'));
         await reveal(t, monthlyFinder);
@@ -1203,6 +1213,8 @@ void main() {
             ...canvases,
             if (platform == TargetPlatform.android)
               WidgetSpec.glanceSmall.logicalSize,
+            if (!isIOS) const Size.square(63),
+            if (!isIOS) const Size(159, 63),
           ]));
       expect(
           viewTypes,

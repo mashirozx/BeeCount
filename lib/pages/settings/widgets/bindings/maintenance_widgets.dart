@@ -8,6 +8,8 @@ import '../../../../styles/tokens.dart';
 import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/glass_launcher_settings.dart';
 import '../glass_launcher_settings_page.dart';
+import '../quick_billing_settings_page.dart';
+import '../../../../widget/quick_billing_settings.dart';
 import '../../../../widget/widget_spec.dart';
 import '../../../../widget/desktop_widget_style.dart';
 import '../widget_style_page.dart';
@@ -90,6 +92,10 @@ class _MaintenanceWidgetsControlsState
         ? ref.watch(glassLauncherSettingsProvider).valueOrNull ??
             const GlassLauncherSettings()
         : const GlassLauncherSettings();
+    final quick = android
+        ? ref.watch(quickBillingSettingsProvider).valueOrNull ??
+            const QuickBillingSettings()
+        : const QuickBillingSettings();
     Widget configure(String label, Widget page, {String? status}) => Semantics(
         label: label,
         child: InkWell(
@@ -167,6 +173,25 @@ class _MaintenanceWidgetsControlsState
                             const DesktopWidgetSettingsPage()),
                         action: const _PinButton(
                             'com.tntlikely.beecount.GlassLauncherWidgetProvider')),
+                    const SizedBox(height: 12),
+                    BeeMaintenanceWidgetCard(
+                        key: const ValueKey('widget-card-quick-billing'),
+                        title: l10n.widgetQuickEntryTitle,
+                        subtitle:
+                            quick.visible.contains(BillingShortcut.home) &&
+                                    quick.visible.length > 1
+                                ? l10n.quickWidgetDesc
+                                : l10n.quickWidgetSimple,
+                        sizeLabel: l10n.quickWidgetHorizontal,
+                        previewSize: Size(
+                            quick.width.toDouble(), quick.height.toDouble()),
+                        fullWidthPreview: true,
+                        preview: QuickBillingPreview(quick),
+                        action: const _PinButton(QuickBillingSettings.receiver),
+                        footer: configure(l10n.quickWidgetSettings,
+                            const QuickBillingSettingsPage(),
+                            status:
+                                l10n.quickWidgetCount(quick.visible.length))),
                     const SizedBox(height: 12),
                   ],
                   if (android &&
