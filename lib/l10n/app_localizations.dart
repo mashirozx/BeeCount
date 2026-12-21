@@ -1264,6 +1264,126 @@ abstract class AppLocalizations {
   /// **'This transaction has changed or is read-only.'**
   String get transactionDeleteUnavailable;
 
+  /// No description provided for @quickWidgetDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get quickWidgetDiscard;
+
+  /// No description provided for @quickWidgetUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes have not been saved.'**
+  String get quickWidgetUnsaved;
+
+  /// No description provided for @quickWidgetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Entry widget settings'**
+  String get quickWidgetSettings;
+
+  /// No description provided for @quickWidgetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bee for Home or record an entry'**
+  String get quickWidgetDesc;
+
+  /// No description provided for @quickWidgetHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get quickWidgetHorizontal;
+
+  /// No description provided for @quickWidgetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} enabled'**
+  String quickWidgetCount(Object count);
+
+  /// No description provided for @quickWidgetWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget width'**
+  String get quickWidgetWidth;
+
+  /// No description provided for @quickWidgetHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget height'**
+  String get quickWidgetHeight;
+
+  /// No description provided for @quickWidgetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default {value}'**
+  String quickWidgetDefault(int value);
+
+  /// No description provided for @quickWidgetSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility and order'**
+  String get quickWidgetSort;
+
+  /// No description provided for @quickWidgetMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handles to reorder and preview your changes.'**
+  String get quickWidgetMove;
+
+  /// No description provided for @quickWidgetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one shortcut. Saving updates all Quick Entry widgets.'**
+  String get quickWidgetHint;
+
+  /// No description provided for @quickWidgetMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one shortcut'**
+  String get quickWidgetMinimum;
+
+  /// No description provided for @quickWidgetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get quickWidgetHome;
+
+  /// No description provided for @quickWidgetHomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bumble Count home'**
+  String get quickWidgetHomeDesc;
+
+  /// No description provided for @quickWidgetImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get quickWidgetImage;
+
+  /// No description provided for @quickWidgetCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get quickWidgetCamera;
+
+  /// No description provided for @quickWidgetVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get quickWidgetVoice;
+
+  /// No description provided for @quickWidgetDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get quickWidgetDrag;
+
+  /// No description provided for @quickWidgetSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shortcuts from your home screen'**
+  String get quickWidgetSimple;
+
   /// No description provided for @desktopIconSettings.
   ///
   /// In en, this message translates to:

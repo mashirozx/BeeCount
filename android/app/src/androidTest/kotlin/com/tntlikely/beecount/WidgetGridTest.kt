@@ -10,6 +10,21 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class WidgetGridTest {
+    @Test fun quickBillingRequestsTwoColumnsAndOneRow() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val info = AppWidgetManager.getInstance(context).installedProviders.single {
+            it.provider.packageName == context.packageName &&
+                it.provider.className == QuickBillingWidgetProvider::class.java.name
+        }
+        val density = context.resources.displayMetrics.density
+        assertEquals(110f, info.minWidth / density, 1f)
+        assertEquals(40f, info.minHeight / density, 1f)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            assertEquals(2, info.targetCellWidth)
+            assertEquals(1, info.targetCellHeight)
+        }
+    }
+
     @Test fun largeWidgetsRequestFourRowsEvenWhenTheLauncherIgnoresTargetCells() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val providers = AppWidgetManager.getInstance(context).installedProviders
