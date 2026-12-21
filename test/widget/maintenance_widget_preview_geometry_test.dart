@@ -123,7 +123,7 @@ void main() {
       for (final english in [false, true]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-              'all fifteen Android previews $width scale=$scale en=$english ${brightness.name}',
+              'all seventeen Android previews $width scale=$scale en=$english ${brightness.name}',
               (t) async {
             t.view.devicePixelRatio = 3;
             t.view.physicalSize = Size(width * 3, 900 * 3);
@@ -181,6 +181,18 @@ void main() {
             expect(glass.footer, isNotNull);
             expect(t.getSize(find.byWidget(glass.preview)).height, 126);
             cards['${glass.title}|${glass.sizeLabel}'] = glass.previewSize;
+            final quickFinder =
+                find.byKey(const ValueKey('widget-card-quick-billing'));
+            await t.scrollUntilVisible(quickFinder, 200,
+                scrollable: find.byType(Scrollable).first);
+            await t.pumpAndSettle();
+            final quick = t.widget<BeeMaintenanceWidgetCard>(quickFinder);
+            expect(quick.action, isNotNull);
+            expect(quick.fullWidthPreview, isTrue);
+            expect(quick.previewSize, const Size(159, 63));
+            expect(quick.footer, isNotNull);
+            expect(t.getSize(find.byWidget(quick.preview)).height, 126);
+            cards['${quick.title}|${quick.sizeLabel}'] = quick.previewSize;
             final monthlyFinder =
                 find.byKey(const ValueKey('widget-card-monthly-entry'));
             await t.scrollUntilVisible(monthlyFinder, 200,
@@ -242,13 +254,14 @@ void main() {
               }
             }
             expect(seenTypes, hasLength(8));
-            expect(cards, hasLength(WidgetSpec.catalog.length + 2));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 3));
             expect(
                 cards.values,
                 unorderedEquals([
                   ...WidgetSpec.catalog.map((s) => s.canvasSize(android: true)),
                   WidgetSpec.glanceSmall.logicalSize,
                   const Size.square(63),
+                  const Size(159, 63),
                 ]));
             expect(
                 cards.values,
