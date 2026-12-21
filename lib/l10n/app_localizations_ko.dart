@@ -647,6 +647,65 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transactionDeleteUnavailable => 'This transaction has changed or is read-only.';
 
   @override
+  String get quickWidgetDiscard => 'Discard changes?';
+
+  @override
+  String get quickWidgetUnsaved => 'Your changes have not been saved.';
+
+  @override
+  String get quickWidgetSettings => 'Quick Entry widget settings';
+
+  @override
+  String get quickWidgetDesc => 'Tap the bee for Home or record an entry';
+
+  @override
+  String get quickWidgetHorizontal => 'Wide';
+
+  @override
+  String quickWidgetCount(Object count) {
+    return '$count enabled';
+  }
+
+  @override
+  String get quickWidgetHeight => 'Widget height';
+
+  @override
+  String get quickWidgetDefault => 'Default 63';
+
+  @override
+  String get quickWidgetSort => 'Visibility and order';
+
+  @override
+  String get quickWidgetMove => 'Drag the handles to reorder and preview your changes.';
+
+  @override
+  String get quickWidgetHint => 'Keep at least one shortcut. Saving updates all Quick Entry widgets.';
+
+  @override
+  String get quickWidgetMinimum => 'Keep at least one shortcut';
+
+  @override
+  String get quickWidgetHome => 'Home';
+
+  @override
+  String get quickWidgetHomeDesc => 'Open Bumble Count home';
+
+  @override
+  String get quickWidgetImage => 'Photos';
+
+  @override
+  String get quickWidgetCamera => 'Camera';
+
+  @override
+  String get quickWidgetVoice => 'Voice';
+
+  @override
+  String get quickWidgetDrag => 'Reorder';
+
+  @override
+  String get quickWidgetSimple => 'Open shortcuts from your home screen';
+
+  @override
   String get desktopIconSettings => 'Home screen icon widget settings';
 
   @override

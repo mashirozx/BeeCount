@@ -150,6 +150,15 @@
                 android:resource="@xml/glass_launcher_widget_info" />
         </receiver>
 
+        <receiver android:name=".QuickBillingWidgetProvider"
+            android:label="@string/quick_billing_name" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/quick_billing_widget_info" />
+        </receiver>
+
         <receiver android:name=".BeeCountMonthlyEntryWidgetProvider"
             android:label="@string/widget_monthly_name" android:exported="false">
             <intent-filter>

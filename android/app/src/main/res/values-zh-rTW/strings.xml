@@ -45,4 +45,10 @@
     <string name="widget_monthly_add_income">記收入</string>
     <string name="widget_glass_name">桌面圖示</string>
     <string name="widget_glass_description">輕點液態玻璃圖示，開啟嗡嗡帳</string>
+    <string name="quick_billing_name">快捷記帳</string>
+    <string name="quick_billing_description">開啟首頁，或透過照片、拍照和語音記帳</string>
+    <string name="quick_billing_home">首頁</string>
+    <string name="quick_billing_image">照片記帳</string>
+    <string name="quick_billing_camera">拍照記帳</string>
+    <string name="quick_billing_voice">語音記帳</string>
 </resources>
