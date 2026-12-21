@@ -259,9 +259,15 @@ class _MaintenanceBadge extends StatelessWidget {
       decoration: BoxDecoration(
           color: color.withValues(alpha: .1),
           borderRadius: BorderRadius.circular(8)),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w600, color: color)));
+      child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label,
+              maxLines: 1,
+              style: TextStyle(
+                  fontSize: 10,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: color))));
 }
 
 class BeeMaintenanceDetailRow extends StatelessWidget {
@@ -290,42 +296,41 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
       required this.subtitle,
       required this.sizeLabel,
       this.action,
+      this.footer,
       this.fullWidthPreview = false,
       required this.previewSize,
       required this.preview});
   final String title, subtitle, sizeLabel;
-  final Widget? action;
+  final Widget? action, footer;
   final bool fullWidthPreview;
   final Size previewSize;
   final Widget preview;
   @override
   Widget build(BuildContext context) => BeeMaintenanceCard(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(
-              child: Text(title,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600))),
-          if (action != null) ...[
-            const SizedBox(width: 6),
-            Flexible(
-                flex: 1,
-                child: Align(alignment: Alignment.centerRight, child: action!))
-          ]
-        ]),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, footer == null ? 16 : 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         const SizedBox(height: 5),
         Text(subtitle,
             style: TextStyle(
                 fontSize: 12, height: 1.5, color: Theme.of(context).hintColor)),
-        const SizedBox(height: 9),
+        if (action == null) const SizedBox(height: 9),
         Align(
-            alignment: Alignment.centerLeft,
-            child: _MaintenanceBadge(
-                label:
-                    '$sizeLabel · ${previewSize.width.toInt()}×${previewSize.height.toInt()}',
-                color: Theme.of(context).hintColor)),
-        const SizedBox(height: 14),
+            alignment: AlignmentDirectional.centerStart,
+            child: IntrinsicWidth(
+                child: Row(children: [
+              Expanded(
+                  child: _MaintenanceBadge(
+                      label:
+                          '$sizeLabel · ${previewSize.width.toInt()}×${previewSize.height.toInt()}',
+                      color: Theme.of(context).hintColor)),
+              if (action != null) ...[
+                const SizedBox(width: 7),
+                Expanded(child: action!)
+              ],
+            ]))),
+        if (action == null) const SizedBox(height: 14),
         if (fullWidthPreview)
           preview
         else
@@ -348,6 +353,7 @@ class BeeMaintenanceWidgetCard extends StatelessWidget {
                                     .copyWith(textScaler: TextScaler.noScaling),
                                 child: preview)))));
           })),
+        if (footer != null) footer!,
       ]));
 }
 

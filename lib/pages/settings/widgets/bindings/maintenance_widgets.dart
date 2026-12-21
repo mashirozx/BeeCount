@@ -7,6 +7,8 @@ import '../../../../styles/tokens.dart';
 import '../../../../utils/ui_scale_extensions.dart';
 import '../../../../widget/glass_launcher_settings.dart';
 import '../glass_launcher_settings_page.dart';
+import '../quick_billing_settings_page.dart';
+import '../../../../widget/quick_billing_settings.dart';
 import '../../../../widget/widget_spec.dart';
 import 'package:flutter/services.dart';
 import '../../../../widget/desktop_widget_style.dart';
@@ -38,6 +40,26 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
         ? ref.watch(glassLauncherSettingsProvider).valueOrNull ??
             const GlassLauncherSettings()
         : const GlassLauncherSettings();
+    final quick = android
+        ? ref.watch(quickBillingSettingsProvider).valueOrNull ??
+            const QuickBillingSettings()
+        : const QuickBillingSettings();
+    Widget configure(String label, Widget page, {String? status}) => Semantics(
+        label: label,
+        child: InkWell(
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => page)),
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Row(children: [
+                  const BeeLineIcon('SlidersHorizontal', size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l10n.commonConfigure)),
+                  if (status != null)
+                    Text(status, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(width: 8),
+                  const BeeLineIcon('ChevronRight', size: 16)
+                ]))));
     return WidgetMaterialScope(
         material:
             android ? ref.watch(widgetMaterialProvider) : defaultWidgetMaterial,
@@ -59,27 +81,13 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
                     if (android) ...[
                       BeeMaintenanceCard(
                         padding: EdgeInsets.zero,
-                        child: Column(children: [
-                          BeeMenuRow(
-                              title: l10n.desktopWidgetSettings,
-                              divider: true,
-                              leading: const BeeLineIcon('SlidersHorizontal',
-                                  size: 21),
-                              onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const WidgetStylePage()))),
-                          BeeMenuRow(
-                            title: l10n.desktopIconSettings,
-                            leading: const BeeLineIcon('Grid2x2', size: 21),
-                            trailing:
-                                const BeeLineIcon('ChevronRight', size: 18),
+                        child: BeeMenuRow(
+                            title: l10n.desktopWidgetSettings,
+                            leading: const BeeLineIcon('SlidersHorizontal',
+                                size: 21),
                             onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const DesktopWidgetSettingsPage())),
-                          )
-                        ]),
+                                    builder: (_) => const WidgetStylePage()))),
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -94,8 +102,28 @@ class MaintenanceWidgetsControls extends ConsumerWidget {
                           previewSize: Size.square(icon.size.toDouble()),
                           fullWidthPreview: true,
                           preview: GlassLauncherPreview(icon),
+                          footer: configure(l10n.desktopIconSettings,
+                              const DesktopWidgetSettingsPage()),
                           action: const _PinButton(
                               'com.tntlikely.beecount.GlassLauncherWidgetProvider')),
+                      const SizedBox(height: 12),
+                      BeeMaintenanceWidgetCard(
+                          title: l10n.widgetQuickEntryTitle,
+                          subtitle:
+                              quick.visible.contains(BillingShortcut.home) &&
+                                      quick.visible.length > 1
+                                  ? l10n.quickWidgetDesc
+                                  : l10n.quickWidgetSimple,
+                          sizeLabel: l10n.quickWidgetHorizontal,
+                          previewSize: Size(216, quick.height.toDouble()),
+                          fullWidthPreview: true,
+                          preview: QuickBillingPreview(quick),
+                          action:
+                              const _PinButton(QuickBillingSettings.receiver),
+                          footer: configure(l10n.quickWidgetSettings,
+                              const QuickBillingSettingsPage(),
+                              status:
+                                  l10n.quickWidgetCount(quick.visible.length))),
                       const SizedBox(height: 12),
                       BeeMaintenanceWidgetCard(
                           title: l10n.monthlyEntryTitle,
@@ -285,24 +313,44 @@ class _PinButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final dark = BeeTokens.isDark(context);
-    return TextButton(
-        onPressed: () => request(context),
-        style: TextButton.styleFrom(
-            minimumSize: const Size(0, 30),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            backgroundColor: color.withValues(alpha: .17),
-            foregroundColor: Color.lerp(
-                color, dark ? Colors.white : Colors.black, dark ? .48 : .62),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            textStyle:
-                const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const BeeLineIcon('Plus', size: 15),
-          const SizedBox(width: 4),
-          Flexible(
-              child: Text(AppLocalizations.of(context).widgetPin,
-                  textAlign: TextAlign.center))
-        ]));
+    return Semantics(
+        button: true,
+        child: InkWell(
+            onTap: () => request(context),
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: color.withValues(alpha: .17),
+                              borderRadius: BorderRadius.circular(8)),
+                          child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    BeeLineIcon('Plus', size: 12, color: color),
+                                    const SizedBox(width: 3),
+                                    Text(AppLocalizations.of(context).widgetPin,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color.lerp(
+                                                color,
+                                                dark
+                                                    ? Colors.white
+                                                    : Colors.black,
+                                                dark ? .48 : .62)))
+                                  ])))
+                    ]))));
   }
 }

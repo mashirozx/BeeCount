@@ -647,6 +647,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transactionDeleteUnavailable => '账目已变更或无操作权限。';
 
   @override
+  String get quickWidgetDiscard => '放弃更改？';
+
+  @override
+  String get quickWidgetUnsaved => '本次调整还没有保存。';
+
+  @override
+  String get quickWidgetSettings => '快捷记账小组件配置';
+
+  @override
+  String get quickWidgetDesc => '轻点小蜜蜂回到主页，或一键记账';
+
+  @override
+  String get quickWidgetHorizontal => '横向';
+
+  @override
+  String quickWidgetCount(Object count) {
+    return '已开启 $count 项';
+  }
+
+  @override
+  String get quickWidgetHeight => '小组件高度';
+
+  @override
+  String get quickWidgetDefault => '默认 63';
+
+  @override
+  String get quickWidgetSort => '显示与排序';
+
+  @override
+  String get quickWidgetMove => '拖动右侧把手调整顺序，预览会同步更新。';
+
+  @override
+  String get quickWidgetHint => '至少保留一个入口。保存后，所有快捷记账小组件都会更新。';
+
+  @override
+  String get quickWidgetMinimum => '至少保留一个入口';
+
+  @override
+  String get quickWidgetHome => '主页';
+
+  @override
+  String get quickWidgetHomeDesc => '打开嗡嗡账首页';
+
+  @override
+  String get quickWidgetImage => '照片';
+
+  @override
+  String get quickWidgetCamera => '拍照';
+
+  @override
+  String get quickWidgetVoice => '语音';
+
+  @override
+  String get quickWidgetDrag => '调整顺序';
+
+  @override
+  String get quickWidgetSimple => '在桌面直接打开常用功能';
+
+  @override
   String get desktopIconSettings => '桌面图标小组件配置';
 
   @override
@@ -11821,6 +11880,65 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get transactionDeleteUnavailable => '帳目已變更或無操作權限。';
+
+  @override
+  String get quickWidgetDiscard => '放棄變更？';
+
+  @override
+  String get quickWidgetUnsaved => '本次調整尚未儲存。';
+
+  @override
+  String get quickWidgetSettings => '快捷記帳小工具設定';
+
+  @override
+  String get quickWidgetDesc => '輕點小蜜蜂回到首頁，或一鍵記帳';
+
+  @override
+  String get quickWidgetHorizontal => '橫向';
+
+  @override
+  String quickWidgetCount(Object count) {
+    return '已開啟 $count 項';
+  }
+
+  @override
+  String get quickWidgetHeight => '小工具高度';
+
+  @override
+  String get quickWidgetDefault => '預設 63';
+
+  @override
+  String get quickWidgetSort => '顯示與排序';
+
+  @override
+  String get quickWidgetMove => '拖曳右側把手調整順序，預覽會同步更新。';
+
+  @override
+  String get quickWidgetHint => '至少保留一個入口。儲存後，所有快捷記帳小工具都會更新。';
+
+  @override
+  String get quickWidgetMinimum => '至少保留一個入口';
+
+  @override
+  String get quickWidgetHome => '首頁';
+
+  @override
+  String get quickWidgetHomeDesc => '開啟嗡嗡帳首頁';
+
+  @override
+  String get quickWidgetImage => '照片';
+
+  @override
+  String get quickWidgetCamera => '拍照';
+
+  @override
+  String get quickWidgetVoice => '語音';
+
+  @override
+  String get quickWidgetDrag => '調整順序';
+
+  @override
+  String get quickWidgetSimple => '在桌面直接開啟常用功能';
 
   @override
   String get desktopIconSettings => '桌面圖示小工具設定';
