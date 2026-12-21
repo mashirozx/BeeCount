@@ -1025,6 +1025,7 @@ void main() {
             if (platform == TargetPlatform.android)
               WidgetSpec.glanceSmall.logicalSize,
             if (platform == TargetPlatform.android) const Size.square(63),
+            if (platform == TargetPlatform.android) const Size(159, 63),
           ]));
       expect(
           viewTypes,

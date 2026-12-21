@@ -143,6 +143,7 @@ flutter:
     - assets/icon/bee_light.png
     - assets/icon/bee_dark.png
     - assets/icon/glass_widget.png
+    - assets/quick_billing/
     - assets/logo2.png
     - assets/icons/
     - assets/icons/social/

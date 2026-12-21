@@ -123,7 +123,7 @@ void main() {
       for (final english in [false, true]) {
         for (final brightness in Brightness.values) {
           testWidgets(
-              'all sixteen Android previews $width scale=$scale en=$english ${brightness.name}',
+              'all seventeen Android previews $width scale=$scale en=$english ${brightness.name}',
               (t) async {
             t.view.devicePixelRatio = 3;
             t.view.physicalSize = Size(width * 3, 900 * 3);
@@ -162,7 +162,8 @@ void main() {
                 final preview = find.byWidget(card.preview);
                 expect(card.action, isNotNull);
                 if (card.fullWidthPreview) {
-                  expect(card.previewSize, const Size.square(63));
+                  expect(card.previewSize,
+                      anyOf(const Size.square(63), const Size(159, 63)));
                   expect(card.footer, isNotNull);
                   expect(t.getSize(preview).height, 126);
                   continue;
@@ -191,7 +192,7 @@ void main() {
               await t.drag(find.byType(ListView), const Offset(0, -600));
               await t.pumpAndSettle();
             }
-            expect(cards, hasLength(WidgetSpec.catalog.length + 2));
+            expect(cards, hasLength(WidgetSpec.catalog.length + 3));
             expect(
                 cards.values,
                 containsAll([
