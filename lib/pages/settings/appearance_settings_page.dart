@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../providers/feature_highlight_providers.dart';
+import '../../providers/artwork_settings_provider.dart';
 import 'appearance/bindings/appearance_dialogs.dart';
 import 'appearance/skin_editor.dart';
 import '../../skins/premium_skins.dart';
@@ -54,6 +55,13 @@ class _AppearanceSettingsPageState
     final paid = ref.watch(premiumSkinsProvider);
     final paidSkin = paid.selectedSkin;
     final currentSkin = activeSkinId(skinId, paid);
+    final transparency = paidSkin != null
+        ? paid.appearance.transparency
+        : headerSkinById(currentSkin)?.artwork != null
+            ? ref.watch(artworkValuesProvider(currentSkin))!.transparency
+            : 1 -
+                BeePageMaterial.normalizeOpacity(
+                    ref.watch(skinCardOpacityProvider));
     final modeNames = [
       l.appearanceThemeModeSystem,
       l.appearanceThemeModeLight,
@@ -146,13 +154,7 @@ class _AppearanceSettingsPageState
                     'SlidersHorizontal',
                     skinAdjustmentTitle(context),
                     l.appearanceCardMaterialSummary(
-                        ((paidSkin != null
-                                    ? paid.appearance.transparency
-                                    : 1 -
-                                        BeePageMaterial.normalizeOpacity(ref
-                                            .watch(skinCardOpacityProvider))) *
-                                100)
-                            .round(),
+                        (transparency * 100).round(),
                         (paidSkin != null
                                 ? paid.appearance.blur
                                 : BeePageMaterial.normalizeBlur(

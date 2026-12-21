@@ -9,6 +9,8 @@ import '../../../skins/premium_skins.dart';
 import '../../../styles/header_skins.dart';
 import '../github_community_page.dart';
 import '../support/bindings/support_platform.dart';
+import '../../../providers/artwork_settings_provider.dart';
+import '../../shared/appearance/skin_animation_scope.dart';
 import 'bindings/skin_choices.dart';
 import 'skin_store_actions.dart';
 import 'skin_trial_page.dart';
@@ -56,13 +58,17 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
       ref.read(premiumSkinsProvider).collectionForSkin(widget.skinId);
   late final paid = pack?.skin(widget.skinId);
   late final free = headerSkinById(widget.skinId);
+  late final _artwork = free?.artwork;
+  late var _settings = ref.read(artworkValuesProvider(widget.skinId));
   late var _draft = paid != null
       ? ref.read(premiumSkinsProvider).appearanceFor(widget.skinId)
       : SkinAppearance(
           skinId: widget.skinId,
-          transparency: 1 -
-              BeePageMaterial.normalizeOpacity(
-                  ref.read(skinCardOpacityProvider)),
+          transparency: _artwork != null
+              ? _settings!.transparency
+              : 1 -
+                  BeePageMaterial.normalizeOpacity(
+                      ref.read(skinCardOpacityProvider)),
           blur: BeePageMaterial.normalizeBlur(ref.read(skinCardBlurProvider)),
           animated: ref.read(skinAnimationEnabledProvider),
         );
@@ -89,11 +95,14 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
   }
 
   void _reset() {
+    _settings = _artwork?.decode(const {});
     setState(() => _draft = paid != null
         ? SkinAppearance(skinId: widget.skinId)
         : SkinAppearance(
             skinId: widget.skinId,
-            transparency: 1 - BeePageMaterial.defaultOpacity,
+            transparency: _artwork != null
+                ? _artwork!.defaultTransparency
+                : 1 - BeePageMaterial.defaultOpacity,
             blur: BeePageMaterial.defaultBlur,
             animated: free?.isAnimated == true ? true : _draft.animated));
   }
@@ -125,13 +134,21 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
       if (paid != null) {
         saved = await runtime.select(widget.skinId, _draft);
       } else {
+        final values = _settings?.copyWith(transparency: _draft.transparency);
+        if (values != null) {
+          await saveArtworkSettings(widget.skinId, values);
+          if (!mounted) return;
+          ref.read(artworkValuesProvider(widget.skinId).notifier).state =
+              values;
+        } else {
+          ref.read(skinCardOpacityProvider.notifier).state =
+              1 - _draft.transparency;
+        }
         if (!widget.editingActive) {
           await runtime.clearSelection();
           if (!mounted) return;
           applyHeaderSkin(ref, widget.skinId);
         }
-        ref.read(skinCardOpacityProvider.notifier).state =
-            1 - _draft.transparency;
         ref.read(skinCardBlurProvider.notifier).state = _draft.blur;
         if (free?.isAnimated == true) {
           ref.read(skinAnimationEnabledProvider.notifier).state =
@@ -417,7 +434,11 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
       borderRadius: BorderRadius.circular(17),
       child: Theme(
         data: BeePageMaterial.theme(theme,
-            opacity: 1 - _draft.transparency, blur: _draft.blur),
+            allowFullyTransparent: _artwork != null,
+            surfaceColor:
+                brightness == Brightness.dark ? _artwork?.darkSurface : null,
+            opacity: 1 - _draft.transparency,
+            blur: _draft.blur),
         child: Stack(fit: StackFit.expand, children: [
           Builder(builder: (context) {
             final media = MediaQuery.of(context);
@@ -425,8 +446,13 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
               data: media.copyWith(
                   disableAnimations:
                       media.disableAnimations || !_draft.animated),
-              child: skinChoice(context, id: widget.skinId, primary: primary)
-                  .preview,
+              child: _artwork != null
+                  ? SkinAnimationScope(
+                      previewEnabled: _draft.animated,
+                      child: _artwork!
+                          .preview(brightness == Brightness.dark, _settings!))
+                  : skinChoice(context, id: widget.skinId, primary: primary)
+                      .preview,
             );
           }),
           ledger,
@@ -456,6 +482,10 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
 
   Widget _controls(BuildContext context, AppLocalizations l) {
     final isPaid = paid != null;
+    final rates =
+        _section == _SkinSection.artwork && _artwork?.defaultFps != null
+            ? watchArtworkFrameRates(context, ref)
+            : const <int>[];
     final hasMotion = isPaid || free?.isAnimated == true;
     final material = skinText(context, '卡片材质', 'Card material');
     return Column(
@@ -482,9 +512,12 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
           BeeSliderField(
             label: l.appearanceCardTransparency,
             value: _draft.transparency,
-            max: isPaid
-                ? SkinAppearance.maxTransparency
-                : 1 - BeePageMaterial.minOpacity,
+            max: _artwork != null
+                ? 1
+                : isPaid
+                    ? SkinAppearance.maxTransparency
+                    : 1 - BeePageMaterial.minOpacity,
+            divisions: _artwork != null ? 100 : null,
             valueLabel: _percent(_draft.transparency),
             onChanged: (value) => _update(transparency: value),
           ),
@@ -510,6 +543,26 @@ class _SkinEditorState extends ConsumerState<SkinEditor> {
             value: _draft.animated,
             onChanged: (value) => _update(animated: value),
           ),
+          for (final slider in _artwork?.sliders ?? const [])
+            BeeSliderField(
+                label: slider.label(l),
+                value: _settings!.parameters[slider.key]!,
+                min: slider.min,
+                max: slider.max,
+                divisions: slider.divisions,
+                valueLabel: slider.format(_settings!.parameters[slider.key]!),
+                onChanged: (value) => setState(() => _settings =
+                    _settings!.copyWith(key: slider.key, value: value))),
+          if (rates.isNotEmpty) ...[
+            Text(l.artworkFps, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 6),
+            BeeSegmented<int>(
+                dense: true,
+                value: _settings!.effectiveFps(rates),
+                items: [for (final fps in rates) BeeSegment(fps, '$fps')],
+                onChanged: (fps) =>
+                    setState(() => _settings = _settings!.copyWith(fps: fps))),
+          ],
           if (isPaid)
             BeeSliderField(
               label: skinText(context, '动态强度', 'Motion intensity'),

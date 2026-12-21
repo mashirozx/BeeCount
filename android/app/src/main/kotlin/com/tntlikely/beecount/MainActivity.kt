@@ -162,6 +162,22 @@ class MainActivity: FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "beecount/display")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "maxRefreshRate") {
+                    result.notImplemented()
+                } else {
+                    // Do not change the user's display mode just to animate a background.
+                    @Suppress("DEPRECATION")
+                    val screen = if (Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay
+                    val mode = screen?.mode
+                    val maximum = screen?.supportedModes
+                        ?.filter { it.physicalWidth == mode?.physicalWidth && it.physicalHeight == mode?.physicalHeight }
+                        ?.maxOfOrNull { it.refreshRate }
+                    result.success((maximum ?: screen?.refreshRate)?.toDouble())
+                }
+            }
+
         // 日志桥接的MethodChannel
         val loggerChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOGGER_CHANNEL)
         LoggerPlugin.setup(loggerChannel)

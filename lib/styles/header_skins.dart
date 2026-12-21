@@ -3,9 +3,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart' show BeeTheme;
+import 'header_skins/starry_night.dart';
+import 'header_skins/artwork_settings.dart';
 
 part 'header_skins/anniv_cake_skin.dart';
 part 'header_skins/skin_common.dart';
+part 'header_skins/starry_tab.dart';
 part 'header_skins/anniversary_skin.dart';
 part 'header_skins/aurora_skin.dart';
 part 'header_skins/mountains_skin.dart';
@@ -19,7 +22,7 @@ part 'header_skins/page_composition.dart';
 /// - 亮色模式:整体保持在主题色的明度区间(偏亮),让 header 现有的深色文字仍可读。
 /// - 暗色模式:低亮度底色与柔和主题装饰,保持白色文字可读。
 ///
-/// 当前保留极光、山峦两款静态皮肤和两款周年动态皮肤。
+/// 包括静态、周年、社区典藏和星空系列。
 /// **一个皮肤一个 part 文件**;新增见 assets/header_skins/README.md。
 ///
 /// 代码皮肤可以是**动态**的(builder 返回带 AnimationController 的 StatefulWidget,
@@ -36,6 +39,9 @@ enum HeaderSkinGroup {
 
   /// 开源共创与社区支持者荣誉典藏款。
   community,
+
+  /// 艺术作品。
+  art,
 
   /// 主题色渐变。
   gradient,
@@ -55,6 +61,7 @@ const List<HeaderSkinGroup> kHeaderSkinGroupOrder = [
   HeaderSkinGroup.anniversary,
   HeaderSkinGroup.community,
   HeaderSkinGroup.gradient,
+  HeaderSkinGroup.art,
   HeaderSkinGroup.scene,
   HeaderSkinGroup.pattern,
   HeaderSkinGroup.geometric,
@@ -71,6 +78,8 @@ class HeaderSkin {
     this.isAnimated = false,
     this.boundPrimary,
     this.badge,
+    this.badgeOf,
+    this.artwork,
     this.deprecated = false,
   });
 
@@ -105,7 +114,9 @@ class HeaderSkin {
   bool get isCommunityHonor => group == HeaderSkinGroup.community;
 
   /// 选择页卡片左上角小徽标(如周年款的「1st」),null 不显示。
+  final ArtworkSettings? artwork;
   final String? badge;
+  final String Function(AppLocalizations l10n)? badgeOf;
 
   /// 所属分组,选择页据此分节。
   final HeaderSkinGroup group;
@@ -141,7 +152,6 @@ Color _hueShift(Color c, double deg) {
 }
 
 /// 已注册皮肤(不含「无」)。
-// Current catalogue: two anniversary animations and two static classics.
 final List<HeaderSkin> kHeaderSkins = [
   HeaderSkin(
       id: 'anniversary',
@@ -200,6 +210,18 @@ final List<HeaderSkin> kHeaderSkins = [
       isAnimated: true,
       boundPrimary: _kStarlitHiveSpec.accentDay,
       badge: 'Co-Creator'),
+  HeaderSkin(
+    id: starryLiveId,
+    artwork: starryArtwork,
+    group: HeaderSkinGroup.art,
+    nameOf: (l) => l.headerSkinStarryNight,
+    badgeOf: (l) => l.headerSkinVanGogh,
+    builder: (p, d) => StarryThumbnail(dark: d),
+    pageBuilder: (p, d) => StarryNight(dark: d),
+    tabBarBuilder: (p, d) => _StarryTab(dark: d),
+    isAnimated: true,
+    boundPrimary: const Color(0xff355a99),
+  ),
   HeaderSkin(
       id: 'aurora',
       group: HeaderSkinGroup.gradient,

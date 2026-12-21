@@ -136,6 +136,8 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   generate: true
+  shaders:
+    - shaders/starry_night.frag
   assets:
     - assets/v4_gallery/
     - assets/logo.svg
@@ -146,6 +148,7 @@ flutter:
     - assets/images/
     - assets/header_skins/
     - assets/community_skins/
+    - assets/starry_night/
     - docs/donate/supporters.json
   # 字体已移动到可选依赖，使用系统字体以减少应用体积
   # fonts:

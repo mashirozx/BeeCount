@@ -26,6 +26,15 @@ import UserNotifications
 
     // 设置日志插件
     let controller = window?.rootViewController as! FlutterViewController
+    FlutterMethodChannel(name: "beecount/display", binaryMessenger: controller.binaryMessenger)
+      .setMethodCallHandler { [weak controller] call, result in
+        guard call.method == "maxRefreshRate" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let screen = controller?.viewIfLoaded?.window?.screen ?? UIScreen.main
+        result(Double(screen.maximumFramesPerSecond))
+      }
     let loggerChannel = FlutterMethodChannel(
       name: "com.beecount.logger",
       binaryMessenger: controller.binaryMessenger

@@ -19396,6 +19396,48 @@ abstract class AppLocalizations {
   /// **'Sunlit Honey'**
   String get headerSkinCommunityHoneyJar;
 
+  /// No description provided for @headerSkinGroupArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art'**
+  String get headerSkinGroupArt;
+
+  /// No description provided for @headerSkinStarryNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Starry Night'**
+  String get headerSkinStarryNight;
+
+  /// No description provided for @headerSkinVanGogh.
+  ///
+  /// In en, this message translates to:
+  /// **'Van Gogh'**
+  String get headerSkinVanGogh;
+
+  /// No description provided for @starrySpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow speed'**
+  String get starrySpeed;
+
+  /// No description provided for @starryGlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Starlight intensity'**
+  String get starryGlow;
+
+  /// No description provided for @artworkFps.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate limit (FPS)'**
+  String get artworkFps;
+
+  /// No description provided for @starryStillFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Animation unavailable. Showing the still painting.'**
+  String get starryStillFallback;
+
   /// No description provided for @headerSkinCommunityStarlitHive.
   ///
   /// In en, this message translates to:

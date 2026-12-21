@@ -16,7 +16,11 @@ import '../../../providers/theme_providers.dart';
 /// 注意是 `||` 而不是覆盖:系统开了「减弱动态效果」时,不管 App 里这个开关
 /// 是什么都必须停 —— 那是无障碍设置,优先级高于皮肤偏好。
 class SkinAnimationScope extends ConsumerStatefulWidget {
-  const SkinAnimationScope({super.key, required this.child});
+  const SkinAnimationScope(
+      {super.key, required this.child, this.previewEnabled});
+
+  /// An unsaved editor draft may override the app setting, never the OS.
+  final bool? previewEnabled;
 
   final Widget child;
 
@@ -46,7 +50,8 @@ class _SkinAnimationScopeState extends ConsumerState<SkinAnimationScope>
 
   @override
   Widget build(BuildContext context) {
-    final enabled = ref.watch(skinAnimationEnabledProvider);
+    final enabled =
+        widget.previewEnabled ?? ref.watch<bool>(skinAnimationEnabledProvider);
     final mq = MediaQuery.of(context);
     final active =
         (_lifecycle == null || _lifecycle == AppLifecycleState.resumed) &&

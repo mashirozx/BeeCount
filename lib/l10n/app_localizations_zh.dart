@@ -10385,6 +10385,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get headerSkinCommunityHoneyJar => '松间采蜜';
 
   @override
+  String get headerSkinGroupArt => '艺术';
+
+  @override
+  String get headerSkinStarryNight => '星空';
+
+  @override
+  String get headerSkinVanGogh => '梵高';
+
+  @override
+  String get starrySpeed => '流动速度';
+
+  @override
+  String get starryGlow => '星光强度';
+
+  @override
+  String get artworkFps => '帧率上限（FPS）';
+
+  @override
+  String get starryStillFallback => '动效暂不可用，已显示静态画作。';
+
+  @override
   String get headerSkinCommunityStarlitHive => '星野归巢';
 
   @override
@@ -21280,6 +21301,27 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get headerSkinCommunityHoneyJar => '松間採蜜';
+
+  @override
+  String get headerSkinGroupArt => '藝術';
+
+  @override
+  String get headerSkinStarryNight => '星空';
+
+  @override
+  String get headerSkinVanGogh => '梵谷';
+
+  @override
+  String get starrySpeed => '流動速度';
+
+  @override
+  String get starryGlow => '星光強度';
+
+  @override
+  String get artworkFps => '影格率上限（FPS）';
+
+  @override
+  String get starryStillFallback => '動態效果暫時無法使用，已顯示靜態畫作。';
 
   @override
   String get headerSkinCommunityStarlitHive => '星野歸巢';

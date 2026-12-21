@@ -10465,6 +10465,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get headerSkinCommunityHoneyJar => 'Sunlit Honey';
 
   @override
+  String get headerSkinGroupArt => 'Art';
+
+  @override
+  String get headerSkinStarryNight => 'Starry Night';
+
+  @override
+  String get headerSkinVanGogh => 'Van Gogh';
+
+  @override
+  String get starrySpeed => 'Flow speed';
+
+  @override
+  String get starryGlow => 'Starlight intensity';
+
+  @override
+  String get artworkFps => 'Frame rate limit (FPS)';
+
+  @override
+  String get starryStillFallback => 'Animation unavailable. Showing the still painting.';
+
+  @override
   String get headerSkinCommunityStarlitHive => 'Starlit Pavilion';
 
   @override

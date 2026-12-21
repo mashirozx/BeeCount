@@ -10,6 +10,8 @@ import 'package:beecount/pages/settings/appearance/bindings/skin_choices.dart';
 import 'package:beecount/pages/shared/navigation/ledger_tab_bar.dart';
 import 'package:beecount/dev/component_gallery/bindings/skin_preview.dart';
 import 'package:beecount/providers.dart';
+import 'package:beecount/providers/artwork_settings_provider.dart';
+import 'package:beecount/styles/header_skins/starry_night.dart';
 import 'package:beecount/skins/premium_skin_canvas.dart';
 import 'package:beecount/skins/premium_skins.dart';
 import 'package:beecount/styles/header_skins.dart';
@@ -18,6 +20,7 @@ import 'package:beecount_ui/beecount_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,6 +121,9 @@ void main() {
   late BeeDatabase db;
   late ProviderContainer container;
   late SharedPreferences prefs;
+  savedArtwork() => starryArtwork.decode(
+      jsonDecode(prefs.getString('artwork.$starryLiveId') ?? '{}')
+          as Map<String, Object?>);
   Future<ProviderContainer> makeContainer({PremiumSkins? premium}) async {
     final instance = ProviderContainer(overrides: [
       headerSkinsEnabledProvider.overrideWith((_) => true),
@@ -262,6 +268,7 @@ void main() {
       'community_woodblock_lamp',
       'community_honey_jar',
       'community_starlit_hive',
+      'starry_night_live',
       'aurora',
       'mountains',
     ]);
@@ -349,6 +356,150 @@ void main() {
     expect(container.read(headerSkinProvider), 'none');
     await applyPreview(t, 'anniv_cake');
     expect(t.takeException(), isNull);
+  });
+
+  test('星空基于屏幕上限生成不重复的档位并兼容非常规刷新率', () {
+    expect(artworkFrameRates(59.94), [15, 24, 30, 60]);
+    expect(artworkFrameRates(80), [15, 24, 30, 60, 80]);
+    expect(artworkFrameRates(90), [15, 24, 30, 60, 90]);
+    expect(artworkFrameRates(119.88), [15, 24, 30, 60, 90, 120]);
+    expect(artworkFrameRates(144), [15, 24, 30, 60, 90, 144]);
+    expect(artworkFrameRates(12), [12]);
+    expect(artworkFrameRates(double.nan), [15, 24, 30, 60]);
+    expect(
+        starryArtwork.decode({'fps': 120}).effectiveFps(artworkFrameRates(80)),
+        80);
+  });
+
+  for (final maximum in [80, 120]) {
+    testWidgets('星空在 $maximum Hz 屏幕只展示有效档位，非标准上限可保存', (t) async {
+      const channel = MethodChannel('beecount/display');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'maxRefreshRate');
+        return maximum.toDouble();
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await mount(t);
+      await tapVisible(t, tile(starryLiveId));
+      await tapVisible(t, find.text('动效'));
+      final options =
+          t.widget<BeeSegmented<int>>(find.byType(BeeSegmented<int>));
+      expect(options.items.map((item) => item.value),
+          maximum == 80 ? [15, 24, 30, 60, 80] : [15, 24, 30, 60, 90, 120]);
+      await tapVisible(t, find.text('$maximum'));
+      await applyPreview(t, starryLiveId);
+      expect(savedArtwork().fps, maximum);
+    });
+  }
+
+  testWidgets('艺术系列仅有星空，梵高徽标、透明度全范围和动效保存、重置、取消', (t) async {
+    await mount(t);
+    final loc = l(t);
+    final originalOpacity = container.read(skinCardOpacityProvider);
+    await tapVisible(t, find.text(loc.headerSkinTabAnimated));
+    expect(find.text('艺术'), findsOneWidget);
+    expect(find.descendant(of: tile(starryLiveId), matching: find.text('梵高')),
+        findsOneWidget);
+    expect(find.descendant(of: tile(starryLiveId), matching: find.text('星空')),
+        findsOneWidget);
+    expect(tile('starry_night_video'), findsNothing);
+    await tapVisible(t, tile(starryLiveId));
+    final sliders = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(Slider));
+    final transparency = t.widget<Slider>(sliders.first);
+    expect([
+      transparency.min,
+      transparency.max,
+      transparency.value,
+      transparency.divisions
+    ], [
+      0,
+      1,
+      .55,
+      100
+    ]);
+    for (final value in [0.0, 1.0]) {
+      t.widget<Slider>(sliders.first).onChanged!(value);
+      await t.pumpAndSettle();
+      final context = t.element(find.byType(StarryNight));
+      expect(BeeCardTheme.of(context).surface.a, 1 - value);
+    }
+    expect(prefs.get('artwork.$starryLiveId'), isNull);
+    await tapVisible(t, find.text('动效'));
+    expect(find.text(loc.starrySpeed), findsOneWidget);
+    expect(find.text(loc.starryGlow), findsOneWidget);
+    final fps = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(BeeSegmented<int>));
+    expect(t.widget<BeeSegmented<int>>(fps).value, 15);
+    await tapVisible(t, find.text('60'));
+    t.widget<Slider>(sliders.first).onChanged!(1.6);
+    t.widget<Slider>(sliders.last).onChanged!(.7);
+    await t.pumpAndSettle();
+    await applyPreview(t, starryLiveId);
+    final saved = savedArtwork();
+    expect([
+      saved.transparency,
+      saved.parameters['speed'],
+      saved.parameters['glow'],
+      saved.fps
+    ], [
+      1,
+      1.6,
+      .7,
+      60
+    ]);
+    expect(container.read(skinCardOpacityProvider), originalOpacity);
+    expect(
+        t.widget<BeePageMaterial>(find.byType(BeePageMaterial).first).opacity,
+        0);
+    await tapVisible(t, tile(starryLiveId));
+    await tapVisible(t, find.text('恢复默认'));
+    await tapVisible(t, find.text('动效'));
+    expect(find.text('1.0×'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(container.read(artworkValuesProvider(starryLiveId))!.fps, 60);
+    expect(savedArtwork().parameters['speed'], 1.6);
+    await tapVisible(t, tile(starryLiveId));
+    await tapVisible(t, find.text('恢复默认'));
+    await tapVisible(t, find.byKey(const ValueKey('official-apply')));
+    final reset = savedArtwork();
+    expect([
+      reset.transparency,
+      reset.parameters['speed'],
+      reset.parameters['glow'],
+      reset.fps
+    ], [
+      .55,
+      1,
+      1,
+      15
+    ]);
+    expect(t.takeException(), isNull);
+  });
+
+  test('艺术设置按皮肤隔离，并对错误偏好安全回退', () async {
+    await saveArtworkSettings(
+        'another_theme', starryArtwork.decode({'fps': 80, 'transparency': 0}));
+    expect(savedArtwork().fps, 15);
+    expect(savedArtwork().transparency, .55);
+    await prefs.setString('artwork.$starryLiveId',
+        '{"speed":3,"glow":-1,"transparency":1.4,"fps":"bad"}');
+    await container.read(skinCardMaterialInitProvider.future);
+    final saved = container.read(artworkValuesProvider(starryLiveId))!;
+    expect([
+      saved.transparency,
+      saved.parameters['speed'],
+      saved.parameters['glow'],
+      saved.fps
+    ], [
+      1,
+      2,
+      0,
+      15
+    ]);
   });
 
   testWidgets('外观设置的动效开关随当前动态皮肤调节页保存', (t) async {

@@ -3,6 +3,7 @@ import 'package:beecount_ui/beecount_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/artwork_settings_provider.dart';
 import '../../../../providers/theme_providers.dart';
 import '../../../../styles/header_skins.dart';
 import '../../appearance/page_skin_scope.dart';
@@ -37,6 +38,7 @@ class _V4PageScaffoldState extends ConsumerState<V4PageScaffold> {
   @override
   Widget build(BuildContext context) {
     final skin = headerSkinById(ref.watch(displayHeaderSkinProvider));
+    final artwork = skin?.artwork;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final primary = skin?.boundPrimary ?? Theme.of(context).colorScheme.primary;
     final top = MediaQuery.paddingOf(context).top;
@@ -128,7 +130,15 @@ class _V4PageScaffoldState extends ConsumerState<V4PageScaffold> {
                             )),
                           BeePageMaterial(
                               enabled: skin != null,
-                              opacity: ref.watch(skinCardOpacityProvider),
+                              allowFullyTransparent: artwork != null,
+                              surfaceColor: dark ? artwork?.darkSurface : null,
+                              opacity: artwork != null
+                                  ? 1 -
+                                      ref
+                                          .watch(
+                                              artworkValuesProvider(skin!.id))!
+                                          .transparency
+                                  : ref.watch(skinCardOpacityProvider),
                               blur: ref.watch(skinCardBlurProvider),
                               child: Scaffold(
                                   backgroundColor: Colors.transparent,

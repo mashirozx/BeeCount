@@ -8,6 +8,7 @@ import '../models/note_history.dart';
 import '../services/system/logger_service.dart';
 import '../styles/header_skins.dart';
 import '../skins/premium_skins.dart';
+import 'artwork_settings_provider.dart';
 import '../theme.dart';
 import '../providers.dart';
 import 'recording_category_sort_provider.dart';
@@ -290,6 +291,7 @@ final skinCardBlurProvider =
 
 final skinCardMaterialInitProvider = FutureProvider<void>((ref) async {
   final prefs = await SharedPreferences.getInstance();
+  loadArtworkSettings(ref, prefs);
   final alpha = prefs.get('skinCardOpacity');
   final sigma = prefs.get('skinCardBlur');
   ref.read(skinCardOpacityProvider.notifier).state =
@@ -469,10 +471,14 @@ final effectiveHeaderSkinProvider = Provider<String>((ref) =>
         ? ref.watch(headerSkinProvider)
         : kHeaderSkinNone);
 
-/// Display colors follow the active paid skin; saved free preferences keep their original providers.
+/// Resolve the displayed accent without changing the saved daytime palette.
 final displaySkinPrimaryColorProvider = Provider<Color>((ref) {
   final selected = ref.watch(premiumSkinsProvider).selectedSkin;
-  if (selected == null || !ref.watch(headerSkinsEnabledProvider)) {
+  final accent = headerSkinById(ref.watch(effectiveHeaderSkinProvider))
+      ?.artwork
+      ?.darkAccent;
+  if ((selected == null && accent == null) ||
+      !ref.watch(headerSkinsEnabledProvider)) {
     return ref.watch(primaryColorProvider);
   }
   final brightness = switch (ref.watch(themeModeProvider)) {
@@ -481,7 +487,10 @@ final displaySkinPrimaryColorProvider = Provider<Color>((ref) {
     ThemeMode.system =>
       WidgetsBinding.instance.platformDispatcher.platformBrightness,
   };
-  return selected.colors(brightness).accent;
+  return selected?.colors(brightness).accent ??
+      (brightness == Brightness.dark
+          ? accent ?? ref.watch(primaryColorProvider)
+          : ref.watch(primaryColorProvider));
 });
 
 final displayHeaderSkinProvider = Provider<String>((ref) =>
@@ -564,8 +573,13 @@ int _colorToInt(Color c) =>
 ///
 /// 皮肤页与任何需要换皮肤的地方都走这里,别直接改 [headerSkinProvider],
 /// 否则会出现「头部秋色、按钮蜜黄」的割裂。
-void applyHeaderSkin(WidgetRef ref, String skinId) =>
-    applyHeaderSkinWith(ref.read, skinId);
+void applyHeaderSkin(WidgetRef ref, String skinId) {
+  applyHeaderSkinWith(ref.read, skinId);
+  // Resolve both derived values during the action, before the sheet pops.
+  // A lazy flush in a page build would notify other mounted tabs mid-build.
+  ref.read(displayHeaderSkinProvider);
+  ref.read(displaySkinPrimaryColorProvider);
+}
 
 /// `Ref` / `WidgetRef` 通用的读取器 —— 两者的 `read` 签名一致,直接 tear-off
 /// 传进来,[applyHeaderSkinWith] 就能同时服务 UI 和云同步 apply 侧。
