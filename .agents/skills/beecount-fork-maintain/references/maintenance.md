@@ -18,6 +18,12 @@
 - 更新来源为 `https://api.github.com/repos/mashirozx/BeeCount/releases/latest`。检查 `lib/services/update/` 的自动/手动检查、附件选择、下载与失败跳转，及 `lib/cloud/cloud_version_policy.dart` 中**客户端**升级入口。只选择本版本 ARM64 APK，核验包名、签名和校验和；不影响 Cloud 服务端版本策略。
 - 关于页 `lib/pages/settings/about/bindings/support_about_controls.dart` 中官方网站和小红书之间的 GitHub 社交入口指向 Fork；更新日志指向 [Fork Releases](https://github.com/mashirozx/BeeCount/releases)。保留官方源项目、官网、作者、社区、Star、赞助、文档和其他社交链接。不要全局替换 `TNT-Likely`。
 
+## 需求分支交付
+
+- 需求分支推送成功后，代理负责自动开 PR，不需要再等一次“创建 PR”的指令。仅适用于已授权推送到 `origin`（`mashirozx/BeeCount`）的需求分支，不适用于 `main`、标签、备份分支或上游同步。尊重本次用户明确的例外。此为代理交付流程，不是远端 push 触发器。
+- 校验远端分支 SHA 与本地一致，显式指定 `--repo mashirozx/BeeCount --base main --head <需求分支>`。先查同仓、同 head 和 base 的开放 PR；已有则接续更新并保留其审查状态，创建超时先回查，不重复开单。没有时按 [PR 流程](../../beecount-pr/SKILL.md) 创建草稿，使用中文 Conventional Commits 标题和中文正文，绑定验收轮次、补充脱敏证据并回读核对。交付时返回链接；失败说明缺项并保留已推送分支。
+- 不向 `TNT-Likely/BeeCount` 提 PR。合并或直接写 `main` 会触发发布，必须另获授权。
+
 ## 发布、版本和签名约定
 
 - 新增独立 `.github/workflows/mashiro-android-release.yml`，仅在 `mashirozx/BeeCount` 的 **push 到 main** 时构建并正式发布。无手动、PR、Tag、定时或其他触发器。其他 Workflow 保留，由用户自行在 GitHub 禁用；新工作流不能假设已禁用。避免并发造成旧构建抢占 Latest；不要为构建号向 main 回写提交。
