@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:beecount/styles/header_skins.dart';
+import 'package:beecount/styles/header_skins/skin_preferences.dart';
 
 void main() {
   test('kHeaderSkins 每个 id 唯一', () {
@@ -8,10 +9,36 @@ void main() {
     expect(ids.toSet().length, ids.length, reason: 'id 不能重复:$ids');
   });
 
+  test('静态材质、预览入口和分组不依赖彼此', () {
+    final gradient = HeaderSkin(
+      id: 'test-gradient',
+      group: HeaderSkinGroup.gradient,
+      nameOf: (_) => 'test',
+      builder: (_, __) => const SizedBox(),
+      preferenceSpec: const SkinPreferenceSpec(
+        material: SkinMaterialSpec(perSkinDefaultTransparency: .65),
+      ),
+    );
+    final art = HeaderSkin(
+      id: 'test-art',
+      group: HeaderSkinGroup.art,
+      nameOf: (_) => 'test',
+      builder: (_, __) => const SizedBox(),
+      editorPreviewBuilder: (_, __) => const SizedBox(),
+    );
+    expect(gradient.preferenceSpec.hasLocalPreferences, isTrue);
+    expect(gradient.preferenceSpec.defaults.cardTransparency, .65);
+    expect(gradient.isAnimated, isFalse);
+    expect(gradient.preferenceSpec.defaultFps, isNull);
+    expect(gradient.editorPreviewBuilder, isNull);
+    expect(art.editorPreviewBuilder, isNotNull);
+    expect(art.preferenceSpec.hasLocalPreferences, isFalse);
+  });
+
   // The approved static catalogue is intentionally limited to these two.
   const newSkins = ['aurora', 'mountains'];
 
-  test('保留两款静态皮肤、两款周年动态与三款社区荣誉典藏', () {
+  test('保留原皮肤并仅增加一款艺术系列星夜', () {
     expect(kHeaderSkins.where((s) => !s.isAnimated).map((s) => s.id), newSkins);
     expect(kHeaderSkins.where((s) => s.isAnimated).map((s) => s.id), [
       'anniversary',
@@ -19,6 +46,7 @@ void main() {
       'community_woodblock_lamp',
       'community_honey_jar',
       'community_starlit_hive',
+      'starry_night_live',
     ]);
   });
 

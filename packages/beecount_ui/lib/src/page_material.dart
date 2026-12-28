@@ -10,6 +10,8 @@ class BeePageMaterial extends StatelessWidget {
       {super.key,
       required this.enabled,
       required this.child,
+      this.surfaceColor,
+      this.allowFullyTransparent = false,
       this.opacity = defaultOpacity,
       this.blur = defaultBlur})
       : frosted = false;
@@ -19,6 +21,8 @@ class BeePageMaterial extends StatelessWidget {
       {super.key,
       required this.enabled,
       required this.child,
+      this.surfaceColor,
+      this.allowFullyTransparent = false,
       this.opacity = defaultOpacity,
       this.blur = 8})
       : frosted = true;
@@ -29,18 +33,26 @@ class BeePageMaterial extends StatelessWidget {
   static double normalizeBlur(double value) =>
       value.isFinite ? value.clamp(0, maxBlur).toDouble() : defaultBlur;
   final double opacity, blur;
+  final Color? surfaceColor;
+  final bool allowFullyTransparent;
   final bool enabled;
   final bool frosted;
   final Widget child;
 
   static ThemeData theme(ThemeData source,
-      {double opacity = defaultOpacity, double blur = defaultBlur}) {
+      {double opacity = defaultOpacity,
+      double blur = defaultBlur,
+      bool allowFullyTransparent = false,
+      Color? surfaceColor}) {
     final dark = source.brightness == Brightness.dark;
     final cards = BeeCardTheme.ofTheme(source).copyWith(
       canvas: Colors.transparent,
       surfaceBlur: normalizeBlur(blur),
-      surface: (dark ? const Color(0xff1d1f1f) : Colors.white)
-          .withValues(alpha: normalizeOpacity(opacity)),
+      surface: (surfaceColor ?? (dark ? const Color(0xff1d1f1f) : Colors.white))
+          .withValues(
+              alpha: allowFullyTransparent && opacity.isFinite
+                  ? opacity.clamp(0.0, 1.0)
+                  : normalizeOpacity(opacity)),
       soft: Colors.white.withValues(alpha: dark ? .06 : .28),
       divider: (dark ? const Color(0xffded4b7) : const Color(0xff7a673d))
           .withValues(alpha: .13),
@@ -60,7 +72,11 @@ class BeePageMaterial extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Theme(
       data: enabled
-          ? theme(Theme.of(context), opacity: opacity, blur: frosted ? 0 : blur)
+          ? theme(Theme.of(context),
+              opacity: opacity,
+              blur: frosted ? 0 : blur,
+              allowFullyTransparent: allowFullyTransparent,
+              surfaceColor: surfaceColor)
           : Theme.of(context),
       child: frosted
           ? BackdropFilter(

@@ -19734,6 +19734,126 @@ abstract class AppLocalizations {
   /// **'Sunlit Honey'**
   String get headerSkinCommunityHoneyJar;
 
+  /// No description provided for @headerSkinGroupArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art'**
+  String get headerSkinGroupArt;
+
+  /// No description provided for @headerSkinStarryNight.
+  ///
+  /// In en, this message translates to:
+  /// **'The Starry Night'**
+  String get headerSkinStarryNight;
+
+  /// No description provided for @headerSkinVanGogh.
+  ///
+  /// In en, this message translates to:
+  /// **'Van Gogh'**
+  String get headerSkinVanGogh;
+
+  /// No description provided for @starryBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting'**
+  String get starryBrightness;
+
+  /// No description provided for @starryFlowSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky flow speed'**
+  String get starryFlowSpeed;
+
+  /// No description provided for @starryTwinkleSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Star and moon twinkle speed'**
+  String get starryTwinkleSpeed;
+
+  /// No description provided for @starryMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Brushstroke amplitude'**
+  String get starryMotion;
+
+  /// No description provided for @starryWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind speed'**
+  String get starryWind;
+
+  /// No description provided for @starryWindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree sway'**
+  String get starryWindHint;
+
+  /// No description provided for @starryStarBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Star brightness'**
+  String get starryStarBrightness;
+
+  /// No description provided for @starryMoonBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon brightness'**
+  String get starryMoonBrightness;
+
+  /// No description provided for @starryMoonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes halo'**
+  String get starryMoonHint;
+
+  /// No description provided for @starryLampBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Light brightness'**
+  String get starryLampBrightness;
+
+  /// No description provided for @starryLampHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Village'**
+  String get starryLampHint;
+
+  /// No description provided for @starryMaterialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between light and dark to preview text and amounts on cards.'**
+  String get starryMaterialHint;
+
+  /// No description provided for @starryStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Static artwork'**
+  String get starryStatic;
+
+  /// No description provided for @starrySpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow speed'**
+  String get starrySpeed;
+
+  /// No description provided for @starryGlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Starlight intensity'**
+  String get starryGlow;
+
+  /// No description provided for @artworkFps.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame rate limit (FPS)'**
+  String get artworkFps;
+
+  /// No description provided for @starryStillFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Animation unavailable. Showing the still painting.'**
+  String get starryStillFallback;
+
   /// No description provided for @headerSkinCommunityStarlitHive.
   ///
   /// In en, this message translates to:
