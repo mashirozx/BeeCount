@@ -88,6 +88,22 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
+  for (final locale in [const Locale('zh'), const Locale('zh', 'TW'), const Locale('en')]) {
+    testWidgets('资产更多菜单保留工具但不推荐其他产品 $locale', (tester) async {
+      await open(tester, locale: locale);
+      final l = strings(tester);
+      await tester.tap(find.byTooltip(l.commonSettings));
+      await tester.pumpAndSettle();
+      expect(find.text(l.commonMore), findsOneWidget);
+      expect(find.text(l.accountAddTooltip), findsOneWidget);
+      expect(find.text(l.netWorthTrendTitle), findsOneWidget);
+      expect(find.text(l.accountHiddenSection), findsOneWidget);
+      expect(find.text(l.aboutBeeAssets), findsNothing);
+      expect(find.byType(BeeAssetsHeaderEntryBinding), findsNothing);
+      await close(tester);
+    });
+  }
+
   testWidgets('无账户保留设置和新建，进入真实编辑页不生成账户', (tester) async {
     await open(tester);
     final l = strings(tester);

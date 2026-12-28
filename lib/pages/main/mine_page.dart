@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:beecount_ui/status_pill.dart';
+import '../../config/fork_config.dart';
 import '../../l10n/app_localizations.dart';
 import 'mine/widgets/mine_profile.dart';
 import 'mine/bindings/mine_cloud.dart';
@@ -63,11 +64,11 @@ class MinePage extends ConsumerWidget {
         ]);
     final stars = ref.watch(githubStarCountProvider).valueOrNull ??
         githubStarFallbackCount;
-    final pollState = ref.watch(voxPopPollStateProvider);
-    final activePolls = pollState.activePolls();
-    final pendingPolls = pollState.pendingPolls();
     Widget? pollEntryRow() {
+      final pollState = ref.watch(voxPopPollStateProvider);
+      final activePolls = pollState.activePolls();
       if (activePolls.isEmpty) return null;
+      final pendingPolls = pollState.pendingPolls();
       final subtitle = pendingPolls.length > 1
           ? l.pollEntryPendingMulti(pendingPolls.length)
           : pendingPolls.length == 1
@@ -94,7 +95,7 @@ class MinePage extends ConsumerWidget {
       );
     }
 
-    final pollRow = pollEntryRow();
+    final pollRow = ForkConfig.showProductPolls ? pollEntryRow() : null;
     final aiTaskSummary = ref.watch(aiTaskSummaryProvider);
     Widget smartBillingRow() {
       Widget? trailing;

@@ -11,6 +11,10 @@ abstract final class ForkConfig {
   static bool get isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  // Keep the upstream features in source, but do not expose them in the fork.
+  static bool get showProductRecommendations => false;
+  static bool get showProductPolls => false;
+
   static String apkUrl(String version) =>
       '$releases/download/$version/beecount-$version.apk';
 

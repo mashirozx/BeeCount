@@ -6,6 +6,7 @@ import 'package:beecount/l10n/app_localizations.dart';
 import 'package:beecount/pages/account/accounts_page.dart';
 import 'package:beecount/pages/account/overview/widgets/account_sections.dart';
 import 'package:beecount/providers.dart';
+import 'package:beecount/services/update/update_result.dart';
 import 'package:beecount_business_ui/beecount_business_ui.dart';
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:drift/native.dart';
@@ -16,16 +17,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+class _RecordingUpdates extends AppUpdateNotifier {
+  _RecordingUpdates() : super(client: (() async => UpdateResult()));
+
+  int refreshes = 0;
+
+  @override
+  Future<void> refreshIfEligible({bool force = false}) async {
+    refreshes++;
+  }
+}
+
 void main() {
   late BeeDatabase db;
   late LocalRepository repo;
   late ProviderContainer container;
   late List<Account> before;
+  late _RecordingUpdates updates;
+  late int pollCreations;
   setUp(() async {
     SharedPreferences.setMockInitialValues({'auto_sync': false});
     db = BeeDatabase.forTesting(NativeDatabase.memory());
     repo = LocalRepository(db);
+    updates = _RecordingUpdates();
+    pollCreations = 0;
     container = ProviderContainer(overrides: [
+      appUpdateStateProvider.overrideWith((_) => updates),
+      voxPopPollClientProvider.overrideWith((_) {
+        pollCreations++;
+        throw StateError('Disabled polls must not initialize their client');
+      }),
       databaseProvider.overrideWithValue(db),
       repositoryProvider.overrideWithValue(repo),
       currentLedgerIdProvider.overrideWith((ref) => 1),
@@ -98,6 +119,15 @@ SELECT x,1,CASE WHEN x%5=0 THEN 'income' ELSE 'expense' END,
       expect(
           find.byType(AccountCardBinding, skipOffstage: false), findsWidgets);
       expect(tester.takeException(), isNull);
+
+      // The app still runs the update check, but not poll discovery, on both triggers.
+      expect(updates.refreshes, 1);
+      expect(pollCreations, 0);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(updates.refreshes, 2);
+      expect(pollCreations, 0);
 
       // A real refresh/requery must remain reactive after the cold mount.
       container.read(hideAmountsProvider.notifier).state = true;
