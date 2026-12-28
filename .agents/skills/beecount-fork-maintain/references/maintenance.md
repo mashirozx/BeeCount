@@ -17,6 +17,7 @@
 - 暂保留 `beecount://`，包内跳转明确指定本包；第三方未指定包名时可能出现应用选择器。独立沙箱不是数据迁移，不覆盖官方或已有 Dev 的数据库和附件。
 - 更新来源为 `https://api.github.com/repos/mashirozx/BeeCount/releases/latest`。检查 `lib/services/update/` 的自动/手动检查、附件选择、下载与失败跳转，及 `lib/cloud/cloud_version_policy.dart` 中**客户端**升级入口。只选择本版本 ARM64 APK，核验包名、签名和校验和；不影响 Cloud 服务端版本策略。
 - 关于页 `lib/pages/settings/about/bindings/support_about_controls.dart` 中官方网站和小红书之间的 GitHub 社交入口指向 Fork；更新日志指向 [Fork Releases](https://github.com/mashirozx/BeeCount/releases)。保留官方源项目、官网、作者、社区、Star、赞助、文档和其他社交链接。不要全局替换 `TNT-Likely`。
+- Fork 的入口可见性要求：隐藏「资产 → 更多」的蜜蜂家当（BeeAssets）、「我的」的产品投票、首页投票横幅及「关于 → 更多产品」整组推荐。保留现有官网、署名、社区、反馈、更新日志和隐私政策。代为同步上游时，按 [同步预检](../SKILL.md#同步上游先预检再重放) 提醒用户新增、迁移或恢复的其他产品推荐入口，由用户决定是否继续隐藏。
 
 ## 本地外部接口报告
 

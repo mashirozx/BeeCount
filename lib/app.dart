@@ -21,6 +21,7 @@ import 'l10n/app_localizations.dart';
 import 'pages/shared/navigation/ledger_tab_bar.dart';
 import 'pages/shared/navigation/quick_add_actions.dart';
 import 'cloud/sync_service.dart';
+import 'config/fork_config.dart';
 import 'cloud/transactions_sync_manager.dart';
 import 'cloud/sync/sync_engine.dart';
 import 'providers/sync_providers.dart' as sp;
@@ -102,7 +103,7 @@ class _BeeAppState extends ConsumerState<BeeApp>
   int? _hoveredIndex;
   OverlayEntry? _overlayEntry;
   final GlobalKey _centerButtonKey = GlobalKey();
-  Timer? _pollRefreshTimer;
+  Timer? _startupRefreshTimer;
 
   @override
   void initState() {
@@ -122,7 +123,9 @@ class _BeeAppState extends ConsumerState<BeeApp>
     // 后台刷新账本同步状态
     _refreshLedgersStatusInBackground();
     // 先恢复本地投票缓存，首屏渲染后延迟 2 秒再静默检查 VoxPop
-    unawaited(ref.read(voxPopPollStateProvider.notifier).loadCached());
+    if (ForkConfig.showProductPolls) {
+      unawaited(ref.read(voxPopPollStateProvider.notifier).loadCached());
+    }
     // 延迟监听 AppLink，确保 context 可用
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _setupAppLinkListener();
@@ -130,15 +133,21 @@ class _BeeAppState extends ConsumerState<BeeApp>
       _setupAiTaskToastListener();
       _setupAiChatToastListener();
       _setupCloudAuthListener();
-      _pollRefreshTimer = Timer(const Duration(seconds: 2), () {
+      _startupRefreshTimer = Timer(const Duration(seconds: 2), () {
         if (!mounted) return;
-        unawaited(ref
-            .read(voxPopPollStateProvider.notifier)
-            .refreshIfNeeded(locale: Localizations.localeOf(context)));
-        // APK 渠道的升级提醒与投票同锚点静默检查（内部有 6 小时节流，失败静默）
+        _refreshPollsIfEnabled();
+        // APK 渠道的升级提醒静默检查（内部有 6 小时节流，失败静默）
         unawaited(ref.read(appUpdateStateProvider.notifier).refreshIfEligible());
       });
     });
+  }
+
+  // 按 3 小时节流检查进行中投票（断网静默）。入口隐藏时也不发起发现请求。
+  void _refreshPollsIfEnabled() {
+    if (!ForkConfig.showProductPolls) return;
+    unawaited(ref
+        .read(voxPopPollStateProvider.notifier)
+        .refreshIfNeeded(locale: Localizations.localeOf(context)));
   }
 
   /// 设置快捷操作
@@ -832,7 +841,7 @@ class _BeeAppState extends ConsumerState<BeeApp>
 
   @override
   void dispose() {
-    _pollRefreshTimer?.cancel();
+    _startupRefreshTimer?.cancel();
     _drainTimer?.cancel();
     _appLinkSubscription?.close();
     _aiTaskToastSub?.cancel();
@@ -994,10 +1003,7 @@ class _BeeAppState extends ConsumerState<BeeApp>
       // 回到前台自动续跑可能被 iOS 挂起的 AI 识别队列，并核查存活 AI 聊天任务
       ref.read(aiTaskQueueServiceProvider).resumeQueue();
       ref.read(aiChatRunManagerProvider).checkLiveRunsOnResume();
-      // 按 3 小时节流检查进行中投票（断网静默）
-      unawaited(ref
-          .read(voxPopPollStateProvider.notifier)
-          .refreshIfNeeded(locale: Localizations.localeOf(context)));
+      _refreshPollsIfEnabled();
       // 回前台同样静默检查一次新版本（6 小时内只请求一次）
       unawaited(ref.read(appUpdateStateProvider.notifier).refreshIfEligible());
     }

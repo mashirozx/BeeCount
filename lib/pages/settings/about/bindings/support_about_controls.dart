@@ -190,14 +190,16 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
     final showUpdateRow = !platform.isIOS && !platform.isGooglePlay;
     final rate = profile?.rateLimit;
     final products = [
-      (
-        sunkeptPromo(context),
-        buildPromoTexts(context, l.aboutSunkept,
-            betaGuide: l.aboutSunkeptAndroidBetaGuide,
-            joinBetaButton: l.aboutSunkeptJoinAndroidBeta),
-      ),
-      (beeDnsPromo(context), buildPromoTexts(context, l.aboutBeeDNS)),
-      (beeAssetsPromo(context), buildPromoTexts(context, l.aboutBeeAssets)),
+      if (ForkConfig.showProductRecommendations) ...[
+        (
+          sunkeptPromo(context),
+          buildPromoTexts(context, l.aboutSunkept,
+              betaGuide: l.aboutSunkeptAndroidBetaGuide,
+              joinBetaButton: l.aboutSunkeptJoinAndroidBeta),
+        ),
+        (beeDnsPromo(context), buildPromoTexts(context, l.aboutBeeDNS)),
+        (beeAssetsPromo(context), buildPromoTexts(context, l.aboutBeeAssets)),
+      ],
     ];
     String communitySubtitle() {
       if (community.loading) return l.githubTokenVerifying;
@@ -404,7 +406,7 @@ class _SupportAboutControlsState extends ConsumerState<SupportAboutControls> {
                   leading: const BeeLineIcon('PanelsTopLeft'),
                   onTap: () => _page(const ComponentGalleryPage()))
             ]),
-          BeeSectionLabel(l.aboutRelatedProducts),
+          if (products.isNotEmpty) BeeSectionLabel(l.aboutRelatedProducts),
           for (final product in products)
             BeePromotionCard(
                 key: ValueKey('support-product-${product.$1.appStoreId}'),

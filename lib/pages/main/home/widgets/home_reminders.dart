@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../config/fork_config.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../providers.dart';
 import '../../../../providers/budget_providers.dart';
@@ -116,12 +117,13 @@ class _HomeRemindersState extends ConsumerState<HomeReminders> {
     final updateOffer = widget.onUpdate != null
         ? appUpdate.offer(current.now)
         : null;
-    final pollState = ref.watch(voxPopPollStateProvider);
-    // 升级提醒在场时让投票横幅让位，首屏最多只留一条公告型提醒。
-    final bannerPoll = widget.onPoll != null && updateOffer == null
-        ? pollState.homeBannerPoll(current.now)
+    final pollState = ForkConfig.showProductPolls && widget.onPoll != null
+        ? ref.watch(voxPopPollStateProvider)
         : null;
-    final pendingPollsCount = pollState.pendingPolls(current.now).length;
+    // 升级提醒在场时让投票横幅让位，首屏最多只留一条公告型提醒。
+    final bannerPoll =
+        updateOffer == null ? pollState?.homeBannerPoll(current.now) : null;
+    final pendingPollsCount = pollState?.pendingPolls(current.now).length ?? 0;
     String? pollDetail(VoxPopPoll poll) {
       if (pendingPollsCount > 1) {
         return l10n.pollBannerMetaMulti(pendingPollsCount);

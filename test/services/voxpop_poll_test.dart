@@ -11,7 +11,6 @@ import 'package:beecount/utils/app_channel.dart';
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -214,194 +213,66 @@ void main() {
     });
   });
 
-  group('Poll UI integration (HomeReminders & MinePage)', () {
-    final now = DateTime.utc(2026, 12, 10, 12, 0);
-    final iosPoll = VoxPopPoll(
-      id: 'ios_price',
-      title: '关于 BeeCount 未来付费方式的意见调研',
-      description: '纯匿名调研',
-      url:
-          'https://voxpop.beejz.com/p/ios_price?src=app&app=beecount&channel=appstore',
-      embedUrl:
-          'https://voxpop.beejz.com/embed/ios_price?src=app&chrome=app&app=beecount&channel=appstore',
-      targeted: true,
-    );
-    final universalPoll = VoxPopPoll(
-      id: 'universal_exp',
-      title: 'BeeCount 使用体验打分与意见征集',
-      description: '长期开放',
-      url:
-          'https://voxpop.beejz.com/p/universal_exp?src=app&app=beecount&channel=appstore',
-      embedUrl:
-          'https://voxpop.beejz.com/embed/universal_exp?src=app&chrome=app&app=beecount&channel=appstore',
+  group('Fork hides polls with active cached polls in all supported QA locales', () {
+    const activePoll = VoxPopPoll(
+      id: 'active_sample',
+      title: 'Active sample poll',
+      url: 'https://voxpop.test/p/active_sample',
       targeted: false,
     );
-
-    Widget wrapApp(
-      Widget child, {
-      required List<Override> overrides,
-      Locale locale = const Locale('zh'),
-      Key? scopeKey,
-    }) {
-      return ProviderScope(
-        key: scopeKey,
-        overrides: overrides,
-        child: MaterialApp(
-          locale: locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          theme: beeTheme(),
-          home: Scaffold(body: child),
-        ),
-      );
-    }
-
-    testWidgets(
-        'HomeReminders shows single targeted poll and cools down on dismiss',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({
-        HomeReminderPolicy.budgetKey: true,
-      });
-      final fakeClient = _FakeVoxPopClient(result: [universalPoll, iosPoll]);
-      final notifier = VoxPopPollNotifier(
-        client: fakeClient,
-        channel: 'appstore',
-        clock: () => now,
-      );
-      await notifier.refreshIfNeeded(locale: const Locale('zh'), force: true);
-
-      VoxPopPoll? tapped;
-      await tester.pumpWidget(wrapApp(
-        HomeReminders(
-          now: now,
-          onMonthly: (_) {},
-          onAnnual: (_) {},
-          onBudget: () {},
-          onPoll: (p) => tapped = p,
-        ),
-        overrides: [
-          voxPopPollStateProvider.overrideWith((_) => notifier),
-          budgetOverviewProvider.overrideWith((_) async => null),
-        ],
-      ));
-      await tester.pumpAndSettle();
-
-      // Only the targeted iOS poll banner is shown, with multi-poll hint
-      expect(find.byKey(const ValueKey('home-poll-banner-ios_price')),
-          findsOneWidget);
-      expect(find.byKey(const ValueKey('home-poll-banner-universal_exp')),
-          findsNothing);
-      expect(find.text('官方投票 · 共 2 份进行中'), findsOneWidget);
-
-      // Tap vote action
-      await tester.tap(find.text('去投票'));
-      await tester.pump();
-      expect(tapped?.id, 'ios_price');
-
-      // Dismiss banner -> enters 24h cooldown, universal poll does NOT pop up immediately
-      final closeTooltip = MaterialLocalizations.of(
-        tester.element(find.byType(HomeReminders)),
-      ).closeButtonTooltip;
-      await tester.tap(find.byTooltip(closeTooltip));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-poll-banner-ios_price')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('home-poll-banner-universal_exp')),
-          findsNothing);
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets(
-        'MinePage hides entry when empty and opens multi-poll sheet when 2 polls exist',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final emptyNotifier = VoxPopPollNotifier(
-        client: _FakeVoxPopClient(result: const []),
-        channel: 'apk',
-        clock: () => now,
-      );
-
-      await tester.pumpWidget(wrapApp(
-        const MinePage(),
-        overrides: [
-          voxPopPollStateProvider.overrideWith((_) => emptyNotifier),
-          githubStarCountProvider.overrideWith((_) async => 100),
-        ],
-      ));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mine-voxpop-polls')), findsNothing);
-
-      // Now load 2 active polls on iOS App Store
-      final multiNotifier = VoxPopPollNotifier(
-        client: _FakeVoxPopClient(result: [universalPoll, iosPoll]),
-        channel: 'appstore',
-        clock: () => now,
-      );
-      await multiNotifier.refreshIfNeeded(
-          locale: const Locale('zh'), force: true);
-
-      await tester.pumpWidget(wrapApp(
-        const MinePage(),
-        scopeKey: const ValueKey('mine-multi'),
-        overrides: [
-          voxPopPollStateProvider.overrideWith((_) => multiNotifier),
-          githubStarCountProvider.overrideWith((_) async => 100),
-        ],
-      ));
-      await tester.pumpAndSettle();
-
-      final rowFinder = find.byKey(const ValueKey('mine-voxpop-polls'));
-      await tester.scrollUntilVisible(rowFinder, 200);
-      expect(rowFinder, findsOneWidget);
-      expect(find.text('产品投票'), findsOneWidget);
-      expect(find.text('2 项待参与'), findsOneWidget);
-
-      // Tap opens multi-poll bottom sheet listing both polls
-      await tester.tap(rowFinder);
-      await tester.pumpAndSettle();
-      expect(find.text('进行中的投票 (2)'), findsOneWidget);
-      expect(find.byKey(const ValueKey('poll-sheet-item-ios_price')),
-          findsOneWidget);
-      expect(find.byKey(const ValueKey('poll-sheet-item-universal_exp')),
-          findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
-    });
-
-    testWidgets('Localizations render correctly in zh_TW and en',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final notifier = VoxPopPollNotifier(
-        client: _FakeVoxPopClient(result: [universalPoll, iosPoll]),
-        channel: 'appstore',
-        clock: () => now,
-      );
-      await notifier.refreshIfNeeded(locale: const Locale('en'), force: true);
-
-      for (final (locale, expectedTitle, expectedBadge) in [
-        (const Locale('zh', 'TW'), '產品投票', '2 項待參與'),
-        (const Locale('en'), 'Product Polls', '2 to vote'),
-      ]) {
-        await tester.pumpWidget(wrapApp(
-          const MinePage(),
-          locale: locale,
+    for (final locale in [const Locale('zh'), const Locale('zh', 'TW'), const Locale('en')]) {
+      testWidgets('Home and Mine hide active poll $locale', (tester) async {
+        final now = DateTime.utc(2026, 12, 10, 12);
+        SharedPreferences.setMockInitialValues({HomeReminderPolicy.budgetKey: true});
+        final notifier = VoxPopPollNotifier(
+          client: _FakeVoxPopClient(result: [activePoll]),
+          channel: 'apk',
+          clock: () => now,
+        );
+        await notifier.refreshIfNeeded(locale: locale, force: true);
+        expect(notifier.state.homeBannerPoll(now), activePoll);
+        expect(notifier.state.activePolls(), [activePoll]);
+        var initializedPollProvider = false;
+        addTearDown(() {
+          if (!initializedPollProvider) notifier.dispose();
+        });
+        await tester.pumpWidget(ProviderScope(
           overrides: [
-            voxPopPollStateProvider.overrideWith((_) => notifier),
+            voxPopPollStateProvider.overrideWith((_) {
+              initializedPollProvider = true;
+              return notifier;
+            }),
+            budgetOverviewProvider.overrideWith((_) async => null),
             githubStarCountProvider.overrideWith((_) async => 100),
           ],
+          child: MaterialApp(
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: beeTheme(),
+            home: Scaffold(body: Column(children: [
+              HomeReminders(
+                now: now, onMonthly: (_) {}, onAnnual: (_) {}, onBudget: () {},
+                onPoll: (_) => fail('A hidden poll must not be tappable'),
+              ),
+              const Expanded(child: MinePage()),
+            ])),
+          ),
         ));
         await tester.pumpAndSettle();
-        final rowFinder = find.byKey(const ValueKey('mine-voxpop-polls'));
-        await tester.scrollUntilVisible(rowFinder, 200);
-        expect(find.text(expectedTitle), findsOneWidget);
-        expect(find.text(expectedBadge), findsOneWidget);
-      }
-      await tester.pump(const Duration(seconds: 3));
-    });
+        final l = AppLocalizations.of(tester.element(find.byType(MinePage)));
+        await tester.scrollUntilVisible(find.text(l.about), 150);
+        expect(find.text(l.about), findsOneWidget);
+        expect(find.text(l.mineHelp), findsOneWidget);
+        expect(find.text(l.pollEntryTitle), findsNothing);
+        expect(find.byKey(const ValueKey('mine-voxpop-polls')), findsNothing);
+        expect(find.byKey(const ValueKey('home-poll-banner-active_sample')), findsNothing);
+        expect(find.text(activePoll.title), findsNothing);
+        expect(initializedPollProvider, isFalse);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 3));
+      });
+    }
   });
 
   group('VoxPopPollClient discovery request & legacy cleanup', () {

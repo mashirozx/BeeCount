@@ -16,10 +16,11 @@ import 'package:beecount/providers.dart';
 import 'package:beecount/services/update/update_dialogs.dart';
 import 'package:beecount/services/platform/app_link_service.dart';
 import 'package:beecount/pages/settings/support/bindings/product_promo_actions.dart';
+import 'package:beecount/services/marketing/product_promos.dart';
 import 'package:beecount/pages/account/overview/widgets/account_sections.dart'
     show BeeAssetsHeaderEntryBinding;
 import 'package:beecount_business_ui/beecount_business_ui.dart'
-    show BeePromotionGallery, BeePromotionScreenshot;
+    show BeePromotionCard, BeePromotionGallery, BeePromotionScreenshot;
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -361,7 +362,7 @@ void main() {
     expect(platform.opened, isEmpty);
   });
   check(
-      'about version, story, social targets, developer debug and original products',
+      'About keeps version, attribution, support and privacy without promotions',
       (t) async {
     await host(t, const AboutPage());
     await t.pumpAndSettle();
@@ -391,26 +392,11 @@ void main() {
     ]);
     await tap(t, const ValueKey('support-development'));
     expect(platform.opened.last.path.endsWith('README_EN.md'), isTrue);
-    final sunkeptCard =
-        find.byKey(const ValueKey('support-product-6849099530'));
-    final beeDnsCard = find.byKey(const ValueKey('support-product-6757992815'));
-    final beeAssetsCard =
-        find.byKey(const ValueKey('support-product-6763686675'));
-    expect(t.getTopLeft(sunkeptCard).dy, lessThan(t.getTopLeft(beeDnsCard).dy));
-    expect(
-        t.getTopLeft(beeDnsCard).dy, lessThan(t.getTopLeft(beeAssetsCard).dy));
-    expect(
-        find.descendant(of: beeAssetsCard, matching: find.text('Open Source')),
-        findsOneWidget);
-    expect(find.descendant(of: beeDnsCard, matching: find.text('Open Source')),
-        findsNothing);
-    await tap(t, const ValueKey('support-product-6763686675'));
-    expect(find.byType(BeeDialog), findsOneWidget);
-    expect(platform.products.single.badge, 'Open Source');
-    expect(platform.products.single.googlePlayUrl,
-        contains('com.tntlikely.beeassets'));
-    navigator.currentState!.pop();
-    await t.pumpAndSettle();
+    expect(find.byType(BeePromotionCard), findsNothing);
+    expect(find.byKey(const ValueKey('support-feedback')), findsOneWidget);
+    expect(find.byKey(const ValueKey('support-changelog')), findsOneWidget);
+    await tap(t, const ValueKey('support-privacy'));
+    expect(find.byType(PrivacyPolicyPage), findsOneWidget);
   });
   check(
       'simplified about keeps ICP and hides Telegram; Traditional still shows it',
@@ -419,23 +405,49 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('support-social-telegram')), findsNothing);
     expect(find.text('浙ICP备2025214907号-2A'), findsOneWidget);
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('support-product-6763686675')),
-            matching: find.text('开源')),
-        findsOneWidget);
     await tap(t, const ValueKey('support-development'));
     expect(platform.opened.single.path.endsWith('README_ZH.md'), isTrue);
     await host(t, const AboutPage(), locale: const Locale('zh', 'TW'));
     await t.pumpAndSettle();
     expect(
         find.byKey(const ValueKey('support-social-telegram')), findsOneWidget);
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('support-product-6763686675')),
-            matching: find.text('開源')),
-        findsOneWidget);
   });
+
+  for (final locale in [const Locale('zh'), const Locale('zh', 'TW'), const Locale('en')]) {
+    check('About recommendations stay hidden in $locale on a small dark screen', (t) async {
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      await host(t, const AboutPage(), locale: locale, brightness: Brightness.dark);
+      await t.pumpAndSettle();
+      final strings = AppLocalizations.of(t.element(find.byType(AboutPage)));
+      final privacy = find.byKey(const ValueKey('support-privacy'));
+      await t.ensureVisible(privacy);
+      await t.pumpAndSettle();
+      expect(privacy.hitTestable(), findsOneWidget);
+      expect(find.byKey(const ValueKey('support-changelog')).hitTestable(), findsOneWidget);
+      expect(find.text(strings.aboutRelatedProducts), findsNothing);
+      expect(find.byType(BeePromotionCard), findsNothing);
+      expect(platform.products, isEmpty);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  const sunkeptButton = ValueKey('test-open-sunkept');
+  Widget sunkeptDialogHost() => Scaffold(
+    body: Builder(builder: (context) {
+      final strings = AppLocalizations.of(context);
+      return Center(child: TextButton(
+        key: sunkeptButton,
+        onPressed: () => platform.product(context, sunkeptPromo(context),
+          buildPromoTexts(context, strings.aboutSunkept,
+            betaGuide: strings.aboutSunkeptAndroidBetaGuide,
+            joinBetaButton: strings.aboutSunkeptJoinAndroidBeta)),
+        child: Text(strings.aboutSunkept),
+      ));
+    }),
+  );
   check('Android Sunkept guide prepares a localized beta application email',
       (t) async {
     platform.useRealProductDialog = true;
@@ -444,7 +456,6 @@ void main() {
         SystemChannels.platform, (_) async => null);
     addTearDown(() =>
         messenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    const card = ValueKey('support-product-6849099530');
     const testUrl =
         'https://play.google.com/apps/testing/com.tntlikely.sunkept';
     const email = 'sunxiaoyes@outlook.com';
@@ -453,12 +464,12 @@ void main() {
       (const Locale('zh'), '曦纪 Sunkept', 'https://sunkept.beejz.com/zh'),
       (const Locale('zh', 'TW'), '曦紀 Sunkept', 'https://sunkept.beejz.com/zh'),
     ]) {
-      await host(t, const AboutPage(), locale: locale);
+      await host(t, sunkeptDialogHost(), locale: locale);
       await t.pumpAndSettle();
-      final strings = AppLocalizations.of(t.element(find.byType(AboutPage)));
-      expect(find.descendant(of: find.byKey(card), matching: find.text(title)),
+      final strings = AppLocalizations.of(t.element(find.byKey(sunkeptButton)));
+      expect(find.descendant(of: find.byKey(sunkeptButton), matching: find.text(title)),
           findsOneWidget);
-      await tap(t, card);
+      await tap(t, sunkeptButton);
       expect(platform.products.last.appStoreId, '6849099530');
       final suffix = locale.languageCode == 'zh' ? '' : '_en';
       Iterable<String> visibleScreenshots() => t
@@ -500,7 +511,7 @@ void main() {
       expect(
           draft.queryParameters['body'], strings.productPromoEmailBody(title));
 
-      await tap(t, card);
+      await tap(t, sunkeptButton);
       await t.tap(
           find.widgetWithText(TextButton, strings.productPromoWebsiteButton));
       await t.pumpAndSettle();
@@ -515,9 +526,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await host(tester, const AboutPage(), brightness: Brightness.dark);
+    await host(tester, sunkeptDialogHost(), brightness: Brightness.dark);
     await tester.pumpAndSettle();
-    await tap(tester, const ValueKey('support-product-6849099530'));
+    await tap(tester, sunkeptButton);
     final second = find.byType(BeePromotionScreenshot).at(1);
     await tester.ensureVisible(second);
     await tester.tap(second);
@@ -545,9 +556,9 @@ void main() {
   testWidgets('iOS Sunkept recommendation opens the App Store', (tester) async {
     platform.ios = true;
     platform.useRealProductDialog = true;
-    await host(tester, const AboutPage());
+    await host(tester, sunkeptDialogHost());
     await tester.pumpAndSettle();
-    await tap(tester, const ValueKey('support-product-6849099530'));
+    await tap(tester, sunkeptButton);
     expect(find.byType(BeePromotionScreenshot), findsNWidgets(3));
     expect(find.text(l.aboutSunkeptIntro), findsOneWidget);
     expect(find.text(l.aboutSunkeptAndroidBetaGuide), findsNothing);
