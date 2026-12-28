@@ -12228,4 +12228,64 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get accountReconcileSelectCategory => 'Select Adjustment Category';
+
+  @override
+  String get headerSkinGroupArt => 'Art';
+
+  @override
+  String get headerSkinStarryNight => 'The Starry Night';
+
+  @override
+  String get headerSkinVanGogh => 'Van Gogh';
+
+  @override
+  String get starryBrightness => 'Lighting';
+
+  @override
+  String get starryFlowSpeed => 'Sky flow speed';
+
+  @override
+  String get starryTwinkleSpeed => 'Star and moon twinkle speed';
+
+  @override
+  String get starryMotion => 'Brushstroke amplitude';
+
+  @override
+  String get starryWind => 'Wind speed';
+
+  @override
+  String get starryWindHint => 'Tree sway';
+
+  @override
+  String get starryStarBrightness => 'Star brightness';
+
+  @override
+  String get starryMoonBrightness => 'Moon brightness';
+
+  @override
+  String get starryMoonHint => 'Includes halo';
+
+  @override
+  String get starryLampBrightness => 'Light brightness';
+
+  @override
+  String get starryLampHint => 'Village';
+
+  @override
+  String get starryMaterialHint => 'Switch between light and dark to preview text and amounts on cards.';
+
+  @override
+  String get starryStatic => 'Static artwork';
+
+  @override
+  String get starrySpeed => 'Flow speed';
+
+  @override
+  String get starryGlow => 'Starlight intensity';
+
+  @override
+  String get artworkFps => 'Frame rate limit (FPS)';
+
+  @override
+  String get starryStillFallback => 'Animation unavailable. Showing the still painting.';
 }

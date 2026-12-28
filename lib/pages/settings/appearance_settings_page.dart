@@ -54,6 +54,12 @@ class _AppearanceSettingsPageState
     final paid = ref.watch(premiumSkinsProvider);
     final paidSkin = paid.selectedSkin;
     final currentSkin = activeSkinId(skinId, paid);
+    final material = paidSkin != null
+        ? (
+            transparency: paid.appearance.transparency,
+            blur: paid.appearance.blur
+          )
+        : ref.watch(effectiveSkinMaterialProvider(currentSkin));
     final modeNames = [
       l.appearanceThemeModeSystem,
       l.appearanceThemeModeLight,
@@ -147,18 +153,8 @@ class _AppearanceSettingsPageState
                     'SlidersHorizontal',
                     skinAdjustmentTitle(context),
                     l.appearanceCardMaterialSummary(
-                        ((paidSkin != null
-                                    ? paid.appearance.transparency
-                                    : 1 -
-                                        BeePageMaterial.normalizeOpacity(ref
-                                            .watch(skinCardOpacityProvider))) *
-                                100)
-                            .round(),
-                        (paidSkin != null
-                                ? paid.appearance.blur
-                                : BeePageMaterial.normalizeBlur(
-                                    ref.watch(skinCardBlurProvider)))
-                            .round()),
+                        (material.transparency * 100).round(),
+                        material.blur.round()),
                     () => showSkinEditor(context, currentSkin,
                         editingActive: true)),
               entry('Maximize', l.mineDisplayScale, l.mineDisplayScaleSubtitle,

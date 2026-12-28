@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../skins/premium_skins.dart';
+import '../../../styles/header_skins.dart';
+import '../../../styles/header_skins/skin_preferences.dart';
+import '../../../styles/header_skins/starry_night.dart';
+import '../../shared/appearance/skin_animation_scope.dart';
 import '../../shared/branding/bee_artwork.dart';
 import '../../shared/navigation/ledger_tab_bar.dart';
 
@@ -12,12 +16,14 @@ class SkinTrialPage extends StatefulWidget {
   const SkinTrialPage({
     super.key,
     required this.skin,
+    this.starryScene,
     required this.appearance,
     required this.initialTone,
     required this.onToneChanged,
-  });
+  }) : assert((skin == null) != (starryScene == null));
 
-  final PremiumSkin skin;
+  final PremiumSkin? skin;
+  final SkinScenePreferences? starryScene;
   final SkinAppearance appearance;
   final Brightness initialTone;
   final ValueChanged<Brightness> onToneChanged;
@@ -40,11 +46,27 @@ class _SkinTrialPageState extends State<SkinTrialPage> {
     final l = AppLocalizations.of(context);
     final base =
         _tone == Brightness.light ? ThemeData.light() : ThemeData.dark();
+    final paid = widget.skin;
+    final starry = paid == null ? headerSkinById(starryLiveId) : null;
+    final dark = _tone == Brightness.dark;
+    final theme = starry == null
+        ? base
+        : BeePageMaterial.theme(
+            base.copyWith(
+                colorScheme: base.colorScheme.copyWith(
+                    primary: dark ? starry.darkAccent : starry.boundPrimary)),
+            opacity: 1 - widget.appearance.transparency,
+            blur: widget.appearance.blur,
+            surfaceColor: dark ? starry.darkSurface : null,
+            allowFullyTransparent: true,
+          );
     return Scaffold(
       key: const ValueKey('skin-preview-full'),
       appBar: AppBar(
         leading: const CloseButton(key: ValueKey('skin-preview-close')),
-        title: Text(premiumSkinName(context, widget.skin)),
+        title: Text(paid == null
+            ? l.headerSkinStarryNight
+            : premiumSkinName(context, paid)),
         actions: [
           for (final tone in Brightness.values)
             IconButton(
@@ -76,14 +98,24 @@ class _SkinTrialPageState extends State<SkinTrialPage> {
                   child: SizedBox.fromSize(
                     size: _ledgerSize,
                     child: Theme(
-                      data: base,
-                      child: Builder(
-                          builder: (context) => widget.skin.scene(
-                                context,
-                                widget.appearance,
-                                const _TrialLedger(),
-                                0,
-                              )),
+                      data: theme,
+                      child: paid == null
+                          ? Stack(fit: StackFit.expand, children: [
+                              SkinAnimationScope(
+                                  previewEnabled: widget.appearance.animated,
+                                  child: StarryNight(
+                                      dark: dark,
+                                      previewScene: widget.starryScene,
+                                      fullPreview: true)),
+                              _TrialLedger(skin: starry),
+                            ])
+                          : Builder(
+                              builder: (context) => paid.scene(
+                                    context,
+                                    widget.appearance,
+                                    const _TrialLedger(),
+                                    0,
+                                  )),
                     ),
                   ),
                 ),
@@ -97,7 +129,8 @@ class _SkinTrialPageState extends State<SkinTrialPage> {
 }
 
 class _TrialLedger extends StatelessWidget {
-  const _TrialLedger();
+  const _TrialLedger({this.skin});
+  final HeaderSkin? skin;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +223,8 @@ class _TrialLedger extends StatelessWidget {
         isDark: theme.brightness == Brightness.dark,
         bottomPadding: 0,
         l10n: l,
-        previewPaidSkin: true,
+        previewPaidSkin: skin == null,
+        skin: skin,
       ),
     ]);
   }

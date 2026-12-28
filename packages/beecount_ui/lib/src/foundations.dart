@@ -595,10 +595,11 @@ class BeeSheet extends StatelessWidget {
       required this.title,
       required this.child,
       this.footer,
+      this.titleAction,
       this.onClose});
   final String title;
   final Widget child;
-  final Widget? footer;
+  final Widget? footer, titleAction;
   final VoidCallback? onClose;
   @override
   Widget build(BuildContext context) {
@@ -641,6 +642,12 @@ class BeeSheet extends StatelessWidget {
                                 style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600))),
+                        if (titleAction != null)
+                          Expanded(
+                              child: Align(
+                                  alignment: Alignment.centerRight,
+                                  heightFactor: 1,
+                                  child: titleAction!)),
                         CloseButton(onPressed: onClose)
                       ]),
                       Flexible(child: child),

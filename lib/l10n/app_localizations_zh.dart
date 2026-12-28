@@ -10565,6 +10565,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get headerSkinCommunityHoneyJar => '松间采蜜';
 
   @override
+  String get headerSkinGroupArt => '艺术';
+
+  @override
+  String get headerSkinStarryNight => '星夜';
+
+  @override
+  String get headerSkinVanGogh => '梵高';
+
+  @override
+  String get starryBrightness => '亮度';
+
+  @override
+  String get starryFlowSpeed => '星空流动速度';
+
+  @override
+  String get starryTwinkleSpeed => '星月闪烁速度';
+
+  @override
+  String get starryMotion => '笔触幅度';
+
+  @override
+  String get starryWind => '风速';
+
+  @override
+  String get starryWindHint => '柏树摆幅';
+
+  @override
+  String get starryStarBrightness => '星星亮度';
+
+  @override
+  String get starryMoonBrightness => '月亮亮度';
+
+  @override
+  String get starryMoonHint => '含光晕';
+
+  @override
+  String get starryLampBrightness => '灯光亮度';
+
+  @override
+  String get starryLampHint => '村庄';
+
+  @override
+  String get starryMaterialHint => '切换浅色或深色，预览卡片上的文字和金额。';
+
+  @override
+  String get starryStatic => '已显示静态画作';
+
+  @override
+  String get starrySpeed => '流动速度';
+
+  @override
+  String get starryGlow => '星光强度';
+
+  @override
+  String get artworkFps => '帧率上限（FPS）';
+
+  @override
+  String get starryStillFallback => '动效暂不可用，已显示静态画作。';
+
+  @override
   String get headerSkinCommunityStarlitHive => '星野归巢';
 
   @override
@@ -22709,6 +22769,66 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get headerSkinCommunityHoneyJar => '松間採蜜';
+
+  @override
+  String get headerSkinGroupArt => '藝術';
+
+  @override
+  String get headerSkinStarryNight => '星夜';
+
+  @override
+  String get headerSkinVanGogh => '梵谷';
+
+  @override
+  String get starryBrightness => '亮度';
+
+  @override
+  String get starryFlowSpeed => '星空流動速度';
+
+  @override
+  String get starryTwinkleSpeed => '星月閃爍速度';
+
+  @override
+  String get starryMotion => '筆觸幅度';
+
+  @override
+  String get starryWind => '風速';
+
+  @override
+  String get starryWindHint => '柏樹擺幅';
+
+  @override
+  String get starryStarBrightness => '星星亮度';
+
+  @override
+  String get starryMoonBrightness => '月亮亮度';
+
+  @override
+  String get starryMoonHint => '含光暈';
+
+  @override
+  String get starryLampBrightness => '燈光亮度';
+
+  @override
+  String get starryLampHint => '村莊';
+
+  @override
+  String get starryMaterialHint => '切換淺色或深色，預覽卡片上的文字和金額。';
+
+  @override
+  String get starryStatic => '已顯示靜態畫作';
+
+  @override
+  String get starrySpeed => '流動速度';
+
+  @override
+  String get starryGlow => '星光強度';
+
+  @override
+  String get artworkFps => '影格率上限（FPS）';
+
+  @override
+  String get starryStillFallback => '動態效果暫時無法使用，已顯示靜態畫作。';
 
   @override
   String get headerSkinCommunityStarlitHive => '星野歸巢';

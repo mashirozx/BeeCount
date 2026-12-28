@@ -36,7 +36,9 @@ class _V4PageScaffoldState extends ConsumerState<V4PageScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final skin = headerSkinById(ref.watch(displayHeaderSkinProvider));
+    final skinId = ref.watch(displayHeaderSkinProvider);
+    final skin = headerSkinById(skinId);
+    final material = ref.watch(effectiveSkinMaterialProvider(skinId));
     final dark = Theme.of(context).brightness == Brightness.dark;
     final primary = skin?.boundPrimary ?? Theme.of(context).colorScheme.primary;
     final top = MediaQuery.paddingOf(context).top;
@@ -128,8 +130,12 @@ class _V4PageScaffoldState extends ConsumerState<V4PageScaffold> {
                             )),
                           BeePageMaterial(
                               enabled: skin != null,
-                              opacity: ref.watch(skinCardOpacityProvider),
-                              blur: ref.watch(skinCardBlurProvider),
+                              allowFullyTransparent: skin?.preferenceSpec
+                                      .material.allowFullyTransparent ??
+                                  false,
+                              surfaceColor: dark ? skin?.darkSurface : null,
+                              opacity: 1 - material.transparency,
+                              blur: material.blur,
                               child: Scaffold(
                                   backgroundColor: Colors.transparent,
                                   bottomNavigationBar:

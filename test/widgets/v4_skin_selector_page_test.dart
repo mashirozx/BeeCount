@@ -10,6 +10,12 @@ import 'package:beecount/pages/settings/appearance/bindings/skin_choices.dart';
 import 'package:beecount/pages/shared/navigation/ledger_tab_bar.dart';
 import 'package:beecount/dev/component_gallery/bindings/skin_preview.dart';
 import 'package:beecount/providers.dart';
+import 'package:beecount/providers/skin_preferences_provider.dart';
+import 'package:beecount/styles/header_skins/skin_preferences.dart';
+import 'package:beecount/styles/header_skins/starry_night.dart';
+import 'package:beecount/styles/header_skins/starry_night_canvas.dart';
+import 'package:beecount/styles/header_skins/starry_night_renderer.dart';
+import 'package:beecount/styles/header_skins/starry_night_settings.dart';
 import 'package:beecount/skins/premium_skin_canvas.dart';
 import 'package:beecount/skins/premium_skins.dart';
 import 'package:beecount/styles/header_skins.dart';
@@ -18,6 +24,7 @@ import 'package:beecount_ui/beecount_ui.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,16 +125,25 @@ void main() {
   late BeeDatabase db;
   late ProviderContainer container;
   late SharedPreferences prefs;
-  Future<ProviderContainer> makeContainer({PremiumSkins? premium}) async {
+  const starryPreferenceKey = 'skin.preferences.$starryLiveId';
+  savedStarryPreferences() => starryPreferenceSpec.decode(
+      jsonDecode(prefs.getString(starryPreferenceKey) ?? '{}')
+          as Map<String, Object?>);
+  Future<ProviderContainer> makeContainer({
+    PremiumSkins? premium,
+    List<Override> extraOverrides = const [],
+  }) async {
     final instance = ProviderContainer(overrides: [
       headerSkinsEnabledProvider.overrideWith((_) => true),
       databaseProvider.overrideWithValue(db),
       repositoryProvider.overrideWithValue(LocalRepository(db)),
       if (premium != null) premiumSkinsProvider.overrideWith((_) => premium),
+      ...extraOverrides,
     ]);
     await instance.read(primaryColorInitProvider.future);
     await instance.read(headerSkinInitProvider.future);
     await instance.read(skinAnimationInitProvider.future);
+    await instance.read(skinCardMaterialInitProvider.future);
     return instance;
   }
 
@@ -262,6 +278,7 @@ void main() {
       'community_woodblock_lamp',
       'community_honey_jar',
       'community_starlit_hive',
+      'starry_night_live',
       'aurora',
       'mountains',
     ]);
@@ -350,6 +367,323 @@ void main() {
     await applyPreview(t, 'anniv_cake');
     expect(t.takeException(), isNull);
   });
+
+  for (final compact in [false, true]) {
+    testWidgets('星夜封面铺满通用卡片窗口，窄屏=$compact', (t) async {
+      await mount(t, compact: compact);
+      Finder window(String id) =>
+          find.descendant(of: tile(id), matching: find.byType(AspectRatio));
+      final starryWindow = window(starryLiveId);
+      final cover = find.descendant(
+        of: starryWindow,
+        matching: find.image(const AssetImage(starryNightStillAsset)),
+      );
+      expect(cover, findsOneWidget);
+      expect(t.widget<Image>(cover).fit, BoxFit.cover);
+      expect(t.getRect(cover), t.getRect(starryWindow));
+      expect(t.getSize(starryWindow), t.getSize(window('anniversary')));
+      expect(
+          find.descendant(of: starryWindow, matching: find.byType(StarryNight)),
+          findsNothing);
+    });
+  }
+
+  testWidgets('星夜跟随系统明暗即时切换强调色且不更改已保存颜色', (t) async {
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    final lightAccent = container.read(primaryColorProvider);
+    container.read(headerSkinProvider.notifier).state = starryLiveId;
+    final display = displaySkinPrimaryColorProvider;
+    expect(container.read(display), lightAccent);
+
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    expect(container.read(display), const Color(0xffffda7d));
+    expect(container.read(primaryColorProvider), lightAccent);
+
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    expect(container.read(display), lightAccent);
+
+    container.read(themeModeProvider.notifier).state = ThemeMode.dark;
+    expect(container.read(display), const Color(0xffffda7d));
+    container.read(themeModeProvider.notifier).state = ThemeMode.light;
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    expect(container.read(display), lightAccent);
+    await t.pump(const Duration(milliseconds: 1));
+  });
+
+  for (final maximum in [80, 120]) {
+    testWidgets('星夜在 $maximum Hz 屏幕只展示有效档位，非标准上限可保存', (t) async {
+      const channel = MethodChannel('beecount/display');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'maxRefreshRate');
+        return maximum.toDouble();
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await mount(t);
+      await tapVisible(t, tile(starryLiveId));
+      await tapVisible(t, find.text('动效'));
+      final options =
+          t.widget<BeeSegmented<int>>(find.byType(BeeSegmented<int>));
+      expect(options.items.map((item) => item.value),
+          maximum == 80 ? [15, 24, 30, 60, 80] : [15, 24, 30, 60, 90, 120]);
+      await tapVisible(t, find.text('$maximum'));
+      await applyPreview(t, starryLiveId);
+      expect(savedStarryPreferences().scene.preferredFps, maximum);
+    });
+  }
+
+  for (final locale in [const Locale('zh', 'TW'), const Locale('en')]) {
+    testWidgets('星夜窄屏 $locale 140% 字号，三栏共用账本，不点击放大', (t) async {
+      await mount(t, compact: true, locale: locale);
+      final loc = l(t);
+      final sample = find.ancestor(
+        of: find.text(loc.skinPreviewLedger),
+        matching: find.byWidgetPredicate((widget) =>
+            widget is ClipRRect &&
+            widget.borderRadius == BorderRadius.circular(17)),
+      );
+      await tapVisible(t, tile('anniversary'));
+      final freeSize = t.getSize(sample);
+      await tapVisible(t, find.byType(CloseButton));
+      await tapVisible(t, tile(starryLiveId));
+      expect(t.getSize(sample), freeSize);
+      final preview = find.descendant(
+          of: find.byType(SkinEditor), matching: find.byType(StarryNight));
+      expect(preview, findsOneWidget);
+      await t.ensureVisible(preview);
+      await t.tapAt(t.getCenter(preview));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('skin-preview-full')), findsNothing);
+      await tapVisible(t, find.text(loc.starryBrightness));
+      expect(find.text(loc.skinPreviewLedger), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('starry-moonBrightness')), findsOneWidget);
+      await tapVisible(
+          t, find.text(skinText(t.element(preview), '卡片材质', 'Card material')));
+      expect(find.text(loc.appearanceCardTransparency), findsOneWidget);
+      expect(find.text(loc.skinPreviewLedger), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('艺术系列仅有星夜，梵高徽标、透明度全范围和动效保存、重置、取消', (t) async {
+    await mount(t);
+    final loc = l(t);
+    final originalOpacity = container.read(skinCardOpacityProvider);
+    await tapVisible(t, find.text(loc.headerSkinTabAnimated));
+    expect(find.text('艺术'), findsOneWidget);
+    expect(find.descendant(of: tile(starryLiveId), matching: find.text('梵高')),
+        findsOneWidget);
+    expect(find.descendant(of: tile(starryLiveId), matching: find.text('星夜')),
+        findsOneWidget);
+    expect(tile('starry_night_video'), findsNothing);
+    await tapVisible(t, tile(starryLiveId));
+    Slider control(String key) =>
+        t.widget<Slider>(find.byKey(ValueKey('starry-$key')));
+    expect(find.text(loc.skinPreviewLedger), findsOneWidget);
+    expect(control('flowSpeed').value, 1);
+    expect(control('twinkleSpeed').value, 1);
+    expect(control('motion').max, 1.5);
+    expect(control('windSpeed').value, .3);
+    expect(control('windSpeed').max, 1.5);
+    await tapVisible(t, find.text('卡片材质'));
+    final sliders = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(Slider));
+    final transparency = t.widget<Slider>(sliders.first);
+    expect([
+      transparency.min,
+      transparency.max,
+      transparency.value,
+      transparency.divisions
+    ], [
+      0,
+      1,
+      .55,
+      100
+    ]);
+    for (final value in [0.0, 1.0]) {
+      t.widget<Slider>(sliders.first).onChanged!(value);
+      await t.pumpAndSettle();
+      final context = t.element(find.byType(StarryNight));
+      expect(BeeCardTheme.of(context).surface.a, 1 - value);
+    }
+    expect(prefs.get(starryPreferenceKey), isNull);
+    await tapVisible(t, find.text('动效'));
+    expect(find.text(loc.starryFlowSpeed), findsOneWidget);
+    expect(find.text(loc.starryTwinkleSpeed), findsOneWidget);
+    final fps = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(BeeSegmented<int>));
+    expect(t.widget<BeeSegmented<int>>(fps).value, 15);
+    await tapVisible(t, find.text('60'));
+    control('flowSpeed').onChanged!(1.6);
+    control('twinkleSpeed').onChanged!(.4);
+    control('motion').onChanged!(.85);
+    control('windSpeed').onChanged!(1.35);
+    await t.pumpAndSettle();
+    final toggle = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(BeeToggleRow));
+    t.widget<BeeToggleRow>(toggle).onChanged!(false);
+    await t.pumpAndSettle();
+    expect(control('windSpeed').onChanged, isNull);
+    expect(t.widget<BeeSegmented<int>>(fps).onChanged, isNull);
+    t.widget<BeeToggleRow>(toggle).onChanged!(true);
+    await t.pumpAndSettle();
+    expect(control('windSpeed').value, 1.35);
+    await tapVisible(t, find.text(loc.starryBrightness));
+    expect(find.text(loc.skinPreviewLedger), findsOneWidget);
+    expect(fps, findsNothing);
+    control('starBrightness').onChanged!(0);
+    control('moonBrightness').onChanged!(1.7);
+    control('lampBrightness').onChanged!(.7);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const ValueKey('skin-preview-expand')));
+    final trial = t.widget<StarryNight>(find.byType(StarryNight));
+    expect(trial.fullPreview, isTrue);
+    expect(trial.previewScene!.effects['moonBrightness'], 1.7);
+    expect(prefs.get(starryPreferenceKey), isNull);
+    await tapVisible(t, find.byKey(const ValueKey('skin-preview-close')));
+    expect(control('starBrightness').value, 0);
+    await t.pumpAndSettle();
+    await applyPreview(t, starryLiveId);
+    final saved = savedStarryPreferences();
+    expect(saved.scene.effects, {
+      'flowSpeed': 1.6,
+      'twinkleSpeed': .4,
+      'motion': .85,
+      'windSpeed': 1.35,
+      'starBrightness': 0,
+      'moonBrightness': 1.7,
+      'lampBrightness': .7
+    });
+    expect([
+      saved.cardTransparency,
+      saved.scene.effects['flowSpeed'],
+      saved.scene.effects['lampBrightness'],
+      saved.scene.preferredFps
+    ], [
+      1,
+      1.6,
+      .7,
+      60
+    ]);
+    expect(container.read(skinCardOpacityProvider), originalOpacity);
+    expect(
+        t.widget<BeePageMaterial>(find.byType(BeePageMaterial).first).opacity,
+        0);
+    await tapVisible(t, tile(starryLiveId));
+    expect(control('windSpeed').value, 1.35);
+    await tapVisible(t, find.text('恢复默认'));
+    await tapVisible(t, find.text('动效'));
+    expect(control('windSpeed').value, .3);
+    expect(find.text('1.0×'), findsNWidgets(2));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(
+        container
+            .read(skinPreferencesProvider(starryLiveId))!
+            .scene
+            .preferredFps,
+        60);
+    expect(savedStarryPreferences().scene.effects['flowSpeed'], 1.6);
+    expect(savedStarryPreferences().scene.effects['windSpeed'], 1.35);
+    await tapVisible(t, tile(starryLiveId));
+    await tapVisible(t, find.text('恢复默认'));
+    await tapVisible(t, find.byKey(const ValueKey('official-apply')));
+    final reset = savedStarryPreferences();
+    expect(reset.scene.effects['windSpeed'], .3);
+    expect([
+      reset.cardTransparency,
+      reset.scene.effects['flowSpeed'],
+      reset.scene.effects['lampBrightness'],
+      reset.scene.preferredFps
+    ], [
+      .55,
+      1,
+      1,
+      15
+    ]);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('低刷新率设备上只改光晕不会覆盖已保存的帧率', (t) async {
+    await container.read(skinPreferencesProvider(starryLiveId).notifier).save(
+          starryPreferenceSpec,
+          SkinPreferences(
+            cardTransparency: .55,
+            scene: starryPreferenceSpec.defaults.scene.withFps(120),
+          ),
+        );
+    const channel = MethodChannel('beecount/display');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => 80.0);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await mount(t);
+    await tapVisible(t, tile(starryLiveId));
+    await tapVisible(t, find.text('动效'));
+    final fps = t.widget<BeeSegmented<int>>(find.byType(BeeSegmented<int>));
+    expect(fps.value, 80);
+    await tapVisible(t, find.text(l(t).starryBrightness));
+    final sliders = find.descendant(
+        of: find.byType(SkinEditor), matching: find.byType(Slider));
+    t.widget<Slider>(sliders.last).onChanged!(1.4);
+    await t.pump();
+    await applyPreview(t, starryLiveId);
+    expect(savedStarryPreferences().scene.preferredFps, 120);
+    expect(savedStarryPreferences().scene.effects['lampBrightness'], 1.4);
+  });
+
+  for (final reduceMotion in [false, true]) {
+    testWidgets('星夜回退静态图不影响卡片材质，减弱动态=$reduceMotion', (t) async {
+      var loads = 0;
+      container.dispose();
+      container = await makeContainer(extraOverrides: [
+        starryShaderResourcesProvider.overrideWith((_) async {
+          loads++;
+          throw StateError('test shader load failure');
+        }),
+      ]);
+      await container.read(skinPreferencesProvider(starryLiveId).notifier).save(
+            starryPreferenceSpec,
+            SkinPreferences(
+                cardTransparency: 1,
+                scene: starryPreferenceSpec.defaults.scene),
+          );
+      container.read(headerSkinProvider.notifier).state = starryLiveId;
+      await mount(t,
+          reduceMotion: reduceMotion, child: const AppearanceSettingsPage());
+      final scene = find.byType(StarryNight);
+      expect(scene, findsOneWidget);
+      Finder stillIn(Finder within) => find.descendant(
+            of: within,
+            matching: find.byWidgetPredicate((widget) =>
+                widget is Image &&
+                widget.image is AssetImage &&
+                (widget.image as AssetImage).assetName ==
+                    'assets/starry_night/still.webp'),
+          );
+      expect(stillIn(scene), findsOneWidget);
+      expect(find.byType(StarryNightRenderer), findsNothing);
+      expect(
+          t.widget<BeePageMaterial>(find.byType(BeePageMaterial).first).opacity,
+          0);
+      final context = t.element(find.byType(AppearanceSettingsPage));
+      final label = AppLocalizations.of(context).starryStillFallback;
+      expect(find.text(label), findsNothing);
+      await tapVisible(t, find.text(skinAdjustmentTitle(context)));
+      final preview = find.byType(SkinEditor);
+      expect(stillIn(preview), findsOneWidget);
+      expect(find.text(label), reduceMotion ? findsNothing : findsOneWidget);
+      if (reduceMotion) {
+        expect(loads, 0);
+      } else {
+        expect(loads, greaterThan(0));
+      }
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('外观设置的动效开关随当前动态皮肤调节页保存', (t) async {
     container.read(headerSkinProvider.notifier).state = 'anniversary';
